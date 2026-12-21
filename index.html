@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Morvex Group — AI Automation for Local Businesses</title>
+<meta name="description" content="Morvex Group LLC builds missed-call text-back, AI lead follow-up and booking, and review generation systems for local businesses across the United States.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f4f1; --surface:#ffffff; --surface-2:#eceee9;
+    --ink:#101613; --muted:#5a655e; --line:#d8dcd4;
+    --deep:#0c1210; --deep-2:#131c18; --deep-ink:#eef2ec; --deep-muted:#9fb0a4; --deep-line:#26332c;
+    --accent:#b98a2f; --accent-ink:#7c5a14; --accent-soft:#f3e7cd;
+    --green:#1d7a4f; --green-soft:#dff0e4;
+    --radius:18px;
+    --shadow:0 24px 60px rgba(12,18,16,.14);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a0f0d; --surface:#121916; --surface-2:#18211c;
+      --ink:#eef2ec; --muted:#9fb0a4; --line:#26332c;
+      --deep:#070b09; --deep-2:#101713; --deep-ink:#eef2ec; --deep-muted:#93a698; --deep-line:#223028;
+      --accent:#d3a94e; --accent-ink:#e3c078; --accent-soft:#2b2413;
+      --green:#4cc38a; --green-soft:#14301f;
+      --shadow:0 24px 60px rgba(0,0,0,.5);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{animation:none!important;transition:none!important} }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Archivo",system-ui,-apple-system,sans-serif;
+    font-size:17px; line-height:1.55; -webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button,input,select,textarea{font:inherit}
+  button{cursor:pointer}
+  a{color:inherit}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 22px}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+  .eyebrow{
+    font-family:"IBM Plex Mono",monospace;font-size:.72rem;font-weight:600;
+    letter-spacing:.16em;text-transform:uppercase;color:var(--accent-ink);
+    display:flex;align-items:center;gap:10px;margin:0 0 18px;
+  }
+  .eyebrow::before{content:"";width:26px;height:2px;background:var(--accent);flex:none}
+  h1,h2,h3{line-height:1.05;letter-spacing:-.02em;margin:0}
+  h2{font-size:clamp(1.9rem,4.4vw,3rem);font-weight:800;max-width:18ch}
+  .lede{color:var(--muted);font-size:1.08rem;max-width:56ch;margin:16px 0 0}
+  section{padding:84px 0}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    min-height:50px;padding:13px 24px;border-radius:999px;border:1px solid transparent;
+    font-weight:700;font-size:.98rem;text-decoration:none;transition:transform .15s ease,background .15s ease;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn-gold{background:var(--accent);color:#171106}
+  .btn-gold:hover{background:#cda03f}
+  .btn-ghost{background:transparent;border-color:var(--deep-line);color:var(--deep-ink)}
+  .btn-ghost:hover{border-color:var(--accent)}
+  .btn-outline{background:transparent;border-color:var(--line);color:var(--ink)}
+  .btn-outline:hover{border-color:var(--accent)}
+
+  /* ---------- Nav ---------- */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:color-mix(in srgb, var(--deep) 92%, transparent);
+    backdrop-filter:blur(12px);color:var(--deep-ink);
+    border-bottom:1px solid var(--deep-line);
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
+  .brand{display:flex;align-items:center;gap:11px;text-decoration:none;font-weight:800;letter-spacing:.04em;font-size:1rem;min-height:44px}
+  .brand-mark{
+    width:34px;height:34px;flex:none;border:1.5px solid var(--accent);border-radius:9px;
+    display:grid;place-items:center;color:var(--accent);
+    font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:.95rem;
+  }
+  .brand small{display:block;font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:.6rem;letter-spacing:.22em;color:var(--deep-muted)}
+  .nav-links{display:flex;align-items:center;gap:6px}
+  .nav-links a{
+    text-decoration:none;color:var(--deep-muted);font-weight:600;font-size:.92rem;
+    padding:11px 13px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center;
+  }
+  .nav-links a:hover{color:var(--deep-ink)}
+  .nav-cta{background:var(--accent);color:#171106!important;padding:11px 18px!important}
+  @media (max-width:760px){ .nav-links a:not(.nav-cta){display:none} }
+
+  /* ---------- Hero ---------- */
+  .hero{background:var(--deep);color:var(--deep-ink);padding:76px 0 0;overflow:hidden;position:relative}
+  .hero::after{
+    content:"";position:absolute;inset:auto -20% -55% auto;width:640px;height:640px;border-radius:50%;
+    background:radial-gradient(circle, rgba(185,138,47,.22), transparent 65%);pointer-events:none;
+  }
+  .hero .eyebrow{color:var(--accent)}
+  .hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:52px;align-items:center;position:relative;z-index:1}
+  .hero h1{font-size:clamp(2.5rem,6vw,4.35rem);font-weight:800}
+  .hero h1 em{font-style:normal;color:var(--accent)}
+  .hero-sub{color:var(--deep-muted);font-size:1.13rem;max-width:52ch;margin:22px 0 30px}
+  .hero-ctas{display:flex;flex-wrap:wrap;gap:12px}
+  .hero-note{color:var(--deep-muted);font-size:.9rem;margin-top:18px}
+  .hero-note strong{color:var(--deep-ink)}
+  .hero-strip{
+    margin-top:64px;border-top:1px solid var(--deep-line);position:relative;z-index:1;
+    display:grid;grid-template-columns:repeat(4,1fr);
+  }
+  .hero-strip div{padding:22px 20px 26px;border-left:1px solid var(--deep-line)}
+  .hero-strip div:first-child{border-left:none;padding-left:0}
+  .hero-strip b{display:block;font-size:1.35rem;letter-spacing:-.01em}
+  .hero-strip span{color:var(--deep-muted);font-size:.86rem}
+  @media (max-width:900px){
+    .hero-grid{grid-template-columns:1fr;gap:40px}
+    .hero-strip{grid-template-columns:1fr 1fr}
+    .hero-strip div{padding-left:20px}
+    .hero-strip div:nth-child(odd){border-left:none;padding-left:0}
+  }
+
+  /* Phone */
+  .phone{
+    width:min(330px,100%);margin:0 auto;background:#0a0e0c;border:1px solid #2c3a32;border-radius:42px;
+    padding:12px;box-shadow:var(--shadow);color:#eef2ec;
+  }
+  .phone-screen{background:#101713;border-radius:32px;padding:20px 16px 22px;min-height:520px;display:flex;flex-direction:column}
+  .phone-notch{width:96px;height:5px;border-radius:99px;background:#2c3a32;margin:0 auto 16px}
+  .phone-head{display:flex;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid #223028;margin-bottom:14px}
+  .avatar{width:38px;height:38px;border-radius:50%;background:var(--accent);color:#171106;display:grid;place-items:center;font-weight:800;font-size:.85rem;flex:none}
+  .phone-head b{display:block;font-size:.95rem;line-height:1.2}
+  .phone-head span{color:#93a698;font-size:.78rem}
+  .msg{max-width:86%;padding:10px 13px;border-radius:17px;font-size:.9rem;line-height:1.45;margin-bottom:9px;opacity:0;transform:translateY(8px);transition:opacity .35s ease,transform .35s ease}
+  .msg.show{opacity:1;transform:none}
+  .msg.biz{background:#223028;border-bottom-left-radius:5px;align-self:flex-start}
+  .msg.cust{background:#b98a2f;color:#171106;border-bottom-right-radius:5px;align-self:flex-end;font-weight:600}
+  .msg .t{display:block;font-size:.68rem;opacity:.65;margin-top:4px;font-family:"IBM Plex Mono",monospace}
+  .phone-card{
+    background:#18211c;border:1px solid #2c3a32;border-radius:16px;padding:14px;margin:4px 0 9px;
+    opacity:0;transform:translateY(8px);transition:opacity .35s ease,transform .35s ease;
+  }
+  .phone-card.show{opacity:1;transform:none}
+  .phone-card .k{font-family:"IBM Plex Mono",monospace;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:#d3a94e}
+  .phone-card b{display:block;margin:4px 0 2px;font-size:.98rem}
+  .phone-card span{color:#93a698;font-size:.85rem}
+  .stars{color:#d3a94e;letter-spacing:3px;font-size:1.05rem}
+  .call-screen{text-align:center;padding:34px 6px 10px}
+  .call-screen .ring{
+    width:76px;height:76px;margin:0 auto 16px;border-radius:50%;border:1.5px solid #b98a2f;
+    display:grid;place-items:center;color:#d3a94e;animation:pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(185,138,47,.35)}50%{box-shadow:0 0 0 16px rgba(185,138,47,0)}}
+  .call-screen b{font-size:1.25rem;display:block}
+  .call-screen span{color:#93a698;font-size:.88rem}
+  .missed-tag{
+    display:inline-block;margin-top:16px;background:#3a1d16;color:#f0a58c;border:1px solid #5c2d1f;
+    font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;
+    padding:6px 12px;border-radius:999px;
+  }
+  .typing{display:none;align-self:flex-start;background:#223028;border-radius:17px;border-bottom-left-radius:5px;padding:12px 15px;margin-bottom:9px}
+  .typing.on{display:block}
+  .typing i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#93a698;margin-right:4px;animation:blink 1s infinite}
+  .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+  @keyframes blink{0%,100%{opacity:.3}50%{opacity:1}}
+
+  /* ---------- Industries ---------- */
+  .industries{padding:34px 0;border-bottom:1px solid var(--line)}
+  .industries p{margin:0;text-align:center;color:var(--muted);font-size:.95rem}
+  .industries strong{color:var(--ink)}
+  .industries .list{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+  .industries .list span{
+    border:1px solid var(--line);background:var(--surface);border-radius:999px;
+    padding:7px 15px;font-size:.88rem;font-weight:600;
+  }
+
+  /* ---------- Calculator ---------- */
+  .calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start;margin-top:14px}
+  @media (max-width:900px){.calc-grid{grid-template-columns:1fr;gap:36px}}
+  .calc{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow)}
+  .field{margin-bottom:24px}
+  .field label{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:700;font-size:.95rem;margin-bottom:10px}
+  .field output{font-family:"IBM Plex Mono",monospace;font-weight:600;color:var(--accent-ink);font-size:1rem;white-space:nowrap}
+  input[type=range]{width:100%;height:36px;accent-color:var(--accent);margin:0}
+  .calc-result{background:var(--deep);color:var(--deep-ink);border-radius:14px;padding:22px}
+  .calc-result .k{font-family:"IBM Plex Mono",monospace;font-size:.68rem;letter-spacing:.15em;text-transform:uppercase;color:var(--accent)}
+  .calc-result .big{font-size:clamp(2.1rem,5vw,2.9rem);font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:6px 0}
+  .calc-result p{margin:6px 0 0;color:var(--deep-muted);font-size:.92rem}
+  .calc-result p strong{color:var(--deep-ink)}
+  .fineprint{color:var(--muted);font-size:.82rem;margin-top:14px}
+  .problem-points{list-style:none;margin:30px 0 0;padding:0}
+  .problem-points li{padding:18px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:44px 1fr;gap:14px}
+  .problem-points .n{font-family:"IBM Plex Mono",monospace;color:var(--accent-ink);font-weight:600;padding-top:2px}
+  .problem-points b{display:block;margin-bottom:3px}
+  .problem-points span{color:var(--muted);font-size:.95rem}
+
+  /* ---------- System ---------- */
+  .system{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .sys-row{
+    display:grid;grid-template-columns:90px 1fr 1fr;gap:34px;
+    padding:38px 0;border-top:1px solid var(--line);align-items:start;
+  }
+  .sys-row:first-of-type{margin-top:44px}
+  .sys-num{font-family:"IBM Plex Mono",monospace;font-size:1rem;font-weight:600;color:var(--accent-ink)}
+  .sys-row h3{font-size:1.5rem;font-weight:800;margin-bottom:10px}
+  .sys-row p{color:var(--muted);margin:0;max-width:44ch}
+  .sys-flow{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+  .sys-flow li{
+    display:flex;gap:11px;align-items:flex-start;background:var(--bg);
+    border:1px solid var(--line);border-radius:12px;padding:12px 15px;font-size:.93rem;font-weight:600;
+  }
+  .sys-flow li svg{flex:none;margin-top:2px;color:var(--green)}
+  @media (max-width:860px){
+    .sys-row{grid-template-columns:1fr;gap:16px}
+    .sys-num{font-size:.85rem}
+  }
+
+  /* ---------- Demo ---------- */
+  .demo{background:var(--deep);color:var(--deep-ink)}
+  .demo .eyebrow{color:var(--accent)}
+  .demo .lede{color:var(--deep-muted)}
+  .demo-grid{display:grid;grid-template-columns:1fr 380px;gap:60px;align-items:center;margin-top:20px}
+  @media (max-width:900px){.demo-grid{grid-template-columns:1fr;gap:40px}}
+  .demo-steps{list-style:none;margin:34px 0 0;padding:0;display:grid;gap:8px}
+  .demo-steps button{
+    width:100%;text-align:left;display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start;
+    background:transparent;border:1px solid transparent;border-radius:14px;
+    padding:15px 16px;color:var(--deep-muted);min-height:56px;transition:background .2s,border-color .2s,color .2s;
+  }
+  .demo-steps button .n{
+    font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:.82rem;
+    width:32px;height:32px;border:1px solid var(--deep-line);border-radius:50%;
+    display:grid;place-items:center;color:var(--deep-muted);
+  }
+  .demo-steps button b{display:block;color:var(--deep-ink);font-size:1.02rem;margin-bottom:2px}
+  .demo-steps button span{font-size:.92rem;line-height:1.45}
+  .demo-steps button.active{background:var(--deep-2);border-color:var(--deep-line);color:var(--deep-muted)}
+  .demo-steps button.active .n{background:var(--accent);border-color:var(--accent);color:#171106}
+  .demo-controls{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;align-items:center}
+  .demo-status{font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--deep-muted)}
+  .demo .phone{box-shadow:0 30px 70px rgba(0,0,0,.55)}
+
+  /* ---------- Process ---------- */
+  .process-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:46px;border-top:1px solid var(--line)}
+  .process-grid div{padding:26px 22px 6px 0}
+  .process-grid .n{font-family:"IBM Plex Mono",monospace;color:var(--accent-ink);font-weight:600;font-size:.85rem}
+  .process-grid h3{font-size:1.12rem;font-weight:800;margin:10px 0 7px}
+  .process-grid p{color:var(--muted);font-size:.93rem;margin:0}
+  @media (max-width:860px){.process-grid{grid-template-columns:1fr 1fr}}
+  @media (max-width:520px){.process-grid{grid-template-columns:1fr}}
+
+  /* ---------- Pricing ---------- */
+  .pricing{background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .price-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:46px;align-items:stretch}
+  @media (max-width:820px){.price-grid{grid-template-columns:1fr}}
+  .price-card{border:1px solid var(--line);border-radius:var(--radius);padding:32px;background:var(--bg);display:flex;flex-direction:column}
+  .price-card.featured{background:var(--deep);color:var(--deep-ink);border-color:var(--deep)}
+  .price-tag{
+    align-self:flex-start;font-family:"IBM Plex Mono",monospace;font-size:.68rem;font-weight:600;
+    letter-spacing:.14em;text-transform:uppercase;padding:6px 11px;border-radius:999px;
+    background:var(--accent-soft);color:var(--accent-ink);margin-bottom:18px;
+  }
+  .featured .price-tag{background:var(--accent);color:#171106}
+  .price-card h3{font-size:1.35rem;font-weight:800}
+  .price{font-size:2.7rem;font-weight:800;letter-spacing:-.03em;margin:14px 0 2px;line-height:1}
+  .price small{font-size:1rem;font-weight:600;color:var(--muted);letter-spacing:0}
+  .featured .price small{color:var(--deep-muted)}
+  .price-sub{color:var(--muted);font-size:.94rem;margin:0 0 22px}
+  .featured .price-sub{color:var(--deep-muted)}
+  .price-card ul{list-style:none;margin:0 0 28px;padding:0;display:grid;gap:11px}
+  .price-card li{display:flex;gap:11px;align-items:flex-start;font-size:.96rem}
+  .price-card li svg{flex:none;margin-top:3px;color:var(--green)}
+  .price-card .btn{margin-top:auto;width:100%}
+  .pricing-note{color:var(--muted);font-size:.9rem;margin-top:22px;max-width:72ch}
+
+  /* ---------- FAQ ---------- */
+  .faq-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:56px;align-items:start}
+  @media (max-width:860px){.faq-grid{grid-template-columns:1fr;gap:30px}}
+  details{border-top:1px solid var(--line)}
+  details:last-child{border-bottom:1px solid var(--line)}
+  summary{
+    cursor:pointer;font-weight:700;padding:20px 4px;min-height:56px;
+    display:flex;justify-content:space-between;align-items:center;gap:16px;list-style:none;
+  }
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";font-size:1.4rem;font-weight:400;color:var(--accent-ink);flex:none}
+  details[open] summary::after{content:"–"}
+  details p{color:var(--muted);margin:0 4px 22px;max-width:62ch}
+
+  /* ---------- Contact ---------- */
+  .contact{background:var(--deep);color:var(--deep-ink)}
+  .contact .eyebrow{color:var(--accent)}
+  .contact .lede{color:var(--deep-muted)}
+  .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start}
+  @media (max-width:900px){.contact-grid{grid-template-columns:1fr;gap:40px}}
+  .call-points{list-style:none;margin:32px 0 0;padding:0;display:grid;gap:16px}
+  .call-points li{display:flex;gap:13px;align-items:flex-start;color:var(--deep-muted)}
+  .call-points li svg{flex:none;margin-top:3px;color:var(--accent)}
+  .call-points b{color:var(--deep-ink)}
+  form{background:var(--deep-2);border:1px solid var(--deep-line);border-radius:var(--radius);padding:30px}
+  form h3{font-size:1.25rem;font-weight:800;margin-bottom:6px}
+  form .form-sub{color:var(--deep-muted);font-size:.92rem;margin:0 0 22px}
+  .f-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:540px){.f-row{grid-template-columns:1fr}}
+  .f-field{margin-bottom:15px}
+  .f-field label{display:block;font-weight:700;font-size:.88rem;margin-bottom:7px}
+  .f-field input,.f-field select,.f-field textarea{
+    width:100%;min-height:50px;padding:12px 14px;border-radius:11px;
+    border:1px solid var(--deep-line);background:var(--deep);color:var(--deep-ink);
+  }
+  .f-field textarea{min-height:92px;resize:vertical}
+  .f-field input:focus,.f-field select:focus,.f-field textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+  form .btn{width:100%}
+  .form-out{display:none;margin-top:18px;background:var(--deep);border:1px solid var(--deep-line);border-radius:12px;padding:16px}
+  .form-out.on{display:block}
+  .form-out p{margin:0 0 10px;font-size:.92rem;color:var(--deep-muted)}
+  .form-out pre{
+    white-space:pre-wrap;font-family:"IBM Plex Mono",monospace;font-size:.82rem;line-height:1.55;
+    margin:0 0 14px;color:var(--deep-ink);
+  }
+
+  footer{background:var(--deep);color:var(--deep-muted);border-top:1px solid var(--deep-line);padding:38px 0 calc(38px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+  .foot{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:center}
+  .foot .brand{color:var(--deep-ink)}
+  .foot nav{display:flex;flex-wrap:wrap;gap:4px}
+  .foot nav a{text-decoration:none;padding:11px 12px;min-height:44px;display:inline-flex;align-items:center;font-weight:600;font-size:.92rem}
+  .foot nav a:hover{color:var(--deep-ink)}
+  .foot-legal{margin-top:22px;font-size:.85rem;display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:space-between}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="Morvex Group home">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span>MORVEX<small>GROUP LLC</small></span>
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#math">The math</a>
+      <a href="#system">System</a>
+      <a href="#demo">Demo</a>
+      <a href="#pricing">Pricing</a>
+      <a class="nav-cta" href="#book">Book a call</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div>
+          <p class="eyebrow">AI automation · Nationwide, USA</p>
+          <h1>Every missed call, answered. <em>Every lead, followed up.</em></h1>
+          <p class="hero-sub">Morvex Group builds the system local businesses lose money without: missed-call text-back, AI lead follow-up and booking, and automatic review generation — connected to the phone and calendar you already use.</p>
+          <div class="hero-ctas">
+            <a class="btn btn-gold" href="#demo" id="heroDemoBtn">Watch the demo
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+            </a>
+            <a class="btn btn-ghost" href="#pricing">See pricing</a>
+          </div>
+          <p class="hero-note"><strong>Founding pricing:</strong> $750 setup, plans from $200/mo. No new phone system, no app for your customers to download.</p>
+        </div>
+
+        <div class="phone" aria-label="Example text conversation after a missed call">
+          <div class="phone-screen">
+            <div class="phone-notch" aria-hidden="true"></div>
+            <div class="phone-head">
+              <span class="avatar" aria-hidden="true">S</span>
+              <div><b>Summit Plumbing Co.</b><span>Text message · Example</span></div>
+            </div>
+            <div class="msg biz show">Hi, this is Summit Plumbing — sorry we missed your call. What can we help you with?<span class="t">2:14 PM · 38 seconds after the missed call</span></div>
+            <div class="msg cust show">Water heater is leaking. Can someone come tomorrow?</div>
+            <div class="msg biz show">We can. We have tomorrow at 9:00 AM or 1:30 PM. Which works better?</div>
+            <div class="msg cust show">9 AM please</div>
+            <div class="phone-card show">
+              <span class="k">Booked</span>
+              <b>Tomorrow · 9:00 AM</b>
+              <span>Water heater inspection · Confirmation sent</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-strip">
+        <div><b>&lt; 60 sec</b><span>Text-back after a missed call</span></div>
+        <div><b>24 / 7</b><span>Nights, weekends, busy hours</span></div>
+        <div><b>3 systems</b><span>Calls, follow-up, reviews — one build</span></div>
+        <div><b>Remote setup</b><span>Built for businesses across the U.S.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INDUSTRIES -->
+  <div class="industries">
+    <div class="wrap">
+      <p><strong>Built for businesses where the phone is the front door</strong></p>
+      <div class="list">
+        <span>Plumbing &amp; HVAC</span><span>Roofing &amp; contractors</span><span>Dental &amp; clinics</span>
+        <span>Med spas</span><span>Auto shops</span><span>Salons</span><span>Law offices</span><span>Home services</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROBLEM MATH -->
+  <section id="math">
+    <div class="wrap">
+      <p class="eyebrow">The problem</p>
+      <h2>A missed call rarely calls back. They call the next business.</h2>
+      <div class="calc-grid">
+        <div>
+          <p class="lede">When you're on a job, with a patient, or closed for the night, the phone still rings. Run your own numbers — this is what unanswered calls can quietly cost.</p>
+          <ul class="problem-points">
+            <li><span class="n">01</span><div><b>The lead is hottest in the first minute</b><span>Someone with a leaking water heater or a toothache is not leaving voicemails. They're dialing down the search results.</span></div></li>
+            <li><span class="n">02</span><div><b>Follow-up slips when you're busy</b><span>Quotes, web inquiries, and “call me back” notes pile up exactly when business is good — and go cold.</span></div></li>
+            <li><span class="n">03</span><div><b>Happy customers forget to review</b><span>The business with more recent 5-star reviews gets the next call, even if your work is better.</span></div></li>
+          </ul>
+        </div>
+
+        <div class="calc" aria-label="Missed call cost calculator">
+          <div class="field">
+            <label for="missed">Calls you miss per week <output id="missedOut" for="missed">10 calls</output></label>
+            <input type="range" id="missed" min="1" max="60" step="1" value="10">
+          </div>
+          <div class="field">
+            <label for="jobValue">Average job or appointment value <output id="jobOut" for="jobValue">$450</output></label>
+            <input type="range" id="jobValue" min="50" max="5000" step="50" value="450">
+          </div>
+          <div class="field">
+            <label for="closeRate">Share that would have booked <output id="closeOut" for="closeRate">30%</output></label>
+            <input type="range" id="closeRate" min="5" max="80" step="5" value="30">
+          </div>
+          <div class="calc-result" aria-live="polite">
+            <span class="k">Estimated revenue at risk</span>
+            <div class="big" id="monthlyLoss">$5,850<span style="font-size:1rem;font-weight:600;color:var(--deep-muted)"> / month</span></div>
+            <p>That's about <strong id="yearlyLoss">$70,200 a year</strong> walking to whoever answers first. Recovering just <strong id="breakeven">2 jobs</strong> covers the $750 setup.</p>
+          </div>
+          <p class="fineprint">Estimate based on the numbers you enter — your actual results depend on your call volume, job values, and close rate.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SYSTEM -->
+  <section class="system" id="system">
+    <div class="wrap">
+      <p class="eyebrow">How the system works</p>
+      <h2>Three systems, connected into one.</h2>
+      <p class="lede">We connect proven tools — texting, AI, your calendar, and your CRM — into a single workflow built around your business. No software to learn, nothing for customers to install.</p>
+
+      <div class="sys-row">
+        <span class="sys-num">/ 01</span>
+        <div>
+          <h3>Missed-call text-back</h3>
+          <p>The moment a call goes unanswered, the caller gets a text from your business number — while they're still deciding who to call next.</p>
+        </div>
+        <ul class="sys-flow">
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Call missed → text sent in under 60 seconds</li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Works after hours, weekends, and busy periods</li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>You get notified the second they reply</li>
+        </ul>
+      </div>
+
+      <div class="sys-row">
+        <span class="sys-num">/ 02</span>
+        <div>
+          <h3>AI lead follow-up &amp; booking</h3>
+          <p>The conversation continues automatically: answering common questions, collecting job details, and offering real openings from your calendar.</p>
+        </div>
+        <ul class="sys-flow">
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Answers hours, services, service area, and pricing basics</li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Books into your calendar and sends confirmations + reminders</li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Hands off to you instantly when a human is needed</li>
+        </ul>
+      </div>
+
+      <div class="sys-row">
+        <span class="sys-num">/ 03</span>
+        <div>
+          <h3>Review generation</h3>
+          <p>After the job, every customer is asked how it went — at the moment they're most likely to say something good.</p>
+        </div>
+        <ul class="sys-flow">
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Happy customers get a one-tap link to your Google review page</li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Unhappy customers reach you privately first, so you can make it right</li>
+          <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Every customer is asked — no fake reviews, ever</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEMO -->
+  <section class="demo" id="demo">
+    <div class="wrap">
+      <p class="eyebrow">Live demo</p>
+      <h2>From missed call to 5-star review, automatically.</h2>
+      <p class="lede">An example scenario for a plumbing company. Press play, or tap any step to jump to it.</p>
+
+      <div class="demo-grid">
+        <div>
+          <ol class="demo-steps" id="demoSteps">
+            <li><button type="button" data-step="0" class="active"><span class="n">1</span><span><b>The call is missed</b><span>2:14 PM — the crew is on a job. Jordan's water heater is leaking and nobody picks up.</span></span></button></li>
+            <li><button type="button" data-step="1"><span class="n">2</span><span><b>Text-back in 38 seconds</b><span>Before Jordan can dial the next plumber, a text arrives from the business number.</span></span></button></li>
+            <li><button type="button" data-step="2"><span class="n">3</span><span><b>AI answers and qualifies</b><span>The system collects the problem, address area, and urgency — in a normal conversation.</span></span></button></li>
+            <li><button type="button" data-step="3"><span class="n">4</span><span><b>Booked on the calendar</b><span>Real openings are offered, Jordan picks one, and both sides get confirmation.</span></span></button></li>
+            <li><button type="button" data-step="4"><span class="n">5</span><span><b>Review requested after the job</b><span>The next day, Jordan is asked how it went — and taps through to Google.</span></span></button></li>
+          </ol>
+          <div class="demo-controls">
+            <button class="btn btn-gold" type="button" id="playBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+              <span id="playLabel">Play demo</span>
+            </button>
+            <button class="btn btn-ghost" type="button" id="restartBtn">Restart</button>
+            <span class="demo-status" id="demoStatus" aria-live="polite">Step 1 of 5</span>
+          </div>
+        </div>
+
+        <div class="phone" aria-label="Demo phone showing the missed call to review flow">
+          <div class="phone-screen" id="demoScreen">
+            <div class="phone-notch" aria-hidden="true"></div>
+            <div class="phone-head">
+              <span class="avatar" aria-hidden="true">S</span>
+              <div><b id="demoHeadTitle">Jordan M.</b><span id="demoHeadSub">Incoming call</span></div>
+            </div>
+            <div id="demoBody" style="display:flex;flex-direction:column"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section>
+    <div class="wrap">
+      <p class="eyebrow">Working with Morvex</p>
+      <h2>Built for you, connected to what you already use.</h2>
+      <div class="process-grid">
+        <div><span class="n">STEP 1</span><h3>Audit call</h3><p>We map how calls, leads, and reviews flow through your business today, and where they leak.</p></div>
+        <div><span class="n">STEP 2</span><h3>Build &amp; connect</h3><p>We build your system and connect your phone number, calendar, and customer list.</p></div>
+        <div><span class="n">STEP 3</span><h3>Test together</h3><p>You call your own business and watch the whole flow happen, start to finish.</p></div>
+        <div><span class="n">STEP 4</span><h3>Launch &amp; handover</h3><p>The system goes live, your team gets a simple guide, and you own the setup.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="pricing" id="pricing">
+    <div class="wrap">
+      <p class="eyebrow">Pricing · Founding pricing</p>
+      <h2>Founding pricing — one setup, two plans.</h2>
+      <p class="lede">Every plan starts with the same $750 one-time setup: we build the system, connect it to your number and calendar, and test it with you. Founding clients lock in these monthly rates.</p>
+
+      <div class="price-grid">
+        <div class="price-card">
+          <span class="price-tag">Essential</span>
+          <h3>Essential</h3>
+          <div class="price">$200 <small>/ month</small></div>
+          <p class="price-sub">+ $750 one-time setup. The core system that makes sure no call goes unanswered.</p>
+          <ul>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Missed-call text-back on your business number</li>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Lead capture — every caller becomes a tracked lead</li>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Owner alerts the moment a caller replies</li>
+          </ul>
+          <a class="btn btn-outline" href="#book">Start with Essential</a>
+        </div>
+
+        <div class="price-card featured">
+          <span class="price-tag">Growth · The upgrade</span>
+          <h3>Growth</h3>
+          <div class="price">$400 <small>/ month</small></div>
+          <p class="price-sub">+ $750 one-time setup. Everything in Essential, plus the follow-up engine that turns leads into booked jobs and reviews.</p>
+          <ul>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Everything in Essential</li>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Automated lead follow-up — nudges until they reply or book</li>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Automated callback — new leads get a call back in minutes</li>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Appointment booking and reminders</li>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Google review requests after every job</li>
+          </ul>
+          <a class="btn btn-gold" href="#book">Book your audit call</a>
+        </div>
+      </div>
+      <p class="pricing-note">One $750 setup covers either plan — build, connection, and testing included. Final scope is confirmed on your audit call before any work begins.</p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section>
+    <div class="wrap faq-grid">
+      <div>
+        <p class="eyebrow">Questions</p>
+        <h2>What owners usually ask.</h2>
+        <p class="lede">Anything else, bring it to the audit call — that's what it's for.</p>
+      </div>
+      <div>
+        <details>
+          <summary>Do I need a new phone number?</summary>
+          <p>No. The system works with your existing business number. If your current setup can't text, we add texting capability alongside it — your customers keep dialing the number they know.</p>
+        </details>
+        <details>
+          <summary>Will customers know it's AI?</summary>
+          <p>The messages are written in your business's voice and only handle routine steps: acknowledging the missed call, asking what they need, and offering times. Anything sensitive or unusual is handed straight to you.</p>
+        </details>
+        <details>
+          <summary>What if a customer wants a human?</summary>
+          <p>They get one. The system notifies you immediately and steps aside — you can jump into the same text thread and take over the conversation.</p>
+        </details>
+        <details>
+          <summary>Is the review system allowed by Google?</summary>
+          <p>Yes, done this way: every customer is asked, nobody is paid or rewarded for a review, and no one is blocked from posting publicly. Unhappy customers are offered a private channel to reach you first, which is simply good service.</p>
+        </details>
+        <details>
+          <summary>Do you work outside Atlanta?</summary>
+          <p>Yes — Morvex Group works with businesses across the United States. The build, testing, and support all happen remotely.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOOK -->
+  <section class="contact" id="book">
+    <div class="wrap contact-grid">
+      <div>
+        <p class="eyebrow">Book a call</p>
+        <h2>See what your missed calls are costing you.</h2>
+        <p class="lede">A short working call — we look at your call flow, show you the system on a business like yours, and give you a fixed quote. No pressure either way.</p>
+        <ul class="call-points">
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b>20 minutes.</b> Your current setup, where leads leak, what we'd build.</span></li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>Fixed quote.</b> Setup and monthly plan confirmed before any work starts.</span></li>
+          <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 1114 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span><b>Nationwide.</b> Remote build and support, anywhere in the U.S.</span></li>
+        </ul>
+      </div>
+
+      <form id="bookForm" novalidate>
+        <h3>Request your audit call</h3>
+        <p class="form-sub">Tell us about your business and we'll prepare your request.</p>
+        <div class="f-row">
+          <div class="f-field">
+            <label for="fName">Your name</label>
+            <input id="fName" name="name" type="text" autocomplete="name" required placeholder="Alex Rivera">
+          </div>
+          <div class="f-field">
+            <label for="fBiz">Business name</label>
+            <input id="fBiz" name="business" type="text" autocomplete="organization" required placeholder="Rivera Plumbing">
+          </div>
+        </div>
+        <div class="f-row">
+          <div class="f-field">
+            <label for="fContact">Phone or email</label>
+            <input id="fContact" name="contact" type="text" autocomplete="email" required placeholder="you@business.com">
+          </div>
+          <div class="f-field">
+            <label for="fType">Business type</label>
+            <select id="fType" name="type">
+              <option>Home services / contractor</option>
+              <option>Clinic / dental / med spa</option>
+              <option>Auto shop</option>
+              <option>Salon / personal services</option>
+              <option>Law / professional office</option>
+              <option>Other local business</option>
+            </select>
+          </div>
+        </div>
+        <div class="f-field">
+          <label for="fMsg">What's slipping through the cracks?</label>
+          <textarea id="fMsg" name="message" placeholder="e.g. We miss calls while on jobs and follow up too late on quotes…"></textarea>
+        </div>
+        <button class="btn btn-gold" type="submit">Prepare my request</button>
+        <div class="form-out" id="formOut" aria-live="polite">
+          <p id="formOutMsg">Your request is ready to send:</p>
+          <pre id="formOutText"></pre>
+          <button class="btn btn-ghost" type="button" id="copyBtn" style="width:100%">Copy request</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <a class="brand" href="#top" aria-label="Morvex Group home">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span>MORVEX<small>GROUP LLC</small></span>
+      </a>
+      <nav aria-label="Footer">
+        <a href="#math">The math</a>
+        <a href="#system">System</a>
+        <a href="#demo">Demo</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#book">Book a call</a>
+      </nav>
+    </div>
+    <div class="foot-legal">
+      <span>© 2026 Morvex Group LLC. All rights reserved.</span>
+      <span>AI automation for local businesses · Serving the United States</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var money = function(n){ return "$" + Math.round(n).toLocaleString("en-US"); };
+
+  /* ---------- Calculator ---------- */
+  var missed = document.getElementById("missed"),
+      jobValue = document.getElementById("jobValue"),
+      closeRate = document.getElementById("closeRate");
+  function calc(){
+    var m = +missed.value, v = +jobValue.value, c = +closeRate.value;
+    document.getElementById("missedOut").textContent = m + (m === 1 ? " call" : " calls");
+    document.getElementById("jobOut").textContent = money(v);
+    document.getElementById("closeOut").textContent = c + "%";
+    var monthly = m * 4.33 * v * (c / 100);
+    document.getElementById("monthlyLoss").innerHTML =
+      money(monthly) + '<span style="font-size:1rem;font-weight:600;color:var(--deep-muted)"> / month</span>';
+    document.getElementById("yearlyLoss").textContent = money(monthly * 12) + " a year";
+    var jobs = Math.max(1, Math.ceil(750 / v));
+    document.getElementById("breakeven").textContent = jobs + (jobs === 1 ? " job" : " jobs");
+  }
+  [missed, jobValue, closeRate].forEach(function(el){ el.addEventListener("input", calc); });
+  calc();
+
+  /* ---------- Demo player ---------- */
+  var body = document.getElementById("demoBody"),
+      headTitle = document.getElementById("demoHeadTitle"),
+      headSub = document.getElementById("demoHeadSub"),
+      status = document.getElementById("demoStatus"),
+      playBtn = document.getElementById("playBtn"),
+      playLabel = document.getElementById("playLabel"),
+      stepBtns = Array.prototype.slice.call(document.querySelectorAll("#demoSteps button")),
+      current = 0, timer = null, playing = false;
+
+  var THREAD = [
+    {who:"biz",  text:"Hi Jordan, this is Summit Plumbing — sorry we missed your call. What can we help you with?", t:"2:15 PM · 38 seconds after the missed call"},
+    {who:"cust", text:"Water heater is leaking into the garage. Can someone come tomorrow?"},
+    {who:"biz",  text:"We can help with that. Is it actively dripping, and what part of town are you in?"},
+    {who:"cust", text:"Slow drip, bucket under it. North side, near the high school."},
+    {who:"biz",  text:"Thanks — that sounds manageable until tomorrow. We have 9:00 AM or 1:30 PM open. Which works better?"},
+    {who:"cust", text:"9 AM please"}
+  ];
+
+  function el(html){
+    var d = document.createElement("div");
+    d.innerHTML = html;
+    return d.firstElementChild;
+  }
+  function msg(m){
+    var d = el('<div class="msg ' + m.who + '"></div>');
+    d.appendChild(document.createTextNode(m.text));
+    if (m.t){
+      var t = document.createElement("span");
+      t.className = "t"; t.textContent = m.t;
+      d.appendChild(t);
+    }
+    return d;
+  }
+  function reveal(nodes, stagger){
+    nodes.forEach(function(n, i){
+      body.appendChild(n);
+      if (stagger){
+        setTimeout(function(){ n.classList.add("show"); }, 120 + i * 420);
+      } else {
+        requestAnimationFrame(function(){ n.classList.add("show"); });
+      }
+    });
+  }
+
+  function render(step, animate){
+    current = step;
+    body.innerHTML = "";
+    stepBtns.forEach(function(b, i){ b.classList.toggle("active", i === step); });
+    status.textContent = "Step " + (step + 1) + " of 5";
+
+    if (step === 0){
+      headTitle.textContent = "Jordan M.";
+      headSub.textContent = "Incoming call · 2:14 PM";
+      var call = el(
+        '<div class="call-screen">' +
+          '<div class="ring"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">' +
+          '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg></div>' +
+          '<b>Jordan M.</b><span>Mobile · calling Summit Plumbing Co.</span><br>' +
+          '<span class="missed-tag">No answer — crew on a job</span>' +
+        '</div>'
+      );
+      body.appendChild(call);
+      return;
+    }
+
+    headTitle.textContent = "Summit Plumbing Co.";
+    headSub.textContent = step === 4 ? "Text message · Next day" : "Text message · Example";
+
+    var nodes = [];
+    if (step === 1){
+      nodes = [msg(THREAD[0])];
+      var typing = el('<div class="typing on" aria-hidden="true"><i></i><i></i><i></i></div>');
+      body.appendChild(typing);
+      setTimeout(function(){ typing.remove(); reveal(nodes, animate); }, animate ? 700 : 0);
+      return;
+    }
+    if (step === 2){
+      nodes = THREAD.slice(0, 5).map(msg);
+    }
+    if (step === 3){
+      nodes = THREAD.map(msg);
+      nodes.push(el(
+        '<div class="phone-card"><span class="k">Booked · Calendar updated</span>' +
+        '<b>Tomorrow · 9:00 AM</b><span>Water heater inspection · Jordan M. · Reminder set for 8:00 AM</span></div>'
+      ));
+      nodes.push(msg({who:"biz", text:"You're booked for tomorrow at 9:00 AM. We'll text you when the tech is on the way. Anything else?"}));
+    }
+    if (step === 4){
+      nodes = [
+        msg({who:"biz", text:"Hi Jordan, thanks for having Summit Plumbing out today. How did we do?", t:"Next day · 10:02 AM"}),
+        msg({who:"cust", text:"Great — fixed fast, no mess. 5 stars"}),
+        msg({who:"biz", text:"That means a lot. Would you mind sharing that on Google? It helps neighbors find us: g.page/summit-plumbing/review"}),
+        el('<div class="phone-card"><span class="k">New Google review</span>' +
+           '<div class="stars" aria-label="5 out of 5 stars">★★★★★</div>' +
+           '<span>“Fixed fast, no mess.” — Jordan M.</span></div>')
+      ];
+    }
+    reveal(nodes, animate);
+  }
+
+  function stop(){
+    playing = false;
+    if (timer){ clearTimeout(timer); timer = null; }
+    playLabel.textContent = current === 4 ? "Replay demo" : "Play demo";
+  }
+  function playFrom(step){
+    stop();
+    playing = true;
+    playLabel.textContent = "Playing…";
+    render(step, true);
+    var delays = [2600, 3400, 5200, 5200, 4600];
+    function next(){
+      if (!playing) return;
+      if (current >= 4){ stop(); return; }
+      render(current + 1, true);
+      timer = setTimeout(next, delays[current]);
+    }
+    timer = setTimeout(next, delays[step]);
+  }
+
+  playBtn.addEventListener("click", function(){
+    if (playing){ stop(); return; }
+    playFrom(current === 4 ? 0 : current);
+  });
+  document.getElementById("restartBtn").addEventListener("click", function(){
+    stop(); render(0, false);
+  });
+  stepBtns.forEach(function(b){
+    b.addEventListener("click", function(){
+      stop(); render(+b.getAttribute("data-step"), true);
+    });
+  });
+  document.getElementById("heroDemoBtn").addEventListener("click", function(){
+    setTimeout(function(){ playFrom(0); }, 650);
+  });
+  render(0, false);
+
+  /* ---------- Book-a-call form ---------- */
+  var form = document.getElementById("bookForm"),
+      out = document.getElementById("formOut"),
+      outText = document.getElementById("formOutText"),
+      outMsg = document.getElementById("formOutMsg"),
+      copyBtn = document.getElementById("copyBtn");
+
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = document.getElementById("fName").value.trim(),
+        biz = document.getElementById("fBiz").value.trim(),
+        contact = document.getElementById("fContact").value.trim(),
+        type = document.getElementById("fType").value,
+        message = document.getElementById("fMsg").value.trim();
+    if (!name || !biz || !contact){
+      out.classList.add("on");
+      outMsg.textContent = "Please add your name, business name, and a phone or email so we can reach you.";
+      outText.textContent = "";
+      copyBtn.style.display = "none";
+      return;
+    }
+    var lines = [
+      "Audit call request — Morvex Group LLC",
+      "Name: " + name,
+      "Business: " + biz + " (" + type + ")",
+      "Contact: " + contact
+    ];
+    if (message) lines.push("What's slipping through the cracks: " + message);
+    outText.textContent = lines.join("\n");
+    outMsg.textContent = "Your request is ready — copy it and send it to Morvex Group to book your call:";
+    copyBtn.style.display = "";
+    copyBtn.textContent = "Copy request";
+    out.classList.add("on");
+    out.scrollIntoView({behavior:"smooth", block:"nearest"});
+  });
+
+  copyBtn.addEventListener("click", function(){
+    var text = outText.textContent;
+    function done(){ copyBtn.textContent = "Copied ✓"; }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else { fallback(); }
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch(err){ copyBtn.textContent = "Select the text above to copy"; }
+      ta.remove();
+    }
+  });
+})();
+</script>
+</body>
+</html>
