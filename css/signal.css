@@ -129,3 +129,7 @@ header .wrap{max-width:none;padding:0 var(--margin)}
   .stages{font-size:.62rem;letter-spacing:.1em}
 }
 .miss-btn{display:none}.hero.is-live .miss-btn{display:inline-flex}
+.trial-terms{margin:28px 0 0;padding:14px 0 14px 18px;border-left:2px solid var(--amber);max-width:62ch;color:var(--bone-dim);font-size:1rem}
+.trial-terms strong{color:var(--bone);font-weight:600}
+.plan-note{margin:0 0 16px;color:var(--bone);font-size:.95rem;border-left:1px solid var(--line-strong);padding-left:12px}
+.hero-cap{margin:10px 0 0;font-size:.78rem;line-height:1.4;color:var(--bone-dim)}
