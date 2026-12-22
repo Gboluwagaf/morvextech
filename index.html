@@ -562,7 +562,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
       </div>
       <form id="bookForm" novalidate>
         <h3>Request your audit call</h3>
-        <p class="form-sub">Tell us about your business and we'll prepare your request. This is the Discovery Call booking section, we confirm a time with you directly.</p>
+        <p class="form-sub">Tell us about your business and we'll get right back to you. Rather pick a time now? You can book instantly on the next screen.</p>
         <div class="f-row">
           <div class="f-field"><label for="fName">Your name</label><input id="fName" name="name" type="text" autocomplete="name" required placeholder="Alex Rivera"></div>
           <div class="f-field"><label for="fBiz">Business name</label><input id="fBiz" name="business" type="text" autocomplete="organization" required placeholder="Rivera Plumbing"></div>
@@ -572,8 +572,8 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
           <div class="f-field"><label for="fType">Business type</label><select id="fType" name="type"><option>Home services / contractor</option><option>Restaurant / catering</option><option>Clinic / dental / med spa</option><option>Auto shop</option><option>Salon / personal services</option><option>Law / professional office</option><option>Other local business</option></select></div>
         </div>
         <div class="f-field"><label for="fMsg">What's slipping through the cracks?</label><textarea id="fMsg" name="message" placeholder="e.g. We miss calls while on jobs and follow up too late on quotes…"></textarea></div>
-        <button class="btn btn-gold" type="submit">Prepare my request</button>
-        <div class="form-out" id="formOut" aria-live="polite"><p id="formOutMsg">Your request is ready to send:</p><pre id="formOutText"></pre><button class="btn btn-ghost" type="button" id="copyBtn" style="width:100%">Copy request</button></div>
+        <button class="btn btn-gold" type="submit" id="sendBtn">Send my request</button>
+        <div class="form-out" id="formOut" aria-live="polite"><p id="formOutMsg"></p><a class="btn btn-gold" id="bookBtn" href="https://api.leadconnectorhq.com/widget/booking/mkz1jHFEa2I9vKbXh2DO" target="_blank" rel="noopener" style="width:100%;display:none">Book your audit call now</a></div>
       </form>
     </div>
   </section>
@@ -629,9 +629,8 @@ document.getElementById("restartBtn").addEventListener("click",function(){stop()
 stepBtns.forEach(function(b){b.addEventListener("click",function(){stop();render(+b.getAttribute("data-step"),true);});});
 render(0,false);
 /* Form */
-var form=document.getElementById("bookForm"),out=document.getElementById("formOut"),outText=document.getElementById("formOutText"),outMsg=document.getElementById("formOutMsg"),copyBtn=document.getElementById("copyBtn");
-form.addEventListener("submit",function(e){e.preventDefault();var name=document.getElementById("fName").value.trim(),biz=document.getElementById("fBiz").value.trim(),contact=document.getElementById("fContact").value.trim(),type=document.getElementById("fType").value,message=document.getElementById("fMsg").value.trim();if(!name||!biz||!contact){out.classList.add("on");outMsg.textContent="Please add your name, business name, and a phone or email so we can reach you.";outText.textContent="";copyBtn.style.display="none";return;}var lines=["Audit call request: Morvex Tech","Name: "+name,"Business: "+biz+" ("+type+")","Contact: "+contact];if(message)lines.push("What's slipping through the cracks: "+message);outText.textContent=lines.join("\n");outMsg.textContent="Your request is ready, copy it and send it to Morvex Tech to book your call:";copyBtn.style.display="";copyBtn.textContent="Copy request";out.classList.add("on");out.scrollIntoView({behavior:"smooth",block:"nearest"});});
-copyBtn.addEventListener("click",function(){var text=outText.textContent;function done(){copyBtn.textContent="Copied ✓";}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback();});}else{fallback();}function fallback(){var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done();}catch(err){copyBtn.textContent="Select the text above to copy";}ta.remove();}});
+var form=document.getElementById("bookForm"),out=document.getElementById("formOut"),outMsg=document.getElementById("formOutMsg"),bookBtn=document.getElementById("bookBtn"),sendBtn=document.getElementById("sendBtn");
+form.addEventListener("submit",function(e){e.preventDefault();var name=document.getElementById("fName").value.trim(),biz=document.getElementById("fBiz").value.trim(),contact=document.getElementById("fContact").value.trim(),type=document.getElementById("fType").value,message=document.getElementById("fMsg").value.trim();out.classList.add("on");bookBtn.style.display="none";if(!name||!biz||!contact){outMsg.textContent="Please add your name, business name, and a phone or email so we can reach you.";out.scrollIntoView({behavior:"smooth",block:"nearest"});return;}var email="",phone="";if(contact.indexOf("@")>-1){email=contact;}else{phone=contact;}sendBtn.disabled=true;sendBtn.textContent="Sending...";fetch("https://services.leadconnectorhq.com/hooks/9ophtLFZ7Cc5yKrLBrbP/webhook-trigger/c34090c9-b039-4937-82f0-14d37be0a3aa",{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({name:name,business:biz,email:email,phone:phone,type:type,message:message})}).then(function(){sendBtn.disabled=false;sendBtn.textContent="Send my request";outMsg.textContent="Request received. We will reach out shortly. Want to lock in a time right now?";bookBtn.style.display="";form.reset();}).catch(function(){sendBtn.disabled=false;sendBtn.textContent="Send my request";outMsg.textContent="That did not send. Call or text us at (470) 229-0449 and we will take it from there.";});out.scrollIntoView({behavior:"smooth",block:"nearest"});});
 })();
 </script>
 </body>
