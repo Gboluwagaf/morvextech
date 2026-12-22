@@ -261,7 +261,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--gold)}
 
 /* Pricing */
 .pricing{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(255,255,255,.015)}
-.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:46px;align-items:stretch}
+.price-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;margin-top:46px;align-items:stretch;max-width:920px;margin-left:auto;margin-right:auto}
 @media(max-width:1020px){.price-grid{grid-template-columns:1fr;max-width:560px;margin-left:auto;margin-right:auto}}
 .price-card{border:1px solid var(--line);border-radius:var(--radius);padding:32px;background:var(--surface);display:flex;flex-direction:column;backdrop-filter:blur(12px)}
 .price-card.featured{background:linear-gradient(160deg,#12244d,#0a1730);border-color:rgba(201,168,106,.45);box-shadow:0 20px 50px rgba(0,0,0,.35)}
@@ -354,7 +354,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
             </a>
             <a class="btn btn-ghost" href="#pricing">See pricing</a>
           </div>
-          <p class="hero-note"><strong>Every plan includes your own dashboard login.</strong> Founding pricing from $99/mo, setups from $500. No new phone system, no app for your customers to download.</p>
+          <p class="hero-note"><strong>Every plan includes your own dashboard login.</strong> Plans from $149/mo, and every plan starts with a 7-day free trial. No new phone system, no app for your customers to download.</p>
         </div>
         <div class="phone" aria-label="Example text conversation after a missed call">
           <div class="phone-screen">
@@ -484,7 +484,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
           <div class="field"><label for="missed">Calls you miss per week <output id="missedOut" for="missed">10 calls</output></label><input type="range" id="missed" min="1" max="60" step="1" value="10"></div>
           <div class="field"><label for="jobValue">Average job or appointment value <output id="jobOut" for="jobValue">$450</output></label><input type="range" id="jobValue" min="50" max="5000" step="50" value="450"></div>
           <div class="field"><label for="closeRate">Share that would have booked <output id="closeOut" for="closeRate">30%</output></label><input type="range" id="closeRate" min="5" max="80" step="5" value="30"></div>
-          <div class="calc-result" aria-live="polite"><span class="k">Estimated revenue at risk</span><div class="big" id="monthlyLoss">$5,850<span style="font-size:1rem;font-weight:600;color:var(--muted)"> / month</span></div><p>That's about <strong id="yearlyLoss">$70,200 a year</strong> walking to whoever answers first. Recovering just <strong id="breakeven">2 jobs</strong> covers the $750 setup.</p></div>
+          <div class="calc-result" aria-live="polite"><span class="k">Estimated revenue at risk</span><div class="big" id="monthlyLoss">$5,850<span style="font-size:1rem;font-weight:600;color:var(--muted)"> / month</span></div><p>That's about <strong id="yearlyLoss">$70,200 a year</strong> walking to whoever answers first. Recovering just <strong id="breakeven">2 jobs</strong> covers the $500 Growth setup.</p></div>
           <p class="fineprint">Estimate based on the numbers you enter, your actual results depend on your call volume, job values, and close rate.</p>
         </div>
       </div>
@@ -549,49 +549,55 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
     </div>
   </section>
 
+  <!-- BUILT YOUR WAY -->
+  <section class="reveal">
+    <div class="wrap">
+      <p class="eyebrow">Built your way</p>
+      <h2>Set up the way your business actually runs.</h2>
+      <p class="lede">No two shops run the same way, so the setup is not a template with your name pasted in. Tell us how you run your business and the system follows.</p>
+      <div class="process-grid">
+        <div><span class="n">YOUR WORDS</span><h3>Messages in your voice</h3><p>Your text-back carries your booking link, or a custom message in your own words. No booking system? The message asks what they need and gets you the details instead.</p></div>
+        <div><span class="n">YOUR PIPELINE</span><h3>Stages that match your work</h3><p>Your dashboard pipeline follows how you actually run jobs, from new lead to completed work, not a generic template’s stages.</p></div>
+        <div><span class="n">YOUR RULES</span><h3>Your exclusions apply</h3><p>If existing customers should never get the text-back, we set it that way during your setup. Your business, your rules.</p></div>
+      </div>
+    </div>
+  </section>
+
   <!-- PRICING -->
   <section class="pricing reveal" id="pricing">
     <div class="wrap">
-      <p class="eyebrow">Pricing · Founding pricing</p>
-      <h2>Choose how much your AI receptionist handles.</h2>
-      <p class="lede">Every plan gives you an AI receptionist and your own dashboard login, pipeline, inbox and calendar in one place. Text-Back Only starts with a $500 setup for businesses that already have a booking system; Essential and Growth start with a $750 setup. We connect your number, handle texting registration, and run a live test call with you before go-live. Founding clients lock in these monthly rates.</p>
+      <p class="eyebrow">Pricing</p>
+      <h2>Catch the lead, or book the job.</h2>
+      <p class="lede">Every plan starts with a 7-day free trial: we build your system, connect your number, and you watch it catch real calls for a week before the first monthly charge. We handle texting registration and run a live test call with you before go-live. Both plans include your own dashboard login, pipeline and inbox in one place.</p>
       <div class="price-grid">
         <div class="price-card">
-          <span class="price-tag">Text-Back Only</span><h3>Text-Back Only</h3><div class="price">$99 <small>/ month</small></div>
-          <p class="price-sub">+ $500 one-time setup. For businesses that already have a booking system, Acuity, Square, Booksy. Keep it. Your receptionist plugs the missed-call leak in front of it.</p>
+          <span class="price-tag">Starter</span><h3>Starter</h3><div class="price">$149 <small>/ month</small></div>
+          <p class="price-sub">No setup fee. For owners who want every missed call covered.</p>
           <ul>
-            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Instant text-back on every missed call, carrying your booking link</li>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Instant text-back on every missed call, carrying your booking link or a custom message in your own words</li>
             <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Caller replies delivered to you, with instant owner alerts</li>
-            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Your own dashboard, see every conversation and lead in one place</li>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Every caller becomes a tracked lead in your pipeline</li>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Your own dashboard: pipeline, inbox and alerts in one place</li>
             <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Your number connected, texting registration handled for you</li>
             <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>A live test call together before you go live</li>
-          </ul><a class="btn btn-outline" href="#book">Start with Text-Back Only</a>
-        </div>
-        <div class="price-card">
-          <span class="price-tag">Essential · Your AI receptionist</span><h3>Essential</h3><div class="price">$200 <small>/ month</small></div>
-          <p class="price-sub">+ $750 one-time setup. Your AI receptionist, catching and tracking every lead, so none slip while you’re busy, on a job, or closed.</p>
-          <ul>
-            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Everything in Text-Back Only</li>
-            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Every caller automatically becomes a tracked lead in your pipeline</li>
-            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Your own dashboard, pipeline, inbox and calendar in one place</li>
-            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Owner alerts the moment a lead replies</li>
-            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>You work the leads, your receptionist never lets one slip</li>
-          </ul><a class="btn btn-outline" href="#book">Start with Essential</a>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Includes 300 texts a month</li>
+          </ul><a class="btn btn-outline" href="#book">Start with Starter</a>
         </div>
         <div class="price-card featured">
-          <span class="price-tag">Growth · Full front office</span><h3>Growth</h3><div class="price">$400 <small>/ month</small></div>
-          <p class="price-sub">+ $750 one-time setup. Your AI receptionist plus your full front office on autopilot, it chases, books, reminds and asks for reviews while you do the work.</p>
+          <span class="price-tag">Growth · Recommended</span><h3>Growth</h3><div class="price">$299 <small>/ month</small></div>
+          <p class="price-sub">+ $500 one-time setup. For owners who want calls turned into booked jobs.</p>
           <ul>
-            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Everything in Essential, including your own dashboard</li>
-            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Automated follow-up: chases leads until they reply or book</li>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Everything in Starter</li>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Automated follow-up that chases leads until they reply, book, or opt out</li>
             <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Self-booking calendar: customers book themselves, with automatic confirmations and reminders</li>
             <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Google review requests after every completed job</li>
-            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Reactivation: brings old customers back</li>
             <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Invoicing built in: send invoices and payment links from your dashboard and get paid by card</li>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Priority support, plus a monthly results report</li>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Includes 1,000 texts a month</li>
           </ul><a class="btn btn-gold" href="#book">Book your audit call</a>
         </div>
       </div>
-      <p class="pricing-note">Every plan includes your own dashboard login, pipeline, inbox and calendar in one place, plus your number connected, texting registration handled, and a live test call before go-live. Text-Back Only starts with a $500 setup; Essential and Growth share the $750 setup. Final scope is confirmed on your audit call before any work begins.</p>
+      <p class="pricing-note">Both plans run on a 3-month minimum, then month to month. The free trial covers your monthly plan; Growth’s one-time setup is charged when your system is built, and the minimum runs from your first paid month. Usage above your included texts is billed at cost, at the rate in your agreement. No surprise tier jumps, ever. Voice answering is in testing now and will be offered as an add-on, with its usage rate stated up front before you ever pay it. Final scope is confirmed on your audit call before any work begins.</p>
     </div>
   </section>
 
@@ -605,7 +611,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
         <details><summary>What if a customer wants a human?</summary><p>They get one. The system notifies you immediately and steps aside, you can jump into the same text thread and take over the conversation.</p></details>
         <details><summary>How do the review requests work?</summary><p>Every customer gets the same link to your Google review page, whatever their experience. Nobody is paid or rewarded for a review, and nobody is screened or filtered by how they rate you. A customer who would rather talk to you directly can just reply to the text.</p></details>
         <details><summary>Do you work outside Atlanta?</summary><p>Yes. Morvex Tech works with businesses across the United States. The build, testing, and support all happen remotely.</p></details>
-        <details><summary>I already have a booking system. Do I have to switch?</summary><p>No. Keep Acuity, Square, Booksy or whatever you use. On Text-Back Only, the text-back carries your existing booking link, and your appointments keep living in your system. We just make sure no missed call goes unanswered long enough to reach it.</p></details>
+        <details><summary>I already have a booking system. Do I have to switch?</summary><p>No. Keep Acuity, Square, Booksy or whatever you use. On Starter, the text-back carries your existing booking link or a custom message, and your appointments keep living in your system. We just make sure no missed call goes unanswered long enough to reach it.</p></details>
       </div>
     </div>
   </section>
@@ -665,7 +671,7 @@ try{
 }catch(e){document.querySelectorAll(".reveal").forEach(function(el){el.classList.add("in");});}
 /* Calculator */
 var missed=document.getElementById("missed"),jobValue=document.getElementById("jobValue"),closeRate=document.getElementById("closeRate");
-function calc(){var m=+missed.value,v=+jobValue.value,c=+closeRate.value;document.getElementById("missedOut").textContent=m+(m===1?" call":" calls");document.getElementById("jobOut").textContent=money(v);document.getElementById("closeOut").textContent=c+"%";var monthly=m*4.33*v*(c/100);document.getElementById("monthlyLoss").innerHTML=money(monthly)+'<span style="font-size:1rem;font-weight:600;color:var(--muted)"> / month</span>';document.getElementById("yearlyLoss").textContent=money(monthly*12)+" a year";var jobs=Math.max(1,Math.ceil(750/v));document.getElementById("breakeven").textContent=jobs+(jobs===1?" job":" jobs");}
+function calc(){var m=+missed.value,v=+jobValue.value,c=+closeRate.value;document.getElementById("missedOut").textContent=m+(m===1?" call":" calls");document.getElementById("jobOut").textContent=money(v);document.getElementById("closeOut").textContent=c+"%";var monthly=m*4.33*v*(c/100);document.getElementById("monthlyLoss").innerHTML=money(monthly)+'<span style="font-size:1rem;font-weight:600;color:var(--muted)"> / month</span>';document.getElementById("yearlyLoss").textContent=money(monthly*12)+" a year";var jobs=Math.max(1,Math.ceil(500/v));document.getElementById("breakeven").textContent=jobs+(jobs===1?" job":" jobs");}
 [missed,jobValue,closeRate].forEach(function(el){el.addEventListener("input",calc);});calc();
 /* Demo player */
 var body=document.getElementById("demoBody"),headTitle=document.getElementById("demoHeadTitle"),avatar=document.getElementById("demoAvatar"),headSub=document.getElementById("demoHeadSub"),status=document.getElementById("demoStatus"),playBtn=document.getElementById("playBtn"),playLabel=document.getElementById("playLabel"),stepBtns=Array.prototype.slice.call(document.querySelectorAll("#demoSteps button")),current=0,timer=null,playing=false,renderSeq=0;
