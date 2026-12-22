@@ -29,7 +29,7 @@
     if (label) label.hidden = true;
     setStage("booked", true);
   }
-  if (reduce || !webglOK() || !window.gsap) { goStatic(); return; }
+  if (reduce || !window.gsap) { goStatic(); return; }
 
   var small = window.matchMedia("(max-width:1000px)").matches;
   var finePointer = window.matchMedia("(hover:hover) and (pointer:fine)").matches;
@@ -71,7 +71,7 @@
   tl.to(S, { amp: 0.7, tint: 0.45, duration: 1.0, ease: "power2.inOut" }, T.booked + 0.2);
   tl.to({}, { duration: 0.01 }, TOTAL);
   function stageAt(t) { return t < T.miss ? "ring" : t < T.hit ? "missed" : t < T.booked ? "caught" : "booked"; }
-  var LABEL = { ring: 'Incoming call · <time>2:14 PM</time>', miss: "No answer", caught: "Caught" };
+  var LABEL = { ring: '<span>Incoming call</span><i> · </i><time>2:14 PM</time>', miss: "<span>No answer</span>", caught: "<span>Caught</span>" };
   function labelKeyAt(t) { return t < T.miss ? "ring" : t < T.hit ? "miss" : t < T.land ? "caught" : ""; }
 
   /* ---------- shaders ---------- */
@@ -106,7 +106,7 @@
   var PVERT = "varying vec2 vL; varying vec2 vW; uniform float uRp;\n" +
     "void main(){ vL=position.xy/uRp; vec4 w=modelMatrix*vec4(position,1.0); vW=w.xy; gl_Position=projectionMatrix*viewMatrix*w; }";
   var PFRAG = "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n" + SAFE + [
-    "varying vec2 vL; varying vec2 vW; uniform vec3 uBone,uAmber; uniform float uFlash,uCells,uOct,uTex,uTexScale;",
+    "varying vec2 vL; varying vec2 vW; uniform vec3 uBone,uAmber; uniform float uFlash,uCells,uOct,uTex,uTexScale,uCity;",
     "float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }",
     "float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f);",
     " return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),f.x),mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),f.x),f.y); }",
@@ -134,7 +134,7 @@
     " vec2 cp=vL*uCells; vec2 ci=floor(cp); float hh=hash(ci); vec2 cf=fract(cp)-0.5;",
     " float cluster=smoothstep(0.52,0.72,fbm(vL*7.0+9.0));",
     " float cd=step(0.9,hh)*smoothstep(0.34,0.0,length(cf))*cluster*(1.0-smoothstep(0.05,0.3,lit));",
-    " col+=uAmber*cd*0.85;",
+    " col+=uAmber*cd*0.85*uCity;",
     " col=mix(base,col,mix(0.18,1.0,sm));",
     " gl_FragColor=vec4(col,1.0); }"
   ].join("\n");
@@ -160,7 +160,8 @@
   var clock = { t: 0, play: false, wall: 0, last: 0 };
   var running = false, visible = true, started = false, raf = 0, frame = 0;
   var mouse = { x: 0, y: 0, tx: 0, ty: 0, on: 0, ton: 0 };
-  var prevHead = null, burstDone = false, lastLabel = null;
+  var prevHead = null, burstDone = false, lastLabel = null, lastSpot = null, labelSize = null;
+  var QF = [1, 0.5, 0.25], DPRCAP = [2, 1.25, 1], perf = { tier: 0, t0: 0, frames: 0, low: 0, warm: 0, fps: 0 };
 
   function frac(fx, fy) { return { x: (fx * 2 - 1) * aspect, y: 1 - fy * 2 }; }
   function lerp(a, b, t) { return a + (b - a) * t; }
@@ -175,6 +176,18 @@
     var l = r.left - s.left - pad, rt = r.right - s.left + pad, t = r.top - s.top - pad, b = r.bottom - s.top + pad;
     return [(l / W * 2 - 1) * aspect, 1 - b / H * 2, (rt / W * 2 - 1) * aspect, 1 - t / H * 2];
   }
+  function worldRect(b, pad) {
+    return [((b.l - pad) / W * 2 - 1) * aspect, 1 - (b.b + pad) / H * 2, ((b.r + pad) / W * 2 - 1) * aspect, 1 - (b.t - pad) / H * 2];
+  }
+  function textRect(el) { var rg = document.createRange(); rg.selectNodeContents(el); return rg.getBoundingClientRect(); }
+  function copyBox() {   // tight box around the intro text and buttons, in scene px (desktop layout only)
+    if (small) return null;
+    var s0 = sceneEl.getBoundingClientRect(), L = 1e9, T = 1e9, R = -1e9, B = -1e9;
+    var rs = [].slice.call(hero.querySelectorAll("h1 span, .hero-sub, .hero-note")).map(textRect).concat([].slice.call(hero.querySelectorAll(".hero-ctas > *")).map(function (e) { return e.getBoundingClientRect(); }));
+    rs.forEach(function (r) { if (!r.width) return; L = Math.min(L, r.left); T = Math.min(T, r.top); R = Math.max(R, r.right); B = Math.max(B, r.bottom); });
+    return { l: L - s0.left, t: T - s0.top, r: R - s0.left, b: B - s0.top };
+  }
+  function relBox(el) { var r = el.getBoundingClientRect(), s0 = sceneEl.getBoundingClientRect(); return { l: r.left - s0.left, t: r.top - s0.top, r: r.right - s0.left, b: r.bottom - s0.top }; }
   function mat(vs, fs, uniforms, extra) {
     var m = new THREE.ShaderMaterial(Object.assign({ vertexShader: vs, fragmentShader: fs, uniforms: uniforms, transparent: true, depthTest: false, depthWrite: false }, extra || {}));
     return m;
@@ -218,17 +231,19 @@
     var root = new THREE.Group(); G.root = root; scene3.add(root);
     U = { uSafe0: { value: new THREE.Vector4(9, 9, 9, 9) }, uSafe1: { value: new THREE.Vector4(9, 9, 9, 9) },
           uShockR: { value: 0 }, uShockAmp: { value: 0 } };
-    if (!small) {
-      var b0 = worldBox(document.querySelector(".hero-note"), 22), b1 = worldBox(document.querySelector(".hero-data"), 6);
+    P.copy = copyBox(); P.stages = relBox(stagesEl);
+    if (!small && P.copy) {
+      var b0 = worldRect(P.copy, 20), b1 = worldRect(relBox(document.querySelector(".hero-data")), 4);
       U.uSafe0.value.set(b0[0], b0[1], b0[2], b0[3]); U.uSafe1.value.set(b1[0], b1[1], b1[2], b1[3]);
     }
-    var st = frac(small ? 0.5 : 0.66, small ? 0.28 : 0.68); P.st = st;
+    var sfx = small ? 0.5 : Math.min(0.7, Math.max(0.62, (P.copy.r + 0.2 * W) / W));
+    var st = frac(sfx, small ? 0.28 : 0.68); P.st = st; P.sfx = sfx;
     var Rp = aspect * 1.9; P.Rp = Rp; P.center = { x: st.x, y: st.y - Rp };
     var thMax = Math.min(1.25, Math.asin(Math.min(1, (aspect + Math.abs(st.x) + 0.3) / Rp))); P.thMax = thMax;
 
     // planet: lit amber rim, thin atmosphere, textured surface, dark side with city lights
     var pm = mat(PVERT, PFRAG, Object.assign({ uRp: { value: Rp }, uBone: { value: BONE.clone() }, uAmber: { value: AMBER.clone() },
-      uFlash: { value: 0 }, uCells: { value: Rp * (H / 2) / 3.5 }, uOct: { value: small ? 3 : 4 }, uTex: { value: small ? 0.5 : 1 }, uTexScale: { value: small ? 44 : 26 } }, U));
+      uFlash: { value: 0 }, uCells: { value: Rp * (H / 2) / 3.5 }, uOct: { value: small ? 3 : 4 }, uTex: { value: small ? 0.45 : 1 }, uTexScale: { value: small ? 44 : 26 }, uCity: { value: small ? 0 : 1 } }, U));
     var planet = new THREE.Mesh(new THREE.CircleGeometry(Rp * 1.05, 256), pm);
     planet.position.set(P.center.x, P.center.y, -0.5); planet.renderOrder = 0; root.add(planet); G.pm = pm;
 
@@ -258,7 +273,7 @@
     stars.renderOrder = 2; root.add(stars);
 
     // one continuous waveform: stacked flowing curves of dense points across the horizon
-    var layers = small ? 14 : 36, samples = small ? 520 : 1400, n = layers * samples;
+    var qf = QF[perf.tier], layers = Math.max(5, Math.round((small ? 14 : 36) * qf)), samples = Math.round((small ? 520 : 1400) * (perf.tier ? Math.sqrt(qf) : 1)), n = layers * samples;
     var th = new Float32Array(n), lay = new Float32Array(n), sd = new Float32Array(n), q = 0;
     for (var l = 0; l < layers; l++) {
       var k = l / (layers - 1);
@@ -301,11 +316,12 @@
     initParticles();
 
     // signal path: arrives, falls through the open sky, is caught, travels to the card
+    var cr = small ? 0 : P.copy.r / W;
     P.p0 = frac(1.08, small ? 0.12 : 0.36);
-    P.p1 = frac(small ? 0.72 : 0.66, small ? 0.14 : 0.24);
-    P.c01 = frac(small ? 0.9 : 0.9, small ? 0.04 : 0.22);
-    P.p2 = frac(small ? 0.28 : 0.55, small ? 0.21 : 0.50);
-    P.c12 = frac(small ? 0.55 : 0.80, small ? 0.02 : 0.40);
+    P.p1 = frac(small ? 0.66 : Math.max(0.66, cr + 0.2), small ? 0.14 : 0.24);
+    P.c01 = frac(0.9, small ? 0.04 : 0.22);
+    P.p2 = frac(small ? 0.26 : Math.max(0.55, cr + 0.12), small ? 0.21 : 0.50);
+    P.c12 = frac(small ? 0.5 : Math.max(0.78, cr + 0.3), small ? 0.02 : 0.40);
     var cc = cardCorner(); P.p3 = frac(cc.fx, cc.fy);
     P.c23 = { x: (P.p2.x + P.p3.x) / 2 + (small ? 0 : 0.1), y: Math.max(P.p2.y, P.p3.y) + (small ? 0.12 : 0.32) };
     G.headSize = small ? 0.05 : 0.055;
@@ -377,7 +393,7 @@
     var ringing = S.d === 0 && S.a >= 1 && S.pulse > 0 && S.pulse < 1;
     G.rings.forEach(function (r, i) {
       var k = ringing ? Math.max(0, S.pulse - i * 0.28) : 0; r.visible = k > 0; if (!r.visible) return;
-      var rad = 0.05 + k * (small ? 0.2 : 0.3); r.position.set(p.x, p.y, 0); r.scale.set(rad, rad, 1);
+      var rad = 0.05 + k * (small ? 0.14 : 0.3); r.position.set(p.x, p.y, 0); r.scale.set(rad, rad, 1);
       r.material.uniforms.uOpacity.value = (1 - k) * 0.9;
     });
     // beam: a forceful ribbon from the station to the signal
@@ -390,7 +406,7 @@
     // ground pings (the shockwave also rides the wave and the tick dial)
     G.pings.forEach(function (l, i) {
       var k = Math.min(1, Math.max(0, (S.ping - i * 0.16) / 0.84)); l.visible = S.ping > 0 && S.ping < 1 && k > 0 && k < 1;
-      var r = 0.06 + k * (small ? 0.9 : 1.6); l.scale.set(r, r, 1); l.material.uniforms.uOpacity.value = (1 - k) * 0.9;
+      var r = 0.06 + k * (small ? 0.8 : 1.6); l.scale.set(r, r, 1); l.material.uniforms.uOpacity.value = (1 - k) * 0.9;
     });
     G.beacon.material.color.setHex(S.mark > 0.5 ? 0x39d98a : 0xffb02e);
     // uniforms
@@ -415,9 +431,19 @@
     if (label.hidden === show) label.hidden = !show;
     if (!show) { lastLabel = null; return; }
     if (key !== lastLabel) { lastLabel = key; label.className = "sig-label " + key; label.innerHTML = LABEL[key]; }
-    var px = (p.x / aspect * 0.5 + 0.5) * W, py = (0.5 - p.y / 2) * H, right = px < W * 0.32;
-    label.classList.toggle("flip", right);
-    label.style.transform = "translate(" + px.toFixed(1) + "px," + py.toFixed(1) + "px)";
+    var px = (p.x / aspect * 0.5 + 0.5) * W, py = (0.5 - p.y / 2) * H;
+    var sx = (P.st.x / aspect * 0.5 + 0.5) * W, sy = (0.5 - P.st.y / 2) * H;
+    var lw = label.offsetWidth || 150, lh = label.offsetHeight || 20, hs = (small ? 46 : 60) + (key === "caught" ? (small ? 64 : 70) * Math.min(1, S.flash + (clock.t < T.land ? 0.45 : 0)) : 0);
+    // push the label out along the line station -> signal, so beam, reticle and rings stay clear of it
+    var dx = px - sx, dy = py - sy, dl = Math.sqrt(dx * dx + dy * dy) || 1; dx /= dl; dy /= dl;
+    if (dy > -0.25) { dy = -0.6; dx = dx >= 0 ? 0.8 : -0.8; }     // never below the signal
+    var cx = px + dx * (hs + lw * 0.5 * Math.abs(dx)), cy = py + dy * (hs + lh * 0.5 + 6);
+    var x = cx - lw / 2, y = cy - lh / 2;
+    x = Math.min(Math.max(8, x), W - lw - 8);
+    var sb = P.stages; y = Math.max(sb ? sb.b + 14 : 8, y);
+    var c = P.copy;
+    if (c && x < c.r + 12 && x + lw > c.l && y < c.b + 12 && y + lh > c.t) x = c.r + 12;
+    label.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px)";
   }
 
   function applyTime(t) {
@@ -433,10 +459,31 @@
       applyTime(clock.t);
     }
     sim(dt);
-    if (!(small && !clock.play && (frame & 1))) draw(clock.wall);
+    var drew = !(small && !clock.play && (frame & 1));
+    if (drew) draw(clock.wall);
+    if (perfOn && drew) watchFps(now);
     raf = requestAnimationFrame(tick);
   }
-  function start() { if (running || !visible || document.hidden) return; running = true; clock.last = performance.now(); raf = requestAnimationFrame(tick); }
+  /* frame-rate guard: under 45fps -> fewer particles and lower pixel ratio, then the still */
+  var perfOn = !/[?&]noperf/.test(location.search) && freeze === null;
+  function watchFps(now) {
+    if (!perf.t0) { perf.t0 = now; perf.frames = 0; return; }
+    perf.frames++;
+    var el = now - perf.t0;
+    if (perf.warm < 1) { if (el > 1200) { perf.warm = 1; perf.t0 = now; perf.frames = 0; } return; }
+    if (el < 1500) return;
+    perf.fps = perf.frames / el * 1000; perf.t0 = now; perf.frames = 0;
+    window.__heroFps = Math.round(perf.fps);
+    if (perf.fps >= 45) { perf.low = 0; return; }
+    if (++perf.low < (perf.fps < 24 ? 1 : 2)) return;
+    perf.low = 0; perf.warm = 0; perf.t0 = 0;
+    if (perf.tier < 2) { perf.tier++; window.__heroTier = perf.tier; resize(); }
+    else {
+      window.__heroTier = 3; stop(); tl.progress(1); S.a = 0; goStatic();
+      try { renderer.dispose(); } catch (e) {}
+    }
+  }
+  function start() { if (running || !visible || document.hidden || window.__heroTier === 3) return; running = true; clock.last = performance.now(); raf = requestAnimationFrame(tick); }
   function stop() { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
   function replay() { clock.t = 0; clock.play = true; started = true; clearParticles(); lastLabel = null; applyTime(0); hero.classList.remove("is-playing"); start(); }
   function seek(t) {   // deterministic render at time t (?freeze= and screenshots)
@@ -454,7 +501,7 @@
   function resize() {
     var r = sceneEl.getBoundingClientRect(); W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
     small = window.matchMedia("(max-width:1000px)").matches;
-    dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2);
+    dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2, DPRCAP[perf.tier]);
     aspect = W / H; renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
     cam.aspect = aspect; cam.updateProjectionMatrix(); build();
     applyTime(clock.t);
@@ -465,6 +512,7 @@
     BONE = new THREE.Color(0xece6d8); RED = new THREE.Color(0xff4d3a); AMBER = new THREE.Color(0xffb02e); GREEN = new THREE.Color(0x39d98a); col = new THREE.Color();
     renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, powerPreference: "low-power", preserveDrawingBuffer: freeze !== null });
     renderer.setClearColor(0x0a0a09, 1);
+    renderer.debug.checkShaderErrors = false;   // lets shaders compile without blocking the main thread
     scene3 = new THREE.Scene();
     cam = new THREE.PerspectiveCamera(30, 1, 0.1, 50); cam.position.set(0, 0, 1 / Math.tan(15 * Math.PI / 180));
     resize();
@@ -491,8 +539,24 @@
     window.__heroReady = true;
   }
 
-  function load() { import("/vendor/three.module.min.js").then(function (m) { THREE = m; init(); }).catch(goStatic); }
+  function load() { if (!webglOK()) { goStatic(); return; } import("/vendor/three.module.min.js").then(function (m) { THREE = m; init(); }).catch(goStatic); }
+  function whenIdle() {
+    if ("requestIdleCallback" in window) requestIdleCallback(load, { timeout: 1500 }); else setTimeout(load, 200);
+  }
   if (freeze !== null) load();
-  else if ("requestIdleCallback" in window) window.addEventListener("load", function () { requestIdleCallback(load, { timeout: 1500 }); });
-  else window.addEventListener("load", function () { setTimeout(load, 200); });
+  else if (small && "IntersectionObserver" in window) {
+    // phones: the still is the first screen. Load three.js on the first scroll/touch, when half the scene is
+    // visible. A visitor who never moves just sees the still.
+    var gated = false;
+    var go = function () {
+      if (gated) return; gated = true; gate.disconnect();
+      ["scroll", "touchstart", "pointerdown", "keydown"].forEach(function (e) { window.removeEventListener(e, go); });
+      whenIdle();
+    };
+    var gate = new IntersectionObserver(function (es) { if (es[0].intersectionRatio >= 0.5) go(); }, { threshold: [0, 0.5] });
+        window.addEventListener("load", function () {
+      gate.observe(sceneEl);
+      ["scroll", "touchstart", "pointerdown", "keydown"].forEach(function (e) { window.addEventListener(e, go, { passive: true }); });
+    });
+  } else window.addEventListener("load", whenIdle);
 })();

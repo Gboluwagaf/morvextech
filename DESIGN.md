@@ -104,3 +104,45 @@ Mobile Lighthouse: performance 85+, accessibility 95+. Main content visible unde
 1. Does Starter include a calendar? The site says every plan includes "pipeline, inbox and calendar", but Starter's list shows no calendar.
 2. Which plans include AI text conversations? Neither plan lists them, while the hero and demo imply them.
 3. Can a customer cancel during the 7-day free trial with no further charge, and is Growth's setup fee refundable?
+
+
+---
+
+# As built (hero pass 2, scroll story, images, performance)
+
+## Hero (final)
+- Planet: custom GLSL disc, lit amber rim, thin atmosphere, ridged terrain on the lit side, faint city lights on the dark side (desktop only).
+- Wave: one continuous ribbon of points (desktop 36 x 1400, phones 14 x 520). It surges on each ring, collapses on the miss, surges again on the catch.
+- Signal: diamond head with white core, particle trail, breakup into red fragments on the miss, beam and shockwave on the catch.
+- Label follows the signal ("Incoming call - 2:14 PM", "No answer", "Caught"). It is placed along the line station -> signal, pushed outward by the reticle size, clamped to the scene, and kept clear of the stage ladder and, on desktop, the intro text box.
+- Desktop (above 1000px): the station sits to the right of the intro text and the signal path is computed from the text's measured right edge, so labels, particles and wave never cross the headline, buttons or pricing note.
+- Phones: scene is 840-900px tall; the horizon sits at ~33%; a dashed "standby" frame holds the card slot until the conversation opens (no empty dark planet, no layout shift).
+- Three.js loads on phones only after the first scroll/touch/key or when half the scene is visible. A visitor who never moves just sees the still.
+- Frame-rate guard: below 45 fps for two 1.5 s windows (one window below 24 fps) it drops a tier (fewer layers, lower pixel ratio) twice, then switches to the still version.
+
+## Page flow (in order)
+1. Header, hero.
+2. **Text it or talk to it**: both numbers at display size, each notice beside its number, a sound-wave divider that grows as you scroll.
+3. **The cost**: a control panel; one red signal per missed call drifts off the panel.
+4. **How it works**: one pinned scene on desktop (1.9 screens of scroll, finite, releases normally), three stacked scenes everywhere else.
+5. **Dashboard**: numbers at display size, hairline pipeline; the signal falls into the first lead card as the board enters view.
+6. **Industries**: giant type; the scene and the sample text swap as you scroll or click. On phones the picture panel is sticky at the top.
+7. **Built your way** and **process**: calm, hairline columns and a ticked timeline.
+8. Pricing, FAQ, form: calm, no motion.
+
+## Signal line
+A fixed 1px amber line at the left edge with 24px ticks; its diamond travels with scroll progress. Hidden detail on phones (thinner, no ticks).
+
+## Creative-director critique (what was generic, what replaced it)
+1. Two identical rounded demo panels with a pill badge -> one full-screen section, numbers as the design, notices beside them.
+2. A rounded phone mockup with play/restart for "how it works" -> one pinned scene with a travelling signal and three plain message frames.
+3. Rows of identical rounded stat and job cards -> display numerals with hairlines, a flat pipeline board, one card that actually lands.
+4. A pill-chip list of twelve industries -> giant swapping type with a drawn scene and a sample message for each.
+5. Icon-and-card trios (built your way, process) and eyebrow labels above every heading -> hairline columns, a ticked timeline, eyebrows deleted.
+Removed animation that did not help: fade-up on scroll everywhere, the demo auto-player, the step-by-step restart controls.
+
+## Images
+No `/images` folder existed, so every scene is drawn in code (SVG, grain filter, amber horizon). `IMAGES.md` has the shot list, prompts and delivery rules; `tools/make-images.py` applies the house treatment and writes AVIF + WebP at four sizes. `og-image.png` is replaced.
+
+## Answers to the three Phase 1 questions (now on the site)
+Calendar is Growth only. AI text conversations are Growth only; on Starter the text-back goes out and the owner replies. Cancel during the 7-day trial: no monthly charge, no 3-month commitment; Growth's $500 setup fee is not refundable once the build has started.
