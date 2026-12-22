@@ -347,9 +347,8 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
     <div class="hero-scene" id="heroScene">
       <picture class="hero-still" id="heroStill"><source media="(max-width:1000px)" srcset="/assets/hero-still-m.webp"><img src="/assets/hero-still-d.webp" alt="" width="1440" height="836" decoding="async" fetchpriority="high"></picture>
       <canvas id="heroCanvas" aria-hidden="true"></canvas>
+      <ol class="stages" id="heroStages" aria-hidden="true"><li data-s="ring">Ringing</li><li data-s="missed">Missed</li><li data-s="caught">Caught</li><li data-s="booked">Booked</li></ol>
       <div class="hero-right" id="heroRight">
-        <ol class="stages" id="heroStages" aria-hidden="true"><li data-s="ring">Ringing</li><li data-s="missed">Missed</li><li data-s="caught">Caught</li><li data-s="booked">Booked</li></ol>
-        <button class="miss-btn" id="missBtn" type="button" aria-label="Replay the missed-call animation">Miss a call</button>
         <div class="hero-msg" id="heroMsg" role="group" aria-label="Example text conversation after a missed call">
           <div class="mh"><b>Summit Plumbing Co.</b><span>Text message · Example</span></div>
           <p class="m biz">Hi, this is Summit Plumbing, sorry we missed your call. What can we help you with?<time>2:14 PM · 38 seconds after the missed call</time></p>
@@ -357,9 +356,11 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
           <p class="m biz">We can. We have tomorrow at 9:00 AM or 1:30 PM. Which works better?</p>
           <p class="m cust">9 AM please</p>
           <p class="booked"><b>Booked</b><time>Tomorrow · 9:00 AM</time>Water heater inspection · Confirmation sent</p>
+          <p class="cap">The conversation and booking are the Growth plan. On Starter, the text-back goes out automatically and you reply personally.</p>
         </div>
-        <p class="hero-cap">The conversation and booking are the Growth plan. On Starter, the text-back goes out automatically and you reply personally.</p>
       </div>
+      <div class="sig-label" id="sigLabel" aria-hidden="true" hidden></div>
+      <button class="miss-btn miss-scene" type="button" aria-label="Replay the missed-call animation">Miss a call</button>
     </div>
     <div class="hero-copy">
       <h1 id="heroTitle"><span>Every missed</span><span>call, answered.</span><span><em>Every lead,</em></span><span><em>followed up.</em></span></h1>
@@ -367,6 +368,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
       <div class="hero-ctas">
         <a class="btn btn-gold" href="#live-demo">Try the live demo</a>
         <a class="btn btn-ghost" href="#pricing">See pricing</a>
+        <button class="miss-btn miss-cta" type="button" aria-label="Replay the missed-call animation">Miss a call</button>
       </div>
       <p class="hero-note"><strong>Every plan includes your own dashboard login.</strong> Plans from $149/mo, and every plan starts with a 7-day free trial. No new phone system, no app for your customers to download.</p>
     </div>
