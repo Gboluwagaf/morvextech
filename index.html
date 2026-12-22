@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
-<title>Morvex Tech — AI Automation for Local Businesses</title>
-<meta name="description" content="Morvex Tech builds missed-call text-back, AI lead follow-up and booking, and review generation systems for local businesses across the United States.">
+<title>Morvex Tech — Your AI Receptionist for Local Businesses</title>
+<meta name="description" content="Your AI receptionist — it answers every call you can't, books the job, and keeps your pipeline moving. Every plan includes your own dashboard: pipeline, inbox and calendar in one place.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -99,11 +99,17 @@ header{position:sticky;top:0;z-index:50;background:rgba(5,10,24,.82);backdrop-fi
 .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
 @keyframes blink{0%,100%{opacity:.3}50%{opacity:1}}
 
-/* Industries */
-.industries{padding:36px 0;border-bottom:1px solid var(--line)}
-.industries p{margin:0;text-align:center;color:var(--muted);font-size:.95rem}.industries strong{color:var(--ink)}
-.industries .list{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
-.industries .list span{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 15px;font-size:.88rem;font-weight:600;backdrop-filter:blur(8px)}
+/* Built for */
+.built-for{padding:52px 0 56px;border-bottom:1px solid var(--line)}
+.built-for-label{font-family:"IBM Plex Mono",monospace;font-size:.7rem;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--gold2);display:flex;align-items:center;justify-content:center;gap:14px;margin:0}
+.built-for-label::before,.built-for-label::after{content:"";width:36px;height:1px;background:linear-gradient(90deg,transparent,var(--gold));flex:none}
+.built-for-label::after{background:linear-gradient(90deg,var(--gold),transparent)}
+.built-for-title{text-align:center;font-size:1.35rem;font-weight:700;letter-spacing:-.02em;margin:14px auto 0;max-width:36ch;line-height:1.25}
+.built-for-title span{color:var(--muted);font-weight:500}
+.built-for-list{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:28px auto 0;max-width:880px;list-style:none;padding:0}
+.built-for-list li{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:999px;padding:10px 18px;font-size:.94rem;font-weight:600;letter-spacing:-.01em;color:var(--ink);backdrop-filter:blur(8px);white-space:nowrap}
+.built-for-list li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px rgba(201,168,106,.55);flex:none}
+@media(max-width:600px){.built-for-list{gap:8px}.built-for-list li{padding:9px 14px;font-size:.88rem;white-space:normal;text-align:center}}
 
 /* LIVE DEMO hero moment */
 .live-demo{padding:72px 0 20px}
@@ -265,7 +271,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
   <div class="wrap nav">
     <a class="brand" href="#top" aria-label="Morvex Tech home"><span class="brand-mark" aria-hidden="true">M</span><span>MORVEX<small>TECH</small></span></a>
     <nav class="nav-links" aria-label="Main">
-      <a href="#live-demo">Live demo</a><a href="#command">Command center</a><a href="#math">The math</a><a href="#system">System</a><a href="#pricing">Pricing</a>
+      <a href="#live-demo">Live demo</a><a href="#command">Your dashboard</a><a href="#math">The math</a><a href="#system">How it works</a><a href="#pricing">Pricing</a>
       <a class="nav-cta" href="#book">Book a call</a>
     </nav>
   </div>
@@ -277,16 +283,16 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
     <div class="wrap">
       <div class="hero-grid">
         <div>
-          <p class="eyebrow">AI automation · Nationwide, USA</p>
+          <p class="eyebrow">Your AI receptionist · Nationwide, USA</p>
           <h1>Every missed call, answered. <em>Every lead, followed up.</em></h1>
-          <p class="hero-sub">Morvex Tech builds the system local businesses lose money without: missed-call text-back, AI lead follow-up and booking, and automatic review generation — connected to the phone and calendar you already use.</p>
+          <p class="hero-sub">Your AI receptionist — it answers every call you can’t, books the job, and keeps your pipeline moving. And you see it all in your own dashboard: every lead, every conversation, every booking — pipeline, inbox and calendar in one place.</p>
           <div class="hero-ctas">
             <a class="btn btn-gold" href="#live-demo">Try the live demo
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
             </a>
             <a class="btn btn-ghost" href="#pricing">See pricing</a>
           </div>
-          <p class="hero-note"><strong>Founding pricing:</strong> plans from $99/mo, setups from $500. No new phone system, no app for your customers to download.</p>
+          <p class="hero-note"><strong>Every plan includes your own dashboard login.</strong> Founding pricing from $99/mo, setups from $500. No new phone system, no app for your customers to download.</p>
         </div>
         <div class="phone" aria-label="Example text conversation after a missed call">
           <div class="phone-screen">
@@ -303,7 +309,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
       <div class="hero-strip">
         <div><b>&lt; 60 sec</b><span>Text-back after a missed call</span></div>
         <div><b>24 / 7</b><span>Nights, weekends, busy hours</span></div>
-        <div><b>3 systems</b><span>Calls, follow-up, reviews — one build</span></div>
+        <div><b>Your dashboard</b><span>Pipeline, inbox &amp; calendar in one place</span></div>
         <div><b>Remote setup</b><span>Built for businesses across the U.S.</span></div>
       </div>
     </div>
@@ -332,20 +338,32 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
     </div>
   </section>
 
-  <!-- INDUSTRIES -->
-  <div class="industries reveal">
+  <!-- BUILT FOR -->
+  <section class="built-for reveal" aria-label="Business types Morvex Tech is built for">
     <div class="wrap">
-      <p><strong>Built for businesses where the phone is the front door</strong></p>
-      <div class="list"><span>Plumbing &amp; HVAC</span><span>Roofing &amp; contractors</span><span>Restaurants &amp; catering</span><span>Med spas</span><span>Salons</span><span>Auto shops</span><span>Dental &amp; clinics</span><span>Home services</span></div>
+      <p class="built-for-label">Built for</p>
+      <h2 class="built-for-title">Businesses where the phone is the front door. <span>If you book, schedule, or take reservations, it fits.</span></h2>
+      <ul class="built-for-list">
+        <li>Contractors</li>
+        <li>Restaurants</li>
+        <li>Salons &amp; Spas</li>
+        <li>Dental Practices</li>
+        <li>Law Firms</li>
+        <li>Moving Companies</li>
+        <li>Veterinary Clinics</li>
+        <li>Med Spas</li>
+        <li>Real Estate Teams</li>
+        <li>Event Venues</li>
+      </ul>
     </div>
-  </div>
+  </section>
 
   <!-- COMMAND CENTER -->
   <section class="command reveal" id="command">
     <div class="wrap">
-      <p class="eyebrow">Your command center</p>
-      <h2>Every lead, every job — in one calm view.</h2>
-      <p class="lede">This is what you open on your phone or laptop: new leads appear the second a call is missed, you drag a card when they book, and when the job’s done the review request fires on its own. Demo showroom recreation below — clean sample data, not a screenshot.</p>
+      <p class="eyebrow">Your dashboard</p>
+      <h2>This is your dashboard.</h2>
+      <p class="lede">What you’ll see when you log in — this is your view as a client. New leads appear the second a call is missed, you drag a card when they book, and when the job’s done the review request fires on its own. The board below recreates that view as a demo showroom example, with clean sample data, so you can feel it before you log in to your own.</p>
 
       <div class="stat-tiles" aria-label="Sample dashboard stats">
         <div class="stat-tile"><span class="k">Missed calls recovered</span><b>27</b><span>Sample month · calls that got a text-back instead of a voicemail</span></div>
@@ -354,7 +372,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
       </div>
 
       <div class="pipeline-wrap" aria-label="Sample lead pipeline board">
-        <div class="pipeline-head"><b>Pipeline — All jobs</b><span>DEMO SHOWROOM · SAMPLE DATA</span></div>
+        <div class="pipeline-head"><b>Your dashboard — Pipeline · Inbox · Calendar</b><span>DEMO SHOWROOM EXAMPLE · SAMPLE DATA</span></div>
         <div class="pipeline">
           <div class="pipe-col">
             <h4>New Lead <em>2</em></h4><p class="total">$3,000 in this stage</p>
@@ -378,7 +396,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
           </div>
         </div>
       </div>
-      <p class="command-note">Your real board only ever shows your own trade and your own jobs — this mixed showroom board is here so every kind of business can see itself in it. Two touches run everything: drag to <strong style="color:var(--ink)">Booked</strong> when they commit, drag to <strong style="color:var(--ink)">Completed</strong> when the work is done.</p>
+      <p class="command-note">Your real dashboard only ever shows your own trade and your own jobs — this mixed showroom board is here so every kind of business can see itself in it. <strong style="color:var(--ink)">Every plan includes your own dashboard login like this one</strong> — pipeline, inbox and calendar in one place. Two touches run everything: drag to <strong style="color:var(--ink)">Booked</strong> when they commit, drag to <strong style="color:var(--ink)">Completed</strong> when the work is done.</p>
     </div>
   </section>
 
@@ -410,12 +428,12 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
   <!-- SYSTEM -->
   <section class="system reveal" id="system">
     <div class="wrap">
-      <p class="eyebrow">How the system works</p>
-      <h2>Three systems, connected into one.</h2>
-      <p class="lede">We connect proven tools — texting, AI, your calendar, and your CRM — into a single workflow built around your business. No software to learn, nothing for customers to install.</p>
-      <div class="sys-row"><span class="sys-num">/ 01</span><div><h3>Missed-call text-back</h3><p>The moment a call goes unanswered, the caller gets a text from your business number — while they're still deciding who to call next.</p></div><ul class="sys-flow"><li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Call missed → text sent in under 60 seconds</li><li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Works after hours, weekends, and busy periods</li><li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>You get notified the second they reply</li></ul></div>
-      <div class="sys-row"><span class="sys-num">/ 02</span><div><h3>AI lead follow-up &amp; booking</h3><p>The conversation continues automatically: answering common questions, collecting job details, and offering real openings from your calendar.</p></div><ul class="sys-flow"><li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Answers hours, services, service area, and pricing basics</li><li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Books into your calendar and sends confirmations + reminders</li><li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Hands off to you instantly when a human is needed</li></ul></div>
-      <div class="sys-row"><span class="sys-num">/ 03</span><div><h3>Review generation</h3><p>After the job, every customer is asked how it went — at the moment they're most likely to say something good.</p></div><ul class="sys-flow"><li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Happy customers get a one-tap link to your Google review page</li><li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Unhappy customers reach you privately first, so you can make it right</li><li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Every customer is asked — no fake reviews, ever</li></ul></div>
+      <p class="eyebrow">How it works</p>
+      <h2>Your AI receptionist, on duty 24/7.</h2>
+      <p class="lede">Your receptionist works on the phone and calendar you already use — and everything it does shows up in your own dashboard: pipeline, inbox and calendar in one place. Nothing for customers to install, nothing new for you to manage.</p>
+      <div class="sys-row"><span class="sys-num">/ 01</span><div><h3>It answers every call you can’t</h3><p>The moment a call goes unanswered, your receptionist texts the caller back from your business number — while they’re still deciding who to call next.</p></div><ul class="sys-flow"><li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Call missed → text-back sent in under 60 seconds</li><li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>On duty after hours, weekends, and busy periods</li><li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Every reply lands in your dashboard — and you’re alerted instantly</li></ul></div>
+      <div class="sys-row"><span class="sys-num">/ 02</span><div><h3>It books the job &amp; keeps your pipeline moving</h3><p>Your receptionist keeps the conversation going: answering common questions, collecting the details, and offering real openings from your calendar.</p></div><ul class="sys-flow"><li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Answers hours, services, service area, and pricing basics</li><li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Books into your calendar and sends confirmations + reminders</li><li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Hands off to you instantly when a human is needed</li></ul></div>
+      <div class="sys-row"><span class="sys-num">/ 03</span><div><h3>It asks for the review</h3><p>After the job, your receptionist asks every customer how it went — at the moment they’re most likely to say something good.</p></div><ul class="sys-flow"><li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Happy customers get a one-tap link to your Google review page</li><li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Unhappy customers reach you privately first, so you can make it right</li><li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Every customer is asked — no fake reviews, ever</li></ul></div>
     </div>
   </section>
 
@@ -455,12 +473,12 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
   <section class="reveal">
     <div class="wrap">
       <p class="eyebrow">Working with Morvex Tech</p>
-      <h2>Built for you, connected to what you already use.</h2>
+      <h2>Set up for you. Yours to log into.</h2>
       <div class="process-grid">
         <div><span class="n">STEP 1</span><h3>Audit call</h3><p>We map how calls, leads, and reviews flow through your business today, and where they leak.</p></div>
-        <div><span class="n">STEP 2</span><h3>Build &amp; connect</h3><p>We build your system and connect your phone number, calendar, and customer list.</p></div>
-        <div><span class="n">STEP 3</span><h3>Test together</h3><p>You call your own business and watch the whole flow happen, start to finish.</p></div>
-        <div><span class="n">STEP 4</span><h3>Launch &amp; handover</h3><p>The system goes live, your team gets a simple guide, and you own the setup.</p></div>
+        <div><span class="n">STEP 2</span><h3>Build &amp; connect</h3><p>We build your AI receptionist, connect your phone number and calendar, handle your texting registration, and set up your own dashboard login.</p></div>
+        <div><span class="n">STEP 3</span><h3>Test together</h3><p>You call your own business on a live test call and watch the whole flow happen, start to finish — text-back, booking, and your dashboard filling in.</p></div>
+        <div><span class="n">STEP 4</span><h3>Launch &amp; handover</h3><p>Your receptionist goes live, you get your own dashboard login and a simple guide, and you can watch every lead move from day one.</p></div>
       </div>
     </div>
   </section>
@@ -469,42 +487,44 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
   <section class="pricing reveal" id="pricing">
     <div class="wrap">
       <p class="eyebrow">Pricing · Founding pricing</p>
-      <h2>Founding pricing — three plans, from $99/mo.</h2>
-      <p class="lede">Essential and Growth start with a $750 one-time setup; Text-Back Only, for businesses that already have a booking system, has its own $500 setup. Either way, we build the system, connect it to your number, and test it with you. Founding clients lock in these monthly rates.</p>
+      <h2>Choose how much your AI receptionist handles.</h2>
+      <p class="lede">Every plan gives you an AI receptionist and your own dashboard login — pipeline, inbox and calendar in one place. Text-Back Only starts with a $500 setup for businesses that already have a booking system; Essential and Growth start with a $750 setup. We connect your number, handle texting registration, and run a live test call with you before go-live. Founding clients lock in these monthly rates.</p>
       <div class="price-grid">
         <div class="price-card">
           <span class="price-tag">Text-Back Only</span><h3>Text-Back Only</h3><div class="price">$99 <small>/ month</small></div>
-          <p class="price-sub">+ $500 one-time setup. Already booking through Acuity, Square, or Booksy? Keep it — we just plug the missed-call leak in front of it.</p>
+          <p class="price-sub">+ $500 one-time setup. For businesses that already have a booking system — Acuity, Square, Booksy. Keep it. Your receptionist plugs the missed-call leak in front of it.</p>
           <ul>
-            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Missed-call text-back carrying your own booking link</li>
-            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Owner alerts the moment a caller replies</li>
-            <li class="not"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>No follow-up sequence</li>
-            <li class="not"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>No appointment reminders</li>
-            <li class="not"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>No review requests</li>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Instant text-back on every missed call, carrying your booking link</li>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Caller replies delivered to you, with instant owner alerts</li>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Your own dashboard — see every conversation and lead in one place</li>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Your number connected, texting registration handled for you</li>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>A live test call together before you go live</li>
           </ul><a class="btn btn-outline" href="#book">Start with Text-Back Only</a>
         </div>
         <div class="price-card">
-          <span class="price-tag">Essential</span><h3>Essential</h3><div class="price">$200 <small>/ month</small></div>
-          <p class="price-sub">+ $750 one-time setup. The core system that makes sure no call goes unanswered.</p>
+          <span class="price-tag">Essential · Your AI receptionist</span><h3>Essential</h3><div class="price">$200 <small>/ month</small></div>
+          <p class="price-sub">+ $750 one-time setup. Your AI receptionist, catching and tracking every lead — so none slip while you’re busy, on a job, or closed.</p>
           <ul>
-            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Missed-call text-back on your business number</li>
-            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Lead capture — every caller becomes a tracked lead</li>
-            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Owner alerts the moment a caller replies</li>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Everything in Text-Back Only</li>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Every caller automatically becomes a tracked lead in your pipeline</li>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Your own dashboard — pipeline, inbox and calendar in one place</li>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Owner alerts the moment a lead replies</li>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>You work the leads — your receptionist never lets one slip</li>
           </ul><a class="btn btn-outline" href="#book">Start with Essential</a>
         </div>
         <div class="price-card featured">
-          <span class="price-tag">Growth · The upgrade</span><h3>Growth</h3><div class="price">$400 <small>/ month</small></div>
-          <p class="price-sub">+ $750 one-time setup. Everything in Essential, plus the follow-up engine that turns leads into booked jobs and reviews.</p>
+          <span class="price-tag">Growth · Full front office</span><h3>Growth</h3><div class="price">$400 <small>/ month</small></div>
+          <p class="price-sub">+ $750 one-time setup. Your AI receptionist plus your full front office on autopilot — it chases, books, reminds and asks for reviews while you do the work.</p>
           <ul>
-            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Everything in Essential</li>
-            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Automated lead follow-up — nudges until they reply or book</li>
-            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Automated callback — new leads get a call back in minutes</li>
-            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Appointment booking and reminders</li>
-            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Google review requests after every job</li>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Everything in Essential, including your own dashboard</li>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Automated follow-up — chases leads until they reply or book</li>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Self-booking calendar — customers book themselves, with automatic confirmations and reminders</li>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Google review requests after every completed job</li>
+            <li><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Reactivation — brings old customers back</li>
           </ul><a class="btn btn-gold" href="#book">Book your audit call</a>
         </div>
       </div>
-      <p class="pricing-note">Text-Back Only starts with a $500 setup; Essential and Growth share the $750 setup — build, connection, and testing included either way. Final scope is confirmed on your audit call before any work begins.</p>
+      <p class="pricing-note">Every plan includes your own dashboard login — pipeline, inbox and calendar in one place — plus your number connected, texting registration handled, and a live test call before go-live. Text-Back Only starts with a $500 setup; Essential and Growth share the $750 setup. Final scope is confirmed on your audit call before any work begins.</p>
     </div>
   </section>
 
@@ -529,7 +549,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
       <div>
         <p class="eyebrow">Book a call</p>
         <h2>See what your missed calls are costing you.</h2>
-        <p class="lede">A short working call — we look at your call flow, show you the system on a business like yours, and give you a fixed quote. No pressure either way. Or try it first: call <a href="tel:+14702290449" style="color:var(--gold2);font-weight:700">(470) 229-0449</a>, hang up or let it ring out, and watch the text arrive.</p>
+        <p class="lede">A short working call — we look at your call flow, show you your AI receptionist and your dashboard on a business like yours, and give you a fixed quote. No pressure either way. Or try it first: call <a href="tel:+14702290449" style="color:var(--gold2);font-weight:700">(470) 229-0449</a>, hang up or let it ring out, and watch the text arrive.</p>
         <ul class="call-points">
           <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b>20 minutes.</b> Your current setup, where leads leak, what we'd build.</span></li>
           <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>Fixed quote.</b> Setup and monthly plan confirmed before any work starts.</span></li>
@@ -559,9 +579,9 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
   <div class="wrap">
     <div class="foot">
       <a class="brand" href="#top" aria-label="Morvex Tech home"><span class="brand-mark" aria-hidden="true">M</span><span>MORVEX<small>TECH</small></span></a>
-      <nav aria-label="Footer"><a href="#live-demo">Live demo</a><a href="#command">Command center</a><a href="#math">The math</a><a href="#system">System</a><a href="#demo">Demo</a><a href="#pricing">Pricing</a><a href="#book">Book a call</a></nav>
+      <nav aria-label="Footer"><a href="#live-demo">Live demo</a><a href="#command">Your dashboard</a><a href="#math">The math</a><a href="#system">How it works</a><a href="#demo">Demo</a><a href="#pricing">Pricing</a><a href="#book">Book a call</a></nav>
     </div>
-    <div class="foot-legal"><span>© 2026 Morvex Group LLC. All rights reserved.</span><span>AI automation for local businesses · Serving the United States</span></div>
+    <div class="foot-legal"><span>© 2026 Morvex Group LLC. All rights reserved.</span><span>Your AI receptionist for local businesses · Serving the United States</span></div>
   </div>
 </footer>
 
