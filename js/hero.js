@@ -65,6 +65,8 @@
     tl.fromTo(el, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.3, ease: "power2.out" }, times[i]);
   });
   tl.fromTo(booked, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.35, ease: "power2.out" }, T.booked);
+  var cap = msg.querySelector(".cap");
+  if (cap) tl.fromTo(cap, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.35, ease: "power2.out" }, T.booked + 0.1);
   tl.to(S, { green: 1, mark: 1, duration: 0.15, ease: "none" }, T.booked);
   tl.to(S, { amp: 0.7, tint: 0.45, duration: 1.0, ease: "power2.inOut" }, T.booked + 0.2);
   tl.to({}, { duration: 0.01 }, TOTAL);
