@@ -174,3 +174,12 @@ Hero, live demo and the cost stay near-black. "How it works" is the sunrise: the
 - **Sunrise plates:** text plates take a tint of the sky (dark tint before the sunrise, light tint after) with a feathered edge, instead of flat black. Contrast is still checked by `tests/contrast.js`.
 - **Consent checkbox:** custom box, white with a dark border when empty, dark with a white tick when ticked. Still unticked by default.
 - **Highlights** on headings are `width:fit-content`, so they end with the words.
+
+## Performance pass (hero-performance)
+Measured first, then changed what the measurements pointed at. The only GPU available while working was software rendering (SwiftShader), so the numbers are relative, not Intel Iris Xe numbers.
+- **Planet:** the terrain and city-light layout never move, so they are drawn once into a texture sized to the visible part of the disc (at load and on resize); the per-frame shader only lights it. Removes about 16 noise lookups per pixel per frame.
+- **Hero renderer:** antialiasing off (the planet's edge is shader-smoothed, points and lines are thin), pixel ratio capped at 1.25, wave 24,000 points instead of 50,400 with slightly larger points so it reads the same, `powerPreference: "high-performance"`.
+- **No stalls on resize or quality step:** the planet and wave materials are kept between rebuilds (they were recompiled every time); shaders compile in parallel (`compileAsync`) before the first frame where the browser supports it.
+- **How it works while scrolling:** `--hp` and the sky tint were custom properties set on the whole section every frame (style recalculation of the subtree) and the text plates had large blurred shadows. The progress bar is now two transforms, the plate colour changes in 2.5% steps (only when it changes), and the feathered edge is a static mask instead of a blurred shadow, so a colour change repaints flat fills only. The scene canvas pixel ratio is capped at 1.25. Header theme and signal line skip work when nothing changed.
+- **Frame-rate guard:** ignores the first 2s after (re)starting, any time the tab is hidden or unfocused and frames after a gap over 250ms; steps down (pixel ratio 1 and half the wave, then 0.85 and a quarter) before the still.
+- **`?fps=1`** shows a live frame-rate counter (fps, slowest frame, hero step). Off by default. `window.__heroCfg` and `window.__heroBench(n)` are test hooks used by the profiling scripts.
