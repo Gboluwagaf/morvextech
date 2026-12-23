@@ -130,12 +130,12 @@ header .wrap{max-width:none;padding:0 var(--margin)}
   .hero h1{order:1;margin-top:28px}
   .hero-sub{order:2;max-width:none}
   .hero-ctas{order:3}
-  .hero-scene{position:relative;inset:auto;height:clamp(840px,218vw,900px);margin-top:20px;order:4}
+  .hero-scene{position:relative;inset:auto;height:clamp(850px,220vw,910px);margin-top:20px;order:4}
   .hero-note{order:5;margin-top:22px;max-width:none}
   .hero-data{order:6;grid-template-columns:1fr 1fr;margin-top:22px}
   .hero-data div{padding-right:14px}
   .stages{top:14px;left:var(--margin);right:var(--margin);width:auto;min-width:0}
-  .hero-right{top:38%;left:var(--margin);right:var(--margin);width:auto;min-width:0}
+  .hero-right{top:auto;bottom:80px;left:var(--margin);right:var(--margin);width:auto;min-width:0}
   .hero.is-live .miss-cta{display:none}
   .hero.is-live .miss-scene{display:inline-flex;left:var(--margin);bottom:18px}
 }
@@ -607,7 +607,7 @@ footer .wrap{max-width:none;padding:0 var(--margin)}
   .command-note{font-size:.86rem;margin-top:16px}
 }
 @media (max-width:700px){
-  .hero-scene{height:clamp(790px,204vw,840px)}
+  .hero-scene{height:clamp(800px,206vw,850px)}
   .duo-head h2{font-size:clamp(3rem,15vw,4.8rem)}
   .duo-intro h3{font-size:clamp(1.8rem,9vw,2.4rem)}
   .price-card{padding:16px}.price-card ul{gap:6px}
@@ -718,3 +718,20 @@ footer{background:#0a0a09;color:var(--bone-dim)}
 .how.day .how-top h2 em{color:var(--bone);background:linear-gradient(transparent 60%,var(--af) 60%,var(--af) 94%,transparent 94%)}
 .how.day .sys-flow li::before{box-shadow:0 0 0 1px var(--bone)}
 .how:not(.pinned)+.command{border-top:4px solid var(--af)}
+
+/* ---- v6 polish ---- */
+/* 1. consent box: empty is white with a dark border, ticked is dark with a white tick */
+.consent input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:22px;height:22px;margin:2px 0 0;background:#fff;border:2px solid #14120d;border-radius:0;cursor:pointer;display:grid;place-content:center}
+.consent input[type=checkbox]::after{content:"";width:12px;height:12px;background:#fff;clip-path:polygon(14% 52%,0 66%,38% 100%,100% 18%,86% 4%,38% 72%);transform:scale(0);transition:transform .12s}
+.consent input[type=checkbox]:checked{background:#14120d}
+.consent input[type=checkbox]:checked::after{transform:scale(1)}
+.consent input[type=checkbox]:focus-visible{outline:3px solid var(--focus,#ffb02e);outline-offset:3px}
+/* 3. "/ month" sits against the price */
+.price{word-spacing:-.5em}
+.price small{word-spacing:normal;margin-left:.15em}
+/* 5. highlights end where the words end */
+[data-theme="light"] h2 em,.how.day .how-top h2 em{display:block;width:fit-content;max-width:100%}
+/* 4. softer plates: the colour follows the sky (set from story.js), the edge is feathered */
+.how.pinned .how-top h2,.how.pinned .how-top .lede,.how.pinned .how-text,.how.pinned .how-track span{background:var(--plate,var(--void));box-shadow:0 0 34px 14px var(--plate,var(--void))}
+.how.pinned .how-top h2{box-shadow:0 0 34px 14px var(--plate,var(--void))}
+.how.pinned .how-vis{background:var(--plate,var(--void-2));box-shadow:0 0 22px 8px var(--plate,var(--void-2))}

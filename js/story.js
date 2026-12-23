@@ -148,7 +148,7 @@
     var scene = null, st = null, cur = -1, MIN_BAND = 200, wide = window.matchMedia("(min-width:901px)");
 
     function makeScene() {
-      var lastBg = "", LAB = window.__howLabels = [], ctx = cv.getContext("2d"), W = 1, H = 1, y0 = 0, dpr = 1, P = 0, Pt = 0, t = 0, vis = false, raf = 0, last = 0, stars = [];
+      var lastBg = "", lastPlate = "", LAB = window.__howLabels = [], ctx = cv.getContext("2d"), W = 1, H = 1, y0 = 0, dpr = 1, P = 0, Pt = 0, t = 0, vis = false, raf = 0, last = 0, stars = [];
       var RED = "#ff4d3a", AM = "#ffb02e", GR = "#39d98a", BN = "#ece6d8", INK = "#14120d", PAPER = "#F4EFE4";
       var RED_D = "#a82417", GR_D = "#0b6b3d";
       function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -158,7 +158,7 @@
       function mix(a, b, u) { a = hex(a); b = hex(b); return "#" + [0, 1, 2].map(function (i) { return ("0" + Math.round(a[i] + (b[i] - a[i]) * u).toString(16)).slice(-2); }).join(""); }
       /* sky: night (0 to .30), first light (.30 to .50), amber sunrise at .50, off-white by .62 and from then on */
       function sky(p) {
-        var u1 = seg(p, 0.30, 0.50), u2 = seg(p, 0.50, 0.62);
+        var u1 = seg(p, 0.30, 0.46), u2 = seg(p, 0.46, 0.60);
         var top = u2 > 0 ? mix("#3a240a", PAPER, u2) : mix("#0a0a09", "#3a240a", u1);
         var hor = u2 > 0 ? mix("#ffb02e", PAPER, u2) : mix("#16100a", "#ffb02e", u1);
         return [top, hor];
@@ -185,9 +185,12 @@
         ctx.fillStyle = bg; ctx.fillRect(lx, y - 12, w, 20); ctx.fillStyle = fg; ctx.textBaseline = "alphabetic"; ctx.fillText(txt, lx + 7, y + 2);
       }
       function draw() {
-        LAB.length = 0;
+        ctx.clearRect(0, 0, W, H); LAB.length = 0;
         var g = geo(), i, x, y, k, p = P, day = p >= 0.44;   // the drawing switches to its dark-ink palette once the sky is warm enough to need it
-        var u1 = seg(p, 0.30, 0.50), u2 = seg(p, 0.50, 0.62), sc = sky(p);
+        var u1 = seg(p, 0.30, 0.46), u2 = seg(p, 0.46, 0.60), sc = sky(p);
+        // plates follow the sky: a dark tint of it before the sunrise, a light tint after, so text always has a calm solid ground
+        var pbase = mix(sc[0], sc[1], 0.25), domDay = p >= 0.5, pcol = domDay ? mix(pbase, PAPER, 0.86) : mix(pbase, "#0a0a09", 0.78);
+        if (pcol !== lastPlate) { lastPlate = pcol; sec.style.setProperty("--plate", pcol); }
         // sky
         var bgs = "linear-gradient(180deg," + sc[0] + " 0," + sc[1] + " " + Math.round((g.ly / H) * 100) + "%," + sc[1] + ")"; if (bgs !== lastBg) { lastBg = bgs; pin.style.background = bgs; }   // sky is a CSS gradient: cheap to repaint
         var sa = 1 - seg(p, 0.34, 0.5);
@@ -211,7 +214,7 @@
 
         var travel = seg(p, 0.03, 0.30), caught = p >= 0.30, booked = p >= 0.62;
         var tone = booked ? (day ? GR_D : GR) : (day ? INK : AM), redc = day ? RED_D : RED, grn = day ? GR_D : GR;
-        var plate = day ? "rgba(244,239,228,.96)" : "rgba(10,10,9,.9)", amberTxt = day ? INK : AM;
+        var lb = mix(mix(sc[0], sc[1], 0.6), day ? PAPER : "#0a0a09", day ? 0.86 : 0.78), plate = lb, amberTxt = day ? INK : AM;
         var pulse = Math.exp(-Math.pow((p - 0.30) / 0.05, 2)) + 0.45 * (p > 0.34 && p < 0.62 ? 1 : 0) + 0.8 * Math.exp(-Math.pow((p - 0.70) / 0.05, 2)) + 0.25 * (p > 0.62 ? 1 : 0);
 
         // the sound wave along the horizon: quiet, then loud around the station
@@ -267,13 +270,14 @@
           var rx = g.sx + (tx - g.sx) * ru, ry = sy + (ty - sy) * ru; dia(rx, ry, 6, AM, 1, INK);
           if (ru >= 1) label("REVIEW REQUEST SENT · GROWTH", rx + 10, ry - 16, amberTxt, plate, "right");
         }
-        ctx.font = "500 10px 'Martian Mono',ui-monospace,monospace"; ctx.fillStyle = day ? "#4a463b" : "rgba(168,162,147,.9)"; ctx.fillText("EXAMPLE · NOT A REAL CUSTOMER", 22, H - 16);
+        var cap = "EXAMPLE · NOT A REAL CUSTOMER", capW = (ctx.font = "500 11px 'Martian Mono',ui-monospace,monospace", ctx.measureText(cap).width + 14), side = bx - 30 - capW >= 12;   // left of the thread when there is room, else under it
+        label(cap, side ? bx - 30 - capW : bx, top + 4 * rh + (side ? 14 : 35), day ? "#4a463b" : "#a8a293", plate, "left");
       }
       function loop(now) { raf = 0; if (!vis) return; if (window.__still) { P = Pt; draw(); return; } var dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt; P += (Pt - P) * Math.min(1, dt * 7); draw(); raf = requestAnimationFrame(loop); }
       fit(); draw();
       return {
         fit: function () { fit(); draw(); },
-        clear: function () { lastBg = ""; pin.style.background = ""; },
+        clear: function () { lastBg = ""; lastPlate = ""; pin.style.background = ""; sec.style.removeProperty("--plate"); },
         set: function (p) { Pt = p; if (!vis || window.__still) { P = p; draw(); } },
         on: function (v) { vis = v; if (v && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }
       };
@@ -357,7 +361,18 @@
     }
     function setCard(sub, tag) { var sp = $$("span", card); sp[0].textContent = sub; $(".tag", card).textContent = tag; }
     if (reduce || !hasGsap) return;
-    var g = window.gsap;
+    var g = window.gsap, started = false;
+    /* The card changes column twice, so some column ends one card taller. Reserve that height now so nothing below moves later. */
+    function reserve() {
+      pipe.style.minHeight = "";
+      var ch = card.offsetHeight + 48, tallest = 0;
+      cols.forEach(function (c) { var h = c.offsetHeight - (c.contains(card) ? card.offsetHeight : 0); if (h > tallest) tallest = h; });
+      pipe.style.minHeight = Math.ceil(tallest + ch) + "px";
+    }
+    reserve();
+    var rt; function reserveSoon() { clearTimeout(rt); rt = setTimeout(function () { if (!started) reserve(); }, 200); }
+    window.addEventListener("resize", reserveSoon);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(reserveSoon);
     if (card.getBoundingClientRect().top > window.innerHeight) card.style.opacity = 0;
     function flip(change, dur) {
       var all = $$(".job-card", pipe), before = all.map(function (c) { return c.getBoundingClientRect(); });
@@ -375,7 +390,6 @@
       g.delayedCall(0.5, refresh);
       g.delayedCall(1.0, function () { card.classList.remove("moving"); dest.classList.add("flash"); g.delayedCall(0.9, function () { dest.classList.remove("flash"); }); if (done) done(); });
     }
-    var started = false;
     window.ScrollTrigger.create({ trigger: wrap, start: "top 62%", once: true, onEnter: function () {
       if (started) return; started = true;
       var wr = wrap.getBoundingClientRect(), cr = card.getBoundingClientRect(), hidden = card.style.opacity === "0";

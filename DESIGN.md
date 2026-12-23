@@ -167,3 +167,10 @@ Hero, live demo and the cost stay near-black. "How it works" is the sunrise: the
 - Industry pictures stay night, framed on the light page with a hard amber offset.
 - Phones, reduced motion and windows too short for the pin get a plain colour change at the section edge (with a 4px amber line), no scroll effect.
 - `tests/contrast.js` computes WCAG contrast for every visible piece of text (and the scene's drawn labels) at 13 points through the transition.
+
+### Final polish (v6)
+- **Pricing menu link shifting ~150px:** the dashboard card hops New Lead → Contacted → Booked, so a column ends one card taller and the dashboard grew after the jump landed. `story.js` now reserves the tallest possible board height up front (and re-measures on resize and font load). `tests/menu.js` re-checks every menu link 4s after the click at 390x844, 1280x720, 1366x768, 1440x900, 1840x910 and 1920x1080.
+- **Ghost "Missed call" label:** the scene canvas was never cleared between frames, so old drawings showed through. It is cleared every frame now.
+- **Sunrise plates:** text plates take a tint of the sky (dark tint before the sunrise, light tint after) with a feathered edge, instead of flat black. Contrast is still checked by `tests/contrast.js`.
+- **Consent checkbox:** custom box, white with a dark border when empty, dark with a white tick when ticked. Still unticked by default.
+- **Highlights** on headings are `width:fit-content`, so they end with the words.
