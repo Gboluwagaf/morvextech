@@ -41,5 +41,16 @@ Morvex Tech (Morvex Group LLC, Atlanta) sells an AI receptionist to local busine
 ## Tests (run from the repo root; see each file's header)
 `node tests/versions.js`, `calc.js`, `hero.js`, `menu.js`, `focus.js`, `contrast.js`, `scroll.js`, `overlap.js` (slow), with `BASE=http://127.0.0.1:8765` and Playwright installed. `DESIGN.md` explains how the page is built.
 
+## Memory
+Private notes live in `.morvex/` (STATUS.md, DECISIONS.md, LOG.md) and `CLAUDE.local.md`. They are git-ignored and never committed.
+- At the start of every session: read the private memory, run `git status`, check open PRs, then tell the owner in 5 lines or fewer where things stand and what is next. If the notes and the repo disagree, trust the repo and fix the notes.
+- Update STATUS.md after every finished step, so a sudden shutdown loses little.
+- Record owner decisions in DECISIONS.md as soon as they are made. A suggestion or proposal is not a decision.
+- When the owner says "save and close": update all three files, commit unfinished work to its branch, and confirm what was saved.
+- Never store passwords, keys, card details or customers' personal information in memory.
+- Never run `git clean` with `-x` or `-X`. It would delete the private memory.
+- If the private files are missing, say so and rebuild them from the repo and the owner.
+- qa-engineer and offer-checker have no memory setting (it would give them edit access). They report to the lead, who records what matters.
+
 ## PR format
 1. What changed, in plain English. 2. Test results (counts, widths, what was not run). 3. Phone and desktop screenshots. 4. Open questions for the owner. PR descriptions end with the Claude Code attribution line.

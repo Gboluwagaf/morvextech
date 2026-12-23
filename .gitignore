@@ -1,0 +1,5 @@
+# Private memory and local settings (repo is public; never commit these)
+CLAUDE.local.md
+.morvex/
+.claude/settings.local.json
+.claude/agent-memory-local/
