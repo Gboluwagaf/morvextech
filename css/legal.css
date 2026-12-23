@@ -23,7 +23,7 @@ header{background:var(--void)!important;border-bottom:1px solid var(--line)}
 footer{background:var(--void)!important;border-top:1px solid var(--line)}
 :focus-visible{outline:2px solid var(--amber);outline-offset:3px}
 @media (max-width:900px){.doc{display:block}}
-.brand-mark{width:32px;height:32px;display:block;flex:none}
+.brand-mark{width:43px;height:30px;display:block;flex:none}
 .brand-word{display:flex;align-items:baseline;gap:9px}
 .brand-word small{display:inline!important}
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
@@ -33,7 +33,7 @@ footer{background:var(--void)!important;border-top:1px solid var(--line)}
 @media (max-width:420px){
   .nav{gap:8px}
   .brand{font-size:1.25rem;gap:8px}
-  .brand-mark{width:26px;height:26px}
+  .brand-mark{width:37px;height:26px}
   .brand-word{gap:6px}
   .brand-word small{display:none!important}
   .nav-links{gap:2px}

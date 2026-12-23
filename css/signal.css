@@ -38,7 +38,7 @@ header{position:sticky;top:0;z-index:60;background:var(--void);border-bottom:1px
 header .wrap{max-width:none;padding:0 var(--margin)}
 .nav{min-height:var(--hdr);gap:16px}
 .brand{gap:12px;font-family:var(--f-display);font-weight:800;font-size:1.6rem;letter-spacing:.07em;line-height:1;text-transform:uppercase;color:var(--bone)}
-.brand-mark{width:32px;height:32px;display:block;flex:none;border:0;background:none;border-radius:0}
+.brand-mark{width:43px;height:30px;display:block;flex:none;border:0;background:none;border-radius:0}
 .brand-word{display:flex;align-items:baseline;gap:9px}
 .brand small{font-family:var(--f-body);font-weight:500;font-size:.7rem;letter-spacing:.3em;color:var(--bone-dim)}
 .nav-links{gap:2px}
@@ -741,8 +741,10 @@ header,header .brand,header .nav-links a,header .nav-cta,header .nav-toggle .bar
 .addon-row p{margin:0;font-size:.92rem;color:var(--bone-dim)}
 @media (min-width:901px) and (max-width:1180px){.nav-links a{padding-inline:10px}}
 
-/* Footer brand logo (PR: footer logo + contact line) */
-.foot .brand-logo{height:44px;width:auto;display:block}
+/* Footer contact line */
 .foot-contact a{white-space:nowrap}
 .foot-note{margin:10px 0 0;font-size:.8rem;line-height:1.5;color:var(--bone-dim);max-width:76ch}
 .foot-note a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+/* Loading picture on phones and tablets: the drawn horizon is 30.74% down the picture, the live one 30.8% down the
+   scene, and both planets scale with the width. Pin one to the other so nothing jumps when the animation fades in. */
+@media (max-width:1000px){.hero-still{overflow:hidden}.hero-still img{inset:auto;left:0;top:30.8%;width:100%;height:auto;transform:translateY(-30.74%)}}
