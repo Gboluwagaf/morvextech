@@ -252,3 +252,11 @@ After changing any file under `css/`, `js/` or `vendor/` (and before opening or 
 `node tests/versions.js` fails if any version is out of date (and proves it can fail). `js/hero.js`'s version also covers `vendor/three.module.min.js`. Do not edit the `?v=` values by hand.
 
 `node tests/calc.js` fails if the calculator's starting numbers in `index.html` differ from what the script calculates from the default sliders.
+
+## Logo
+
+- The mark is the Diamond Signal: an amber diamond with three signal arcs. It is inline SVG in the header and footer of every page, beside the live-text wordmark in Big Shoulders Display. The arcs stay amber on dark and light.
+- `assets/morvex-logo-wide.svg` is the standalone file for documents and email. Its lettering is outlines, so it looks the same without the fonts installed.
+- `favicon.svg` uses two bolder arcs so it still reads at 16px. `apple-touch-icon.png` and `og-image.png` use the full mark.
+- Icons and the share image are linked with `?v=2`. Raise the number when one of them changes.
+- The phone loading picture (`hero-still-m.webp`) is placed so its horizon meets the animation's horizon. If either changes, update the 30.8% and 30.74% values at the end of `css/signal.css`.
