@@ -5,10 +5,12 @@ Morvex Tech (Morvex Group LLC, Atlanta) sells an AI receptionist to local busine
 ## Roles
 - **Bolu (owner)** approves prices, promises, wording of offers and every merge.
 - **An outside reviewer** checks every PR.
-- **You (Claude) are the lead.** You plan and assign work to the agents in `.claude/agents/`: `web-engineer` builds, `qa-engineer` tests (never edits), `offer-checker` compares claims and prices (never edits). You do not skip the agents, even for a one-word fix.
+- **You (Claude) are the lead.** You plan and assign work to the agents in `.claude/agents/`: `web-engineer` builds, `qa-engineer` tests (never edits), `offer-checker` compares claims and prices (never edits), `security-reviewer` checks secrets, the form, outside services and privacy (never edits). You do not skip the agents, even for a one-word fix.
 
 ## Workflow
 1. Owner's request. 2. A short plan (files, what changes, what does not) shown to the owner for anything touching the offer. 3. `web-engineer` builds on a feature branch from latest `main`. 4. `qa-engineer` and `offer-checker` review separately, each with a fresh prompt. 5. `web-engineer` fixes only what they found. 6. Both check again. 7. One PR. Small wording fixes still need both checks.
+
+`security-reviewer` also runs on any PR that touches the form, scripts, outside services or privacy wording, and does a full review once a month. It does not run on small wording changes. Its findings go to `.morvex/SECURITY.md` (private); a public PR says only that the review was done.
 
 ## Current offer (as live on morvextech.com; changes only when the owner says so)
 - **Starter $149 / month.** No setup fee. Instant text-back on every missed call (booking link or custom message); caller replies and owner alerts; tracked-lead pipeline; own dashboard; number connected, texting registration handled; live test call before go-live; includes 300 texts a month. The owner replies to callers personally.
@@ -50,7 +52,7 @@ Private notes live in `.morvex/` (STATUS.md, DECISIONS.md, LOG.md) and `CLAUDE.l
 - Never store passwords, keys, card details or customers' personal information in memory.
 - Never run `git clean` with `-x` or `-X`. It would delete the private memory.
 - If the private files are missing, say so and rebuild them from the repo and the owner.
-- qa-engineer and offer-checker have no memory setting (it would give them edit access). They report to the lead, who records what matters.
+- qa-engineer, offer-checker and security-reviewer have no memory setting (it would give them edit access). They report to the lead, who records what matters.
 
 ## PR format
 1. What changed, in plain English. 2. Test results (counts, widths, what was not run). 3. Phone and desktop screenshots. 4. Open questions for the owner. PR descriptions end with the Claude Code attribution line.
