@@ -1,6 +1,6 @@
 ---
 name: qa-engineer
-description: Use to test the Morvex Tech site before any PR and after every fix: runs all tests in tests/, checks the asset versions, checks layouts at six widths, keyboard use, reduced motion, the hero without 3D, and the form (valid, invalid, failing) with a mocked webhook. Reports pass or fail with evidence. Never edits repo files.
+description: "Use to test the Morvex Tech site before any PR and after every fix: runs all tests in tests/, checks the asset versions, checks layouts at six widths, keyboard use, reduced motion, the hero without 3D, and the form (valid, invalid, failing) with a mocked webhook. Reports pass or fail with evidence. Never edits repo files."
 tools: Read, Grep, Glob, Bash
 ---
 

@@ -18,7 +18,7 @@ Morvex Tech (Morvex Group LLC, Atlanta) sells an AI receptionist to local busine
 - **AI text conversations, the calendar, review requests and AI voice answering are Growth only.**
 - **Free trial:** every plan starts with a 7-day free trial, which begins at activation, once the system is live. Cancel during it and pay nothing.
 - **Terms:** no setup fee and no minimum term on either plan. Billing is monthly; cancel anytime, effective at the end of the paid period. Texts above the included amount are billed at cost, at the rate in the agreement.
-- **AI voice answering** is included with Growth (200 minutes a month) and not available on Starter; there is no optional add-on. Extra minutes are priced by usage, rate stated before the customer pays. It says it is an AI, answers common questions, books appointments on the call or texts the caller a booking link, and takes a message when it cannot help.
+- **AI voice answering** is included with Growth (200 minutes a month) and not available on Starter; there is no optional add-on. Extra minutes are priced by usage, rate stated before the customer pays. It says it is an AI, answers common questions, books appointments on the call or texts the caller a booking link, and takes a message when it cannot help. (Both booking claims are allowed: owner tested the live line 2026-12-23.)
 - **Demo lines:** (470) 229-0449 (text-back demo and business line) and (470) 470-4659 (AI voice demo). Both stay on the site.
 - Calculator defaults: 10 missed calls a week, $450 job, 30% share: $5,846 a month, $70,146 a year, 1 job covers a month of Growth. `tests/calc.js` guards these.
 
@@ -29,7 +29,6 @@ Morvex Tech (Morvex Group LLC, Atlanta) sells an AI receptionist to local busine
 - The wording of `privacy.html` and `terms.html`.
 
 ## Claims not allowed yet
-- Not a restriction: AI voice MAY be described as booking appointments on the call and as texting a booking link (owner tested the live line 2026-12-23; both worked).
 - Invented reviews, clients, testimonials, statistics, results or integrations. Keep the "Sample data" and "Example" labels.
 
 ## Hard rules
