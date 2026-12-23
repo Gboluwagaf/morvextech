@@ -634,7 +634,9 @@
     window.__heroReady = true;
   }
 
-  function load() { import("/vendor/three.module.min.js?v=3e690ac7").then(function (m) { THREE = m; try { init(); } catch (e) { goStatic(); } }).catch(goStatic); }
+  /* 3D could not start: jump the timeline to its end first, or the message card stays clipped and invisible */
+  function fail() { tl.progress(1); goStatic(); }
+  function load() { import("/vendor/three.module.min.js?v=3e690ac7").then(function (m) { THREE = m; try { init(); } catch (e) { fail(); } }).catch(fail); }
   function whenIdle() {
     if ("requestIdleCallback" in window) requestIdleCallback(load, { timeout: 1500 }); else setTimeout(load, 200);
   }
