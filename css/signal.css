@@ -740,3 +740,7 @@ header,header .brand,header .nav-links a,header .nav-cta,header .nav-toggle .bar
 .addon-row span{display:inline-block;margin:0 0 6px;padding:2px 8px;border:1px solid var(--line-strong);font-family:var(--f-mono);font-size:.66rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--bone-dim)}
 .addon-row p{margin:0;font-size:.92rem;color:var(--bone-dim)}
 @media (min-width:901px) and (max-width:1180px){.nav-links a{padding-inline:10px}}
+
+/* Footer brand logo (PR: footer logo + contact line) */
+.foot .brand-logo{height:44px;width:auto;display:block}
+.foot-contact a{white-space:nowrap}
