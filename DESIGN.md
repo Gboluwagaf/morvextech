@@ -145,7 +145,16 @@ Removed animation that did not help: fade-up on scroll everywhere, the demo auto
 No `/images` folder existed, so every scene is drawn in code (SVG, grain filter, amber horizon). `IMAGES.md` has the shot list, prompts and delivery rules; `tools/make-images.py` applies the house treatment and writes AVIF + WebP at four sizes. `og-image.png` is replaced.
 
 ## Answers to the three Phase 1 questions (now on the site)
-Calendar is Growth only. AI text conversations are Growth only; on Starter the text-back goes out and the owner replies. Cancel during the 7-day trial: no monthly charge, no 3-month commitment; Growth's $500 setup fee is not refundable once the build has started.
+Calendar is Growth only. AI text conversations are Growth only; on Starter the text-back goes out and the owner replies. The original trial and setup-fee answer is replaced by the current offer below.
+
+## Current offer (owner decision, Dec 23, 2026)
+This replaces any older price or voice wording elsewhere in this file.
+- Starter: $99/month, 300 texts. No AI texting, no AI voice, no self-booking calendar.
+- Growth: $199/month, 1,000 texts, AI texting, self-booking calendar and 200 AI voice minutes a month.
+- Both: no setup fee, no minimum term, 7-day free trial that starts once the system is live, cancel anytime effective at the end of the paid period.
+- Extra texts are billed at cost. Extra voice minutes are priced by usage, with the rate stated before the client pays.
+- AI voice may be described as booking appointments on the call and as texting a booking link: the owner reports testing both on the live line on Dec 23, 2026.
+- Dental and med spa are not targeted for now (HIPAA).
 
 ## Review round 2 (v4) and round 3 (v5)
 
@@ -184,8 +193,8 @@ Measured first, then changed what the measurements pointed at. The only GPU avai
 - **Frame-rate guard:** ignores the first 2s after (re)starting, any time the tab is hidden or unfocused and frames after a gap over 250ms; steps down (pixel ratio 1 and half the wave, then 0.85 and a quarter) before the still.
 - **`?fps=1`** shows a live frame-rate counter (fps, slowest frame, hero step). Off by default. `window.__heroCfg` and `window.__heroBench(n)` are test hooks used by the profiling scripts.
 
-### Optional add-on: AI voice answering
-A daylight section (`#voice-addon`) sits directly after the pinned "How it works" scene and before the dashboard, outside the pin. It carries the "Call ours" button (tel link), the existing voice-demo notice copied word for word, and an example transcript with a small CSS-animated wave (one transformed group, no script). Pricing gets one line under both plan cards. Voice is not listed as included in either plan and nothing says it books appointments. Step 1 of the scene now reads "It texts back every call you miss".
+### AI voice answering (first built as an optional add-on; now included with Growth, see Current offer)
+A daylight section (`#voice-addon`) sits directly after the pinned "How it works" scene and before the dashboard, outside the pin. It carries the "Call ours" button (tel link), the existing voice-demo notice copied word for word, and an example transcript with a small CSS-animated wave (one transformed group, no script). Step 1 of the scene now reads "It texts back every call you miss".
 
 ## Scrolling pass (asset-versioning branch)
 
@@ -212,10 +221,8 @@ picture (sticky, beside its list).
 ### AI voice is easy to find
 Hero intro mentions it; a text link under the hero buttons ("Hear our AI answer: (470) 470-4659") goes to `#voice-addon`, not
 the phone, so the recording notice is seen first; the menu has "AI voice" after "How it works"; the live-demo heading is
-"Talk to our AI. It answers live."; both plan cards end with a separate "Optional add-on" row (dashed rule, small label, not a
-tick-list item, so it does not read as included); the single add-on line under the cards is removed; the FAQ has "Can it
-answer the phone and talk?"; the meta, Open Graph and Twitter descriptions mention optional AI voice answering. Nowhere says voice is
-included in a plan or that it books appointments.
+"Talk to our AI. It answers live."; both plan cards end with a separate row (dashed rule, small label): "Not on Starter" and "Voice overage"; the single add-on line under the cards is removed; the FAQ has "Can it
+answer the phone and talk?"; the meta, Open Graph and Twitter descriptions mention AI voice answering as included on Growth.
 
 ### Smoother loading
 The first screen paints the headline and buttons and the still hero image. Nothing else runs until later:
@@ -226,7 +233,7 @@ The first screen paints the headline and buttons and the still hero image. Nothi
   on the main thread at load is gone (the init `try/catch` falls back to the still instead).
 - The ResizeObserver ignores size reports that did not change the size.
 - Below-the-fold setup waits until the visitor scrolls near it (`near()` in `story.js`, an IntersectionObserver with a margin):
-  the waveform, the cost chart, the dashboard card (replaces a ScrollTrigger), and the 12 industry pictures. The signal line
+  the waveform, the cost chart, the dashboard card (replaces a ScrollTrigger), and the industry pictures. The signal line
   and menu theme are always on.
 
 ## Tests added or changed
