@@ -186,3 +186,14 @@ Measured first, then changed what the measurements pointed at. The only GPU avai
 
 ### Optional add-on: AI voice answering
 A daylight section (`#voice-addon`) sits directly after the pinned "How it works" scene and before the dashboard, outside the pin. It carries the "Call ours" button (tel link), the existing voice-demo notice copied word for word, and an example transcript with a small CSS-animated wave (one transformed group, no script). Pricing gets one line under both plan cards. Voice is not listed as included in either plan and nothing says it books appointments. Step 1 of the scene now reads "It texts back every call you miss".
+
+## Before every PR: update asset versions
+GitHub Pages caches every file for 10 minutes and our file names never change, so a returning visitor could get new HTML with old CSS or JS. Every local CSS and JS link in `index.html`, `privacy.html` and `terms.html`, and the Three.js import in `js/hero.js`, carries `?v=<8 hex characters of the file's content hash>`.
+
+After changing any file under `css/`, `js/` or `vendor/` (and before opening or updating a PR), run:
+
+    node tools/version-assets.js
+
+`node tests/versions.js` fails if any version is out of date (and proves it can fail). `js/hero.js`'s version also covers `vendor/three.module.min.js`. Do not edit the `?v=` values by hand.
+
+`node tests/calc.js` fails if the calculator's starting numbers in `index.html` differ from what the script calculates from the default sliders.

@@ -617,7 +617,7 @@
     window.__heroReady = true;
   }
 
-  function load() { if (!webglOK()) { goStatic(); return; } import("/vendor/three.module.min.js").then(function (m) { THREE = m; init(); }).catch(goStatic); }
+  function load() { if (!webglOK()) { goStatic(); return; } import("/vendor/three.module.min.js?v=3e690ac7").then(function (m) { THREE = m; init(); }).catch(goStatic); }
   function whenIdle() {
     if ("requestIdleCallback" in window) requestIdleCallback(load, { timeout: 1500 }); else setTimeout(load, 200);
   }
