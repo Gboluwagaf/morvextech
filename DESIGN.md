@@ -238,8 +238,9 @@ The first screen paints the headline and buttons and the still hero image. Nothi
 
 ### Dashboard height and phone menu order (December 2026)
 - The dashboard's new lead card moves from New Lead to Contacted to Booked. `board()` in `story.js` reserves the board's height
-  first by putting the card (with each stage's text) in each column and measuring the whole `.pipeline`. Adding up one column
-  is not enough: between 701 and 900px the board is two columns by two, so the page grew about 137px when the card moved.
+  by putting a hidden copy of the card (with each stage's text) in each column of a hidden copy of `.pipeline` and measuring
+  the whole board. Adding up one column is not enough: between 701 and 900px the board is two columns by two, so the page
+  grew about 137px when the card moved. It measures again after every resize and font load, at any point in the animation.
 - At 820px and below, the inline script in `index.html` moves `#navLinks` after `#navToggle` in the page, so Tab goes from the
   button into the open menu. Above 820px it sits before "Book a call", as written in the HTML. `tests/menu.js` checks both fixes.
 

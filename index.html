@@ -769,7 +769,7 @@ function calc(){var m=+missed.value,v=+jobValue.value,c=+closeRate.value;documen
 var navToggle=document.getElementById("navToggle"),navLinks=document.getElementById("navLinks");
 /* Keyboard order follows what is on screen: on phones the menu opens below the toggle, so its links come after the toggle. */
 var phoneNav=window.matchMedia("(max-width:820px)"),navCta=document.querySelector(".nav-cta");
-function placeMenu(){if(phoneNav.matches)navToggle.parentNode.appendChild(navLinks);else navCta.parentNode.insertBefore(navLinks,navCta);}
+function placeMenu(){var had=navLinks.contains(document.activeElement)?document.activeElement:null;if(phoneNav.matches)navToggle.parentNode.appendChild(navLinks);else navCta.parentNode.insertBefore(navLinks,navCta);if(had)had.focus({preventScroll:true});}
 placeMenu();if(phoneNav.addEventListener)phoneNav.addEventListener("change",placeMenu);
 function setMenu(open){navLinks.classList.toggle("open",open);navToggle.setAttribute("aria-expanded",open?"true":"false");}
 navToggle.addEventListener("click",function(){setMenu(!navLinks.classList.contains("open"));});
@@ -820,6 +820,6 @@ form.addEventListener("submit",function(e){
 <script src="/vendor/gsap.min.js?v=28033e44" defer></script>
 <script src="/js/hero.js?v=89880409" defer></script>
 <script src="/js/scenes.js?v=b85fc0ed" defer></script>
-<script src="/js/story.js?v=2aaeeef3" defer></script>
+<script src="/js/story.js?v=c7850e30" defer></script>
 </body>
 </html>

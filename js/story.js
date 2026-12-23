@@ -175,20 +175,26 @@
     var g = window.gsap, started = false;
     /* The two places the card moves to, in order: [column, sub-line, tag]. */
     var HOPS = [[1, "Roofing · Customer replied, details collected", "In conversation"], [2, "Roofing · Inspection booked, reminders on", "Booked"]];
-    /* Reserve the tallest the board will ever be, so nothing below moves later. Put the card in each place for a moment and
-       measure the whole board: with two columns across, a taller card in either row makes the board taller. */
+    var PLACES = [[0, $$("span", card)[0].textContent, $(".tag", card).textContent]].concat(HOPS);   // where it starts, then the hops
+    /* Reserve the tallest the board will ever be at this width, so nothing below moves later: with two columns across, a
+       taller card in either row makes the board taller. Measured on a hidden copy of the board, with the card put in each
+       place, so it is safe to run again at any time (the real card may be half way through a move). */
     function reserve() {
-      pipe.style.minHeight = "";
-      var home = card.parentNode, after = card.nextSibling, sub = $$("span", card)[0].textContent, tag = $(".tag", card).textContent, tallest = pipe.offsetHeight;
-      HOPS.forEach(function (h) {
-        cols[h[0]].insertBefore(card, $(".total", cols[h[0]]).nextSibling); setCard(h[1], h[2]);
-        tallest = Math.max(tallest, pipe.offsetHeight);
+      var copy = pipe.cloneNode(true), moved = $("#landCard", copy), tallest = 0;
+      moved.removeAttribute("id"); copy.removeAttribute("tabindex"); copy.setAttribute("aria-hidden", "true");
+      copy.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;width:" + pipe.getBoundingClientRect().width + "px";
+      pipe.parentNode.insertBefore(copy, pipe.nextSibling);
+      var cc = $$(".pipe-col", copy);
+      PLACES.forEach(function (p) {
+        cc[p[0]].insertBefore(moved, $(".total", cc[p[0]]).nextSibling);
+        $$("span", moved)[0].textContent = p[1]; $(".tag", moved).textContent = p[2];
+        tallest = Math.max(tallest, copy.offsetHeight);
       });
-      home.insertBefore(card, after); setCard(sub, tag);
+      copy.remove();
       pipe.style.minHeight = Math.ceil(tallest) + "px";
     }
     reserve();
-    var rt; function reserveSoon() { clearTimeout(rt); rt = setTimeout(function () { if (!started) reserve(); }, 200); }
+    var rt; function reserveSoon() { clearTimeout(rt); rt = setTimeout(reserve, 200); }
     window.addEventListener("resize", reserveSoon);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(reserveSoon);
     if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", reserveSoon);   // the web fonts can arrive after "ready"
