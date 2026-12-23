@@ -305,6 +305,7 @@ form .form-sub{color:var(--muted);font-size:.92rem;margin:0 0 22px}
 .f-field input,.f-field select,.f-field textarea{width:100%;min-height:50px;padding:12px 14px;border-radius:11px;border:1px solid var(--line);background:#181815;color:var(--ink)}
 .f-field textarea{min-height:92px;resize:vertical}
 .f-field input[aria-invalid="true"]{border-color:#ff8a8a}
+.f-hint{margin:-4px 0 16px;font-size:.85rem;line-height:1.45;opacity:.8}
 .f-err{display:none;color:#ffb0b0;font-size:.85rem;margin-top:6px}.f-err.on{display:block}
 .consent{display:flex;gap:12px;align-items:flex-start;margin:4px 0 16px;color:var(--muted);font-size:.85rem;line-height:1.5}
 .consent input{flex:none;width:20px;height:20px;margin:2px 0 0;accent-color:var(--gold)}
@@ -727,9 +728,11 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
           <div class="f-field"><label for="fBiz">Business name</label><input id="fBiz" name="business" type="text" autocomplete="organization" required placeholder="e.g. Rivera Plumbing"></div>
         </div>
         <div class="f-row">
-          <div class="f-field"><label for="fContact">Phone or email</label><input id="fContact" name="contact" type="text" autocomplete="email" required aria-describedby="fContactErr" placeholder="e.g. you@business.com"><div class="f-err" id="fContactErr" role="alert"></div></div>
-          <div class="f-field"><label for="fType">Business type</label><select id="fType" name="type"><option>Home services / contractor</option><option>Restaurant / catering</option><option>Auto shop</option><option>Salon / personal services</option><option>Law / professional office</option><option>Other local business</option></select></div>
+          <div class="f-field"><label for="fPhone">Phone</label><input id="fPhone" name="phone" type="tel" autocomplete="tel" aria-describedby="fReach fPhoneErr" placeholder="e.g. (404) 555-0123"><div class="f-err" id="fPhoneErr" role="alert"></div></div>
+          <div class="f-field"><label for="fEmail">Email</label><input id="fEmail" name="email" type="email" inputmode="email" autocomplete="email" aria-describedby="fReach fEmailErr" placeholder="e.g. you@business.com"><div class="f-err" id="fEmailErr" role="alert"></div></div>
         </div>
+        <p class="f-hint" id="fReach">Add at least one so we can reach you. Both is best.</p>
+        <div class="f-field"><label for="fType">Business type</label><select id="fType" name="type"><option>Home services / contractor</option><option>Restaurant / catering</option><option>Auto shop</option><option>Salon / personal services</option><option>Law / professional office</option><option>Other local business</option></select></div>
         <div class="f-field"><label for="fMsg">What's slipping through the cracks?</label><textarea id="fMsg" name="message" placeholder="e.g. We miss calls while on jobs and follow up too late on quotes…"></textarea></div>
         <label class="consent" for="fSms"><input id="fSms" name="sms_consent" type="checkbox" value="yes"><span>Optional: I agree to receive text messages from Morvex Tech at the phone number above about my audit-call request, such as scheduling and follow-ups. Message frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out or HELP for help. Consent is not a condition of any purchase.</span></label>
         <button class="btn btn-gold" type="submit" id="sendBtn">Send my request</button>
@@ -780,29 +783,34 @@ window.addEventListener("resize",function(){if(window.innerWidth>820)setMenu(fal
 /* Form */
 var WEBHOOK="https://services.leadconnectorhq.com/hooks/9ophtLFZ7Cc5yKrLBrbP/webhook-trigger/c34090c9-b039-4937-82f0-14d37be0a3aa";
 var SMS_TEXT="Optional: I agree to receive text messages from Morvex Tech at the phone number above about my audit-call request, such as scheduling and follow-ups. Message frequency varies. Msg & data rates may apply. Reply STOP to opt out or HELP for help. Consent is not a condition of any purchase.";
-var form=document.getElementById("bookForm"),out=document.getElementById("formOut"),outMsg=document.getElementById("formOutMsg"),bookBtn=document.getElementById("bookBtn"),sendBtn=document.getElementById("sendBtn"),contactEl=document.getElementById("fContact"),contactErr=document.getElementById("fContactErr");
-function parseContact(v){
-  if(v.indexOf("@")>-1){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)?{email:v,phone:""}:null;}
-  if(/[A-Za-z]/.test(v)||!/^[+()\-.\s\d]+$/.test(v))return null;
+var form=document.getElementById("bookForm"),out=document.getElementById("formOut"),outMsg=document.getElementById("formOutMsg"),bookBtn=document.getElementById("bookBtn"),sendBtn=document.getElementById("sendBtn"),phoneEl=document.getElementById("fPhone"),phoneErr=document.getElementById("fPhoneErr"),emailEl=document.getElementById("fEmail"),emailErr=document.getElementById("fEmailErr");
+/* "" when left blank, null when it is not valid */
+function parsePhone(v){
+  if(!v)return "";
+  if(!/^[+()\-.\s\d]+$/.test(v))return null;
   var d=v.replace(/\D/g,"");
   if(d.length===11&&d.charAt(0)==="1")d=d.slice(1);
   if(d.length!==10||/^[01]/.test(d)||/^.{3}[01]/.test(d))return null;
-  return {email:"",phone:"+1"+d};
+  return "+1"+d;
 }
+function parseEmail(v){return !v?"":/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)?v:null;}
 function showOut(text,isErr,showBook){out.classList.add("on");out.classList.toggle("err",!!isErr);outMsg.textContent=text;bookBtn.style.display=showBook?"":"none";out.scrollIntoView({behavior:"smooth",block:"nearest"});}
-function setContactErr(t){contactErr.textContent=t||"";contactErr.classList.toggle("on",!!t);if(t){contactEl.setAttribute("aria-invalid","true");}else{contactEl.removeAttribute("aria-invalid");}}
-contactEl.addEventListener("input",function(){setContactErr("");});
+function setErr(el,box,t){box.textContent=t||"";box.classList.toggle("on",!!t);if(t){el.setAttribute("aria-invalid","true");}else{el.removeAttribute("aria-invalid");}}
+function clearErrs(){setErr(phoneEl,phoneErr,"");setErr(emailEl,emailErr,"");}
+phoneEl.addEventListener("input",clearErrs);emailEl.addEventListener("input",clearErrs);
 form.addEventListener("submit",function(e){
   e.preventDefault();
-  var name=document.getElementById("fName").value.trim(),biz=document.getElementById("fBiz").value.trim(),contact=contactEl.value.trim(),type=document.getElementById("fType").value,message=document.getElementById("fMsg").value.trim(),sms=document.getElementById("fSms").checked;
-  setContactErr("");out.classList.remove("on");
-  if(!name||!biz||!contact){showOut("Please add your name, business name, and a phone or email so we can reach you.",true,false);return;}
-  var c=parseContact(contact);
-  if(!c){setContactErr("Enter a valid email (name@business.com) or a 10-digit US phone number.");contactEl.focus();return;}
-  if(sms&&!c.phone){setContactErr("To get texts, enter a phone number here, or untick the text-message box.");contactEl.focus();return;}
+  var name=document.getElementById("fName").value.trim(),biz=document.getElementById("fBiz").value.trim(),type=document.getElementById("fType").value,message=document.getElementById("fMsg").value.trim(),sms=document.getElementById("fSms").checked;
+  clearErrs();out.classList.remove("on");
+  if(!name||!biz){showOut("Please add your name and business name.",true,false);return;}
+  var phone=parsePhone(phoneEl.value.trim()),email=parseEmail(emailEl.value.trim());
+  if(phone===null){setErr(phoneEl,phoneErr,"Enter a 10-digit US phone number, or leave it blank and add an email.");phoneEl.focus();return;}
+  if(email===null){setErr(emailEl,emailErr,"Enter a valid email (name@business.com), or leave it blank and add a phone number.");emailEl.focus();return;}
+  if(sms&&!phone){setErr(phoneEl,phoneErr,"To get texts, enter a phone number here, or untick the text-message box.");phoneEl.focus();return;}
+  if(!phone&&!email){setErr(phoneEl,phoneErr,"Add a phone number or an email so we can reach you.");phoneEl.focus();return;}
   sendBtn.disabled=true;sendBtn.textContent="Sending...";
   var ctrl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctrl)ctrl.abort();},15000);
-  fetch(WEBHOOK,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:name,business:biz,email:c.email,phone:c.phone,type:type,message:message,sms_consent:sms,sms_consent_text:sms?SMS_TEXT:"",consent_timestamp:sms?new Date().toISOString():"",page_url:location.href}),signal:ctrl?ctrl.signal:undefined})
+  fetch(WEBHOOK,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:name,business:biz,email:email,phone:phone,type:type,message:message,sms_consent:sms,sms_consent_text:sms?SMS_TEXT:"",consent_timestamp:sms?new Date().toISOString():"",page_url:location.href}),signal:ctrl?ctrl.signal:undefined})
   .then(function(r){
     clearTimeout(tm);
     if(!r.ok)throw new Error("HTTP "+r.status);
