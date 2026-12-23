@@ -393,7 +393,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
     <div class="duo-row" id="demo-text">
       <div class="duo-intro">
         <h3>Don’t imagine it. <em>Feel it happen.</em></h3>
-        <p class="live-sub">Call our demo line like a customer who can’t reach a busy business. You’ll get the exact text-back, booking link, confirmation and reminders your customers would get.</p>
+        <p class="live-sub">Call our demo line like a customer who can’t reach a busy business. You’ll get the exact text-back and booking link your customers would get. On Growth, they also get the booking confirmation and reminders.</p>
       </div>
       <div class="duo-num">
         <a class="live-call-btn" href="tel:+14702290449" aria-label="Call the Morvex Tech live demo line at 470 229 0449">
@@ -406,7 +406,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
       <details class="duo-more fold" open><summary>The three steps</summary><ol class="duo-steps">
         <li><b>Call (470) 229-0449 and hang up, or let it ring out</b><p>Either way counts as a missed call. Hanging up mid-ring or letting it go to voicemail both trigger the system instantly.</p></li>
         <li><b>The text arrives, with a booking link</b><p>Within seconds, a text lands from the business number. Not a voicemail. A real conversation starter with a link to book.</p></li>
-        <li><b>Tap, book, confirmation &amp; reminders fire</b><p>Pick a time and you’re booked. Confirmation lands right away, and reminders follow automatically before the appointment.</p></li>
+        <li><b>Tap, book, confirmation &amp; reminders fire (Growth)</b><p>Pick a time and you’re booked. Confirmation lands right away, and reminders follow automatically before the appointment.</p></li>
       </ol></details>
     </div>
 
@@ -424,7 +424,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
         </a>
         <p class="live-note"><strong>Tap to call.</strong> It answers right away. Standard call rates apply.</p>
       </div>
-      <p class="live-legal">By calling, you will speak with an automated AI receptionist. Calls may be recorded and transcribed to run the demo. If you book an audit call, you may receive confirmation and reminder messages about that booking. Msg &amp; data rates may apply. Reply STOP to opt out. See our <a href="/privacy.html">Privacy Policy</a>.</p>
+      <p class="live-legal">By calling, you will speak with an automated AI receptionist. Calls may be recorded and transcribed to run the demo. If you book an audit call, you may receive confirmation and reminder messages about that booking. If you ask for a booking link, we may text it to the number you called from. Msg &amp; data rates may apply. Reply STOP to opt out. See our <a href="/privacy.html">Privacy Policy</a>.</p>
       <details class="duo-more fold" open><summary>The three steps</summary><ol class="duo-steps">
         <li><b>Call (470) 470-4659</b><p>The AI receptionist picks up immediately and greets you as Morvex Tech.</p></li>
         <li><b>Ask it anything about the service</b><p>Prices, the free trial, how the text-back works. It answers from our real offer, and takes a message for anything it cannot answer.</p></li>
@@ -545,7 +545,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
         <p class="voice-text">On Growth, your receptionist takes the call itself, with 200 minutes of AI voice answering included every month. It says it’s an AI, answers common questions, and books appointments on the call or texts the caller a booking link. When it can’t help, it takes a message. Extra minutes are priced by usage, with the rate stated up front before you pay.</p>
         <div class="voice-cta">
           <a class="btn btn-gold" href="tel:+14704704659">Call ours: (470) 470-4659</a>
-          <p class="voice-legal">By calling, you will speak with an automated AI receptionist. Calls may be recorded and transcribed to run the demo. If you book an audit call, you may receive confirmation and reminder messages about that booking. Msg &amp; data rates may apply. Reply STOP to opt out. See our <a href="/privacy.html">Privacy Policy</a>.</p>
+          <p class="voice-legal">By calling, you will speak with an automated AI receptionist. Calls may be recorded and transcribed to run the demo. If you book an audit call, you may receive confirmation and reminder messages about that booking. If you ask for a booking link, we may text it to the number you called from. Msg &amp; data rates may apply. Reply STOP to opt out. See our <a href="/privacy.html">Privacy Policy</a>.</p>
         </div>
       </div>
       <figure class="voice-ex">
@@ -767,6 +767,10 @@ function calc(){var m=+missed.value,v=+jobValue.value,c=+closeRate.value;documen
 [missed,jobValue,closeRate].forEach(function(el){el.addEventListener("input",calc);});calc();
 /* Mobile menu */
 var navToggle=document.getElementById("navToggle"),navLinks=document.getElementById("navLinks");
+/* Keyboard order follows what is on screen: on phones the menu opens below the toggle, so its links come after the toggle. */
+var phoneNav=window.matchMedia("(max-width:820px)"),navCta=document.querySelector(".nav-cta");
+function placeMenu(){var had=navLinks.contains(document.activeElement)?document.activeElement:null;if(phoneNav.matches)navToggle.parentNode.appendChild(navLinks);else navCta.parentNode.insertBefore(navLinks,navCta);if(had)had.focus({preventScroll:true});}
+placeMenu();if(phoneNav.addEventListener)phoneNav.addEventListener("change",placeMenu);
 function setMenu(open){navLinks.classList.toggle("open",open);navToggle.setAttribute("aria-expanded",open?"true":"false");}
 navToggle.addEventListener("click",function(){setMenu(!navLinks.classList.contains("open"));});
 navLinks.addEventListener("click",function(e){if(e.target.tagName==="A")setMenu(false);});
@@ -816,6 +820,6 @@ form.addEventListener("submit",function(e){
 <script src="/vendor/gsap.min.js?v=28033e44" defer></script>
 <script src="/js/hero.js?v=89880409" defer></script>
 <script src="/js/scenes.js?v=b85fc0ed" defer></script>
-<script src="/js/story.js?v=5d5f0f59" defer></script>
+<script src="/js/story.js?v=c7850e30" defer></script>
 </body>
 </html>
