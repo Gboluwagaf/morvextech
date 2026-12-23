@@ -103,27 +103,8 @@ window.MORVEX_PHOTOS = window.MORVEX_PHOTOS || {};
     return s;
   };
 
-  /* 3 Dental: treatment chair, the overhead lamp, a tooth on the wall */
+  /* 3 Law firms: columned facade, lit windows, lamps on the steps */
   S[3] = function () {
-    var s = "", k;
-    s += r(0, 0, 640, 400, K2) + r(0, 318, 640, 82, K0) + r(0, 312, 640, 6, K3);
-    s += r(40, 56, 150, 150, K1) + r(46, 62, 138, 138, "#2a1d0b");
-    for (k = 0; k < 9; k++) s += r(46, 62 + k * 15.5, 138, 6, K0, 0.75);
-    s += p("M300 150q-30-30 -6-52q26 6 36-8q10 14 36 8q24 22-6 52q-10 40-18 70q-8-24-12-40q-4 24-12 40q-8-30-18-70z", "none", 1, A, 2.2);
-    s += p("M300 150q-30-30 -6-52q26 6 36-8q10 14 36 8q24 22-6 52", "none", 0.25, A, 8);
-    s += g("translate(120 0)", p("M380 -10V54Q380 78 330 92", "none", 1, K0, 7) + e(318, 98, 36, 14, K0) + e(318, 98, 30, 9, A2) + l(380, 20, 408, 20, K0, 4) + cone(300, 104, 150, 300, 330, 316, 0.46));
-    s += p("M110 300Q110 262 160 262H272Q304 262 320 286L410 316H110Z", K0) + p("M120 262Q170 200 250 214L264 262Z", K0) + r(134, 316, 18, 6, K0) + r(300, 296, 14, 20, K0);
-    s += p("M110 300Q110 262 160 262H272Q304 262 320 286", "none", 1, A, 1.1) + p("M120 262Q170 200 250 214", "none", 0.7, A2, 1);
-    s += e(356, 332, 54, 10, K1) + r(352, 232, 8, 100, K0);
-    s += r(500, 250, 110, 8, K0) + r(504, 258, 4, 62, K0) + r(602, 258, 4, 62, K0);
-    for (k = 0; k < 5; k++) s += l(516 + k * 16, 250, 516 + k * 16 + (k % 2 ? 4 : -2), 224 - (k % 3) * 6, A2, 1.8, 0.85);
-    s += r(520, 140, 80, 56, K0) + r(524, 144, 72, 48, "#2e220f");
-    s += p("M534 176Q538 150 548 152Q560 150 566 168Q574 156 584 164Q580 184 572 186Q566 174 560 186H548Q544 176 534 176Z", "none", 0.9, A, 1.2);
-    return s;
-  };
-
-  /* 4 Law firms: columned facade, lit windows, lamps on the steps */
-  S[4] = function () {
     var s = "", k;
     s += p("M0 330Q160 318 320 326T640 322V400H0Z", K1) + r(0, 336, 640, 64, K0);
     s += p("M120 120L320 56L520 120Z", K2) + r(116, 120, 408, 12, K3) + c(320, 100, 14, "none") + '<circle cx="320" cy="100" r="14" fill="none" stroke="' + A + '" stroke-width="1.4"/>' + l(320, 90, 320, 112, A, 1.2) + l(308, 96, 332, 96, A, 1.2) + l(308, 96, 305, 106, A, 1, 0.8) + l(332, 96, 335, 106, A, 1, 0.8);
@@ -135,8 +116,8 @@ window.MORVEX_PHOTOS = window.MORVEX_PHOTOS || {};
     return s;
   };
 
-  /* 5 Moving companies: box truck, open back lit from inside, stacked boxes */
-  S[5] = function () {
+  /* 4 Moving companies: box truck, open back lit from inside, stacked boxes */
+  S[4] = function () {
     var s = "", k;
     s += r(0, 316, 640, 84, K0) + p("M0 316H640", "none", 0.5, B, 1);
     for (k = 0; k < 9; k++) s += r(20 + k * 76, 372, 40, 3, K3);
@@ -156,8 +137,8 @@ window.MORVEX_PHOTOS = window.MORVEX_PHOTOS || {};
     return s;
   };
 
-  /* 6 Veterinary: clinic window with a dog and a cat, paw sign */
-  S[6] = function () {
+  /* 5 Veterinary: clinic window with a dog and a cat, paw sign */
+  S[5] = function () {
     var s = "", k;
     s += r(0, 330, 640, 70, K0) + r(60, 110, 520, 224, K2) + r(52, 104, 536, 10, K0);
     s += win(110, 190, 250, 120, 3, 1, 0.9) + r(110, 296, 250, 14, K0);
@@ -173,25 +154,8 @@ window.MORVEX_PHOTOS = window.MORVEX_PHOTOS || {};
     return s;
   };
 
-  /* 7 Med spas: an arched treatment room lit by candles and orb lights */
-  S[7] = function () {
-    var s = "", k;
-    s += r(0, 0, 640, 400, K2) + r(0, 330, 640, 70, K0);
-    s += p("M150 330V150Q150 40 320 40Q490 40 490 150V330Z", K0) + p("M162 330V152Q162 52 320 52Q478 52 478 152V330Z", "#2c200e");
-    s += p("M162 330V152Q162 52 320 52Q478 52 478 152V330Z", "url(#cn)", 0.55);
-    for (k = 0; k < 5; k++) s += l(190 + k * 65, 60, 190 + k * 65, 330, K0, 2, 0.5);
-    for (k = 0; k < 3; k++) s += l(250 + k * 70, 52, 250 + k * 70, 100 + k * 6, K0, 1.2) + c(250 + k * 70, 104 + k * 6, 14, A2, 0.95) + c(250 + k * 70, 104 + k * 6, 30, A, 0.12);
-    s += r(196, 270, 248, 22, K0) + r(210, 292, 8, 38, K0) + r(422, 292, 8, 38, K0) + r(204, 256, 232, 16, K1) + r(204, 256, 90, 16, B, 0.28);
-    s += e(530, 326, 26, 5, K0) + e(530, 318, 20, 5, K1) + e(530, 311, 14, 4, K0);
-    for (k = 0; k < 3; k++) { s += r(88 + k * 14, 300, 8, 28, K3) + p("M" + (92 + k * 14) + " 292q-5 7 0 12q5-5 0-12z", A2) + c(92 + k * 14, 296, 12, A, 0.12); }
-    s += p("M0 400V220Q30 210 40 150Q44 214 76 212Q60 250 90 262Q70 290 96 330V400Z", K0) + p("M20 330Q0 250 40 150", "none", 0.8, A, 1.2);
-    s += p("M640 400V230Q600 220 586 160Q580 226 546 224Q566 262 530 276Q556 300 530 340V400Z", K0);
-    s += p("M560 400Q580 300 640 260", "none", 0.5, A, 1);
-    return s;
-  };
-
-  /* 8 Real estate: a house at dusk, lit windows, a for-sale sign in the yard */
-  S[8] = function () {
+  /* 6 Real estate: a house at dusk, lit windows, a for-sale sign in the yard */
+  S[6] = function () {
     var s = "", k;
     s += r(0, 316, 640, 84, K0) + p("M0 316H640", "none", 0.4, B, 1);
     s += pine(36, 330, 220) + pine(88, 332, 150) + pine(606, 330, 230) + pine(556, 334, 130);
@@ -207,8 +171,8 @@ window.MORVEX_PHOTOS = window.MORVEX_PHOTOS || {};
     return s;
   };
 
-  /* 9 Event venues: string lights over round tables, an arch behind */
-  S[9] = function () {
+  /* 7 Event venues: string lights over round tables, an arch behind */
+  S[7] = function () {
     var s = "", k, j, x, y;
     s += r(0, 0, 640, 400, K2) + r(0, 300, 640, 100, K0) + r(0, 296, 640, 4, K3);
     s += p("M220 296V140Q220 70 320 70Q420 70 420 140V296Z", K0) + p("M232 296V142Q232 82 320 82Q408 82 408 142V296Z", "#2a1d0b");
@@ -219,8 +183,8 @@ window.MORVEX_PHOTOS = window.MORVEX_PHOTOS || {};
     return s;
   };
 
-  /* 10 Tour & activity operators: ridgelines, tent, campfire, a trail */
-  S[10] = function () {
+  /* 8 Tour & activity operators: ridgelines, tent, campfire, a trail */
+  S[8] = function () {
     var s = "", k, q = rnd(31);
     s += p("M-40 180L120 70L200 130L300 20L420 140L520 90L700 200V400H-40Z", "#1b1409");
     s += p("M-40 230L90 150L190 200L330 96L450 210L560 150L700 240V400H-40Z", "#120e08");
@@ -236,8 +200,8 @@ window.MORVEX_PHOTOS = window.MORVEX_PHOTOS || {};
     return s + stars(10, 0, 0);
   };
 
-  /* 11 Rental companies: the lot under one light, a car, a van, a key */
-  S[11] = function () {
+  /* 9 Rental companies: the lot under one light, a car, a van, a key */
+  S[9] = function () {
     var s = "";
     s += r(0, 308, 640, 92, K0) + p("M0 308H640", "none", 0.45, B, 1);
     s += r(0, 266, 640, 42, K1) + r(20, 250, 150, 58, K2) + win(34, 270, 56, 30, 2, 1, 0.8) + win(100, 270, 56, 30, 2, 1, 0.8) + r(18, 244, 154, 8, K0);
