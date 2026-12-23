@@ -68,7 +68,8 @@ header .wrap{max-width:none;padding:0 var(--margin)}
 .hero-still img{object-fit:cover;object-position:62% 100%}
 #heroCanvas{opacity:0;transition:opacity .5s}
 .hero.is-live #heroCanvas{opacity:1}
-.hero.is-live .hero-still{visibility:hidden}
+.hero-still{opacity:1}
+.hero.is-live .hero-still{opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s .5s}
 .hero-copy{position:relative;z-index:2;padding:clamp(28px,5vh,56px) var(--margin) 0;max-width:min(58vw,880px)}
 .hero h1{font-size:clamp(3.4rem,6.2vw,6.8rem);line-height:.98;max-width:none;font-weight:900;margin:0}
 .hero h1 span{display:block}
@@ -126,13 +127,14 @@ header .wrap{max-width:none;padding:0 var(--margin)}
 @media(max-width:1000px){
   .hero{display:flex;flex-direction:column}
   .hero-copy{display:contents}
-  .hero h1,.hero-sub,.hero-ctas,.hero-note{margin-left:var(--margin);margin-right:var(--margin)}
+  .hero h1,.hero-sub,.hero-ctas,.hero-voice,.hero-note{margin-left:var(--margin);margin-right:var(--margin)}
   .hero h1{order:1;margin-top:28px}
   .hero-sub{order:2;max-width:none}
   .hero-ctas{order:3}
-  .hero-scene{position:relative;inset:auto;height:clamp(850px,220vw,910px);margin-top:20px;order:4}
-  .hero-note{order:5;margin-top:22px;max-width:none}
-  .hero-data{order:6;grid-template-columns:1fr 1fr;margin-top:22px}
+  .hero .hero-voice{order:4;margin:16px var(--margin) 0}   /* .hero-voice's base margin is later in the file; this wins on specificity */
+  .hero-scene{position:relative;inset:auto;height:clamp(850px,220vw,910px);margin-top:20px;order:5}
+  .hero-note{order:6;margin-top:22px;max-width:none}
+  .hero-data{order:7;grid-template-columns:1fr 1fr;margin-top:22px}
   .hero-data div{padding-right:14px}
   .stages{top:14px;left:var(--margin);right:var(--margin);width:auto;min-width:0}
   .hero-right{top:auto;bottom:80px;left:var(--margin);right:var(--margin);width:auto;min-width:0}
@@ -244,15 +246,15 @@ a{text-decoration-thickness:1px;text-underline-offset:3px}
 .calc .fineprint{margin:18px 0 0;font-size:.8rem;color:var(--bone-faint)}
 @media (max-width:900px){.cost-grid{grid-template-columns:1fr}}
 
-/* ---------- 3. how it works: one pinned scene ---------- */
+/* ---------- 3. how it works: three steps in normal scrolling (dark) ---------- */
 .how{border-top:1px solid var(--line);position:relative}
-.how-pin{padding:clamp(44px,6vw,88px) var(--margin);display:flex;flex-direction:column;justify-content:center;gap:clamp(20px,3.4vh,40px)}
+.how-wrap{padding:clamp(44px,6vw,88px) var(--margin) clamp(36px,5vw,72px);display:flex;flex-direction:column;gap:clamp(20px,3.4vh,40px)}
 .how-top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px clamp(28px,5vw,90px);align-items:end}
 .how-top h2{font-size:clamp(2.6rem,6vw,6.4rem);line-height:.9;margin:0}
 .how-top h2 em{display:block}
 .how-top .lede{margin:0;max-width:44ch}
-.how-track{display:none}
-.how-stage{display:grid}
+.how-steps{display:grid}
+.swipe-hint{display:none}
 .how-step{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px clamp(28px,5vw,90px);align-items:start;padding:clamp(20px,3.3vw,40px) 0;border-top:1px solid var(--line)}
 .how-step h3{font-size:clamp(1.9rem,3.8vw,3.8rem);line-height:.95;margin:0 0 16px}
 .how-step .how-text>p{color:var(--bone-dim);max-width:52ch;margin:0}
@@ -274,20 +276,6 @@ a{text-decoration-thickness:1px;text-underline-offset:3px}
 .vbooked small{color:var(--bone-dim)}
 .vcap{margin:6px 0 0;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--bone-faint)}
 @media (max-width:900px){.how-top,.how-step{grid-template-columns:1fr}}
-/* pinned: desktop with JS only */
-.how.pinned .how-pin{height:100vh;padding-block:calc(var(--hdr) + 18px) 26px;justify-content:flex-start;gap:10px}
-.how.pinned .how-top h2{font-size:clamp(2.2rem,4.2vw,4.6rem)}
-.how.pinned .how-track{display:block;position:relative;height:30px;margin:2px 0 0}
-.how.pinned .ht-line,.how.pinned .ht-fill{position:absolute;left:0;right:0;top:20px;height:1px;background:var(--line-strong)}
-.how.pinned .ht-fill{background:var(--af);transform-origin:left;transform:scaleX(0);will-change:transform}
-.how.pinned .ht-head{position:absolute;top:16px;left:0;width:9px;height:9px;background:var(--af);transform:rotate(45deg);will-change:transform}
-.how.pinned .how-track span{position:absolute;top:0;font-family:var(--f-mono);font-size:.7rem;color:var(--bone-faint)}
-.how.pinned .how-track span:nth-of-type(2){transform:translateX(-50%)}
-.how.pinned .how-track span:nth-of-type(3){transform:translateX(-100%)}
-.how.pinned .how-stage{position:relative;flex:1;min-height:0}
-.how.pinned .how-step{position:relative;grid-area:1/1;border-top:0;padding:8px 0 0;opacity:0;visibility:hidden;align-content:start}
-.how.pinned .how-step.on{opacity:1;visibility:visible}
-.how.pinned .how-step h3{font-size:clamp(2rem,3.6vw,4rem)}
 
 /* ---------- 4. dashboard ---------- */
 .command{padding:clamp(48px,7.3vw,100px) 0;border-top:1px solid var(--line);position:relative}
@@ -418,7 +406,6 @@ footer{background:var(--void)}
 .pricing .wrap,.contact .wrap{max-width:none}
 .faq-grid{max-width:none}
 .duo-head{margin-bottom:clamp(16px,2.7vw,38px)}
-.how-step{transition:opacity .35s,visibility .35s}
 .duo-num{text-align:left}
 .live-call-btn{width:max-content;max-width:100%}
 @media (max-width:900px){
@@ -440,17 +427,6 @@ h1,h2,h3{text-wrap:balance}
 .fold>summary{display:none}
 .duo-steps{margin:clamp(6px,1.2vw,16px) 0 0}
 
-/* ---- how it works: second showpiece ---- */
-.how-pin{position:relative}
-.how-scene{display:none}
-.how.pinned .how-scene{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-.how.pinned .how-pin>*:not(.how-scene){position:relative;z-index:1}
-.how.pinned .how-stage{flex:none;display:grid;height:auto;position:relative}
-.how.pinned .how-step h3{font-size:clamp(1.7rem,2.9vw,3.1rem);margin-bottom:10px}
-.how.pinned .how-top .lede{font-size:.98rem}
-.how.pinned .sys-flow{margin-top:12px}
-.how.pinned .sys-flow li{padding-block:7px;font-size:.92rem}
-.how.pinned .how-vis{background:rgba(17,17,15,.88)}
 
 /* ---- dashboard board ---- */
 .job-card.moving{position:relative;z-index:4;background:#171309;outline:1px solid var(--af);outline-offset:0;padding-inline:10px;margin-inline:-10px}
@@ -458,7 +434,6 @@ h1,h2,h3{text-wrap:balance}
 .job-card.is-booked{border-top-color:var(--green)}
 .pipe-col h3,.pipe-col .total{transition:color .3s}
 .pipe-col.flash h3{color:var(--amber)}
-.swipe-hint{display:none}
 .pipeline:focus-visible{outline:2px solid var(--af);outline-offset:-2px}
 
 /* ---- industries: the picture box carries the treatment, drawn or photographed ---- */
@@ -503,7 +478,7 @@ footer .wrap{max-width:none;padding:0 var(--margin)}
   .problem-points{margin-top:22px}
   .problem-points li{padding:12px 0}
   .calc.panel{padding:18px}
-  .how-pin{padding-block:30px;gap:14px}
+  .how-wrap{padding-block:30px 24px;gap:14px}
   .how-step{padding:22px 0;gap:14px}
   .how-step h3{font-size:clamp(1.7rem,8vw,2.2rem);margin-bottom:10px}
   .sys-flow li{padding-block:8px;font-size:.9rem}
@@ -550,14 +525,10 @@ footer .wrap{max-width:none;padding:0 var(--margin)}
   .hero-note{margin-top:16px}
   .hero-data{margin-top:14px}
   .hero-data div{padding:10px 12px 14px 0}
-  /* how it works: a sideways swipe of three steps */
+  /* how it works */
   .how-top{gap:10px}
   .how-top .lede{font-size:.95rem}
-  .how-stage{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin-inline:calc(var(--margin) * -1);padding-inline:var(--margin);scroll-padding-inline:var(--margin);overscroll-behavior-x:contain;align-items:flex-start}
-  .how-stage:focus-visible{outline:2px solid var(--af);outline-offset:-2px}
-  .how-step{flex:0 0 88%;scroll-snap-align:start;border-top:1px solid var(--line-strong);padding:16px 0 4px}
   .how-step .how-text>p{font-size:.95rem}
-  .how .swipe-hint{display:flex;padding:0;border:0;justify-content:flex-start}
   /* way + process */
   .way-grid,.proc-line{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin-inline:calc(var(--margin) * -1);padding-inline:var(--margin);scroll-padding-inline:var(--margin);align-items:flex-start}
   .way-grid>div,.way-grid>div+div{flex:0 0 82%;scroll-snap-align:start;padding:16px 0 0;margin:0;border-left:0;border-top:1px solid var(--line-strong)}
@@ -632,7 +603,7 @@ footer .wrap{max-width:none;padding:0 var(--margin)}
    Dark: hero, live demo, the cost. Light (#F4EFE4): dashboard to form. The how-it-works scene crosses over.
    On light, amber is never text: --amber becomes near-black there, and --af (always amber) is used for fills,
    lines and markers. Red and green get darker values. */
-[data-theme="light"],.how.day,header.on-light{
+[data-theme="light"],header.on-light{
   --void:#F4EFE4; --void-2:#ECE5D5; --void-3:#E3DAC6;
   --bone:#14120d; --bone-dim:#4a463b; --bone-faint:#5f5a4c;
   --line:rgba(20,18,13,.16); --line-strong:rgba(20,18,13,.42);
@@ -707,17 +678,6 @@ header.on-light .brand{color:var(--bone)}
 .rail.on-light b{box-shadow:0 0 0 1px #14120d}
 .rail.on-light::after{opacity:.5}
 footer{background:#0a0a09;color:var(--bone-dim)}
-/* how it works: plates keep every line of text on a solid colour while the sky changes behind them */
-.how.pinned .how-top h2,.how.pinned .how-top .lede,.how.pinned .how-text,.how.pinned .how-track span{background:var(--void)}
-.how.pinned .how-text{margin:12px}
-.how.pinned .how-top h2{width:max-content;max-width:100%}
-.how.day .how-step .how-text>p strong{color:var(--bone);background:linear-gradient(transparent 60%,var(--af) 60%)}
-.how.day .how-vis{background:var(--void-2);border-color:var(--bone)}
-.how.day .vrow,.how.day .vmsg.biz,.how.day .vbooked{background:var(--void)}
-.how.day .vmsg.cust{background:var(--bone);color:var(--void)}
-.how.day .how-top h2 em{color:var(--bone);background:linear-gradient(transparent 60%,var(--af) 60%,var(--af) 94%,transparent 94%)}
-.how.day .sys-flow li::before{box-shadow:0 0 0 1px var(--bone)}
-.how:not(.pinned)+.voice-add{border-top:4px solid var(--af)}
 
 /* ---- v6 polish ---- */
 /* 1. consent box: empty is white with a dark border, ticked is dark with a white tick */
@@ -730,17 +690,8 @@ footer{background:#0a0a09;color:var(--bone-dim)}
 .price{word-spacing:-.5em}
 .price small{word-spacing:normal;margin-left:.15em}
 /* 5. highlights end where the words end */
-[data-theme="light"] h2 em,.how.day .how-top h2 em{display:block;width:fit-content;max-width:100%}
-/* 4. softer plates: the colour follows the sky in coarse steps (story.js), the edge is a static feathered mask,
+[data-theme="light"] h2 em{display:block;width:fit-content;max-width:100%}
    so colour changes only repaint flat fills (no blurred shadows) */
-.how.pinned .how-top h2,.how.pinned .how-top .lede,.how.pinned .how-text,.how.pinned .how-track span,.how.pinned .how-vis{background:var(--plate,var(--void));position:relative;isolation:isolate}
-.how.pinned .how-track span{position:absolute}
-.how.pinned .how-vis{background:var(--plate,var(--void-2))}
-@supports ((mask-composite:intersect) or (-webkit-mask-composite:source-in)){
-  .how.pinned .how-top h2::before,.how.pinned .how-top .lede::before,.how.pinned .how-text::before,.how.pinned .how-track span::before,.how.pinned .how-vis::before{content:"";position:absolute;inset:-26px;z-index:-1;pointer-events:none;background:var(--plate,var(--void));
-    -webkit-mask:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent),linear-gradient(180deg,transparent,#000 26px,#000 calc(100% - 26px),transparent);-webkit-mask-composite:source-in;
-    mask:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent),linear-gradient(180deg,transparent,#000 26px,#000 calc(100% - 26px),transparent);mask-composite:intersect}
-}
 
 /* ---- optional add-on: AI voice answering (daylight, outside the pinned scene) ---- */
 .voice-add{padding-block:clamp(40px,6vw,84px);background:var(--void);border-bottom:1px solid var(--line)}
@@ -765,3 +716,27 @@ footer{background:#0a0a09;color:var(--bone-dim)}
 @media (max-width:900px){.voice-grid{grid-template-columns:1fr}}
 @media (max-width:700px){.voice-add{padding-block:30px}.voice-copy h2{font-size:2.3rem}.voice-lines li{font-size:.9rem}}
 @media (prefers-reduced-motion:reduce){.vw-run{animation:none}}
+
+/* ---- how it works (v10): steps one after another; a single short entrance each, not tied to scroll position ---- */
+@media (min-width:901px){.how-step:nth-child(even) .how-vis{order:-1}}
+.reveal-ready .how-step:not(.in) .how-text{opacity:0;transform:translateY(18px)}
+.reveal-ready .how-step:not(.in) .how-vis>*{opacity:0;transform:translateY(12px)}
+.how-step .how-text{transition:opacity .5s ease,transform .5s ease}
+.how-step .how-vis>*{transition:opacity .4s ease,transform .4s ease}
+.how-step.in .how-vis>:nth-child(2){transition-delay:.25s}.how-step.in .how-vis>:nth-child(3){transition-delay:.5s}.how-step.in .how-vis>:nth-child(4){transition-delay:.75s}.how-step.in .how-vis>:nth-child(5){transition-delay:1s}
+@media (prefers-reduced-motion:reduce){.reveal-ready .how-step:not(.in) .how-text,.reveal-ready .how-step:not(.in) .how-vis>*{opacity:1;transform:none}.how-step .how-text,.how-step .how-vis>*{transition:none}}
+
+/* ---- the one dark-to-light change: a full-width sunrise band after step 3. It scrolls like everything else; its colours never change. ---- */
+.sunrise{position:relative;display:block;line-height:0;background:#0a0a09;overflow:hidden}
+.sunrise svg{display:block;width:100%;height:clamp(200px,30vw,440px)}
+.sun-edge{position:absolute;left:0;right:0;top:64%;height:0;pointer-events:none}
+header,header .brand,header .nav-links a,header .nav-cta,header .nav-toggle .bars,header .nav-toggle .bars::before,header .nav-toggle .bars::after,.rail::before,.rail i{transition:color .28s ease,background-color .28s ease,border-color .28s ease,box-shadow .28s ease}
+
+/* ---- v10: AI voice made easy to find ---- */
+.hero-voice{margin:14px 0 0;font-size:.98rem}
+.hero-voice a{color:var(--bone);font-weight:600;text-decoration:underline;text-decoration-color:var(--af);text-decoration-thickness:2px;text-underline-offset:4px}
+.hero-voice a:hover{color:var(--amber)}
+.addon-row{margin:18px 0 0;padding:12px 0 0;border-top:1px dashed var(--line-strong)}
+.addon-row span{display:inline-block;margin:0 0 6px;padding:2px 8px;border:1px solid var(--line-strong);font-family:var(--f-mono);font-size:.66rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--bone-dim)}
+.addon-row p{margin:0;font-size:.92rem;color:var(--bone-dim)}
+@media (min-width:901px) and (max-width:1180px){.nav-links a{padding-inline:10px}}

@@ -1,7 +1,7 @@
 /* WCAG AA contrast check, computed from the page itself: every visible piece of text against the colour it
-   actually sits on (the nearest opaque backgrounds composited, the calculator overlay, and the how-it-works
-   plates). "How it works" is sampled at 13 points of its scroll so the middle of the night-to-day change is
-   covered, and so are the scene's own labels. Fails (exit 1) below 4.5:1, or 3:1 for large text.
+   actually sits on (the nearest opaque backgrounds composited, the calculator overlay, and the example
+   messages). "How it works" is dark and static, so it needs no scroll sampling; the sunrise band is artwork only.
+   Fails (exit 1) below 4.5:1, or 3:1 for large text.
 
      npm i playwright
      BASE=http://127.0.0.1:8765 node tests/contrast.js                  # 1440x900 and 390x844
@@ -46,7 +46,6 @@ function inPage() {
   // placeholders
   document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(el => { if (!vis(el)) return; const c = parse(getComputedStyle(el, "::placeholder").color), bg = bgOf(el), r = ratio(over(c, bg), bg); if (r < 4.5) out.push({ what: "placeholder " + el.id, r: +r.toFixed(2), need: 4.5 }); });
   // the scene's drawn labels carry their own colours
-  (window.__howLabels || []).filter(L => L.k === "label" && L.fg).forEach(L => { const r = ratio(parse(L.fg), parse(L.bg)); if (r < 4.5) out.push({ what: "scene label " + L.t, r: +r.toFixed(2), need: 4.5, fg: L.fg, bg: L.bg }); });
   return out;
 }
 
@@ -61,8 +60,6 @@ function inPage() {
     const T = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
     const step = Math.round(H * 0.7);
     for (let y = 0; y <= T + step; y += step) { await page.evaluate(y => window.scrollTo({ top: Math.min(y, document.documentElement.scrollHeight), behavior: "instant" }), y); await page.waitForTimeout(350); await run("y=" + y); }
-    const info = await page.evaluate(() => { const s = document.getElementById("system"); return s && s.classList.contains("pinned") ? { top: s.getBoundingClientRect().top + scrollY } : null; });
-    if (info && !process.env.QUICK) for (let i = 0; i <= 12; i++) { const p = i / 12; await page.evaluate(y => window.scrollTo({ top: y, behavior: "instant" }), Math.round(info.top + p * H * 2.4)); await page.waitForTimeout(900); await run("how p=" + p.toFixed(2)); }
     await ctx.close();
   }
   await browser.close();

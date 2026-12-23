@@ -5,8 +5,13 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var hasGsap = !!(window.gsap && window.ScrollTrigger);
-  if (hasGsap) window.gsap.registerPlugin(window.ScrollTrigger);
+  var hasGsap = !!window.gsap;
+  /* run fn once, when el is within `margin` of the viewport (or at once without IntersectionObserver) */
+  function near(el, margin, fn) {
+    if (!el) return; if (!("IntersectionObserver" in window)) { fn(); return; }
+    var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); fn(); } }, { rootMargin: margin });
+    io.observe(el);
+  }
 
   /* ---------- 0. the amber signal line down the left edge ---------- */
   (function rail() {
@@ -23,31 +28,28 @@
     window.addEventListener("scroll", q, { passive: true }); window.addEventListener("resize", q); upd();
   })();
 
-  /* ---------- header and signal line follow the background under them ---------- */
+  /* ---------- header and signal line: one change, at the sunrise band ---------- */
   (function theme() {
-    var hdr = $("header"), rail = $(".rail"), queued = false, lastLight = null;
-    function under() {
-      var els = document.elementsFromPoint(Math.round(window.innerWidth / 2), Math.round((hdr ? hdr.offsetHeight : 64) / 2)), i, t, th;
-      for (i = 0; i < els.length; i++) {
-        if (hdr && hdr.contains(els[i])) continue;
-        t = els[i].closest("[data-theme]"); if (!t) continue; th = t.getAttribute("data-theme");
-        return th === "how" ? (t.classList.contains("day") ? "light" : "dark") : th;
-      }
-      return "dark";
-    }
+    var hdr = $("header"), rail = $(".rail"), edge = $("#themeEdge"), queued = false, light = null;
     function upd() {
-      queued = false; var l = under() === "light"; if (l === lastLight) return; lastLight = l;
-      if (hdr) hdr.classList.toggle("on-light", l); if (rail) rail.classList.toggle("on-light", l);
-      var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", l ? "#F4EFE4" : "#0a0a09");
+      queued = false; if (!edge) return;
+      var mid = (hdr ? hdr.offsetHeight : 64) / 2, e = edge.getBoundingClientRect().top;
+      // a small dead zone either side of the line, so scrolling back and forth across it cannot flicker
+      var want = light === null ? e <= mid : light ? e <= mid + 10 : e <= mid - 10;
+      if (want === light) return; light = want;
+      if (hdr) hdr.classList.toggle("on-light", light); if (rail) rail.classList.toggle("on-light", light);
+      var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", light ? "#F4EFE4" : "#0a0a09");
     }
     function q() { if (!queued) { queued = true; requestAnimationFrame(upd); } }
     window.addEventListener("scroll", q, { passive: true }); window.addEventListener("resize", q); window.addEventListener("load", q);
-    window.__theme = upd; upd();
+    upd();
   })();
 
   /* ---------- 1. the wave between the two numbers: always moving, answers a hover or a tap ---------- */
   (function wave() {
     var cv = $("#duoWave"); if (!cv) return;
+    near(cv, "400px 0px", start);
+    function start() {
     var ctx = cv.getContext("2d"), W = 1, H = 1, dpr = 1, vis = false, raf = 0, last = 0, t = 2.3, boost = 0, want = 0, pulses = [], holdUntil = 0, emitAt = 0;
     var held = 0.5, hovering = false;
     var btns = $$(".live-call-btn");
@@ -108,11 +110,14 @@
     window.addEventListener("resize", function () { fit(); draw(); });
     if (reduce) return;
     new IntersectionObserver(function (es) { vis = es[0].isIntersecting; if (vis && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }, { threshold: 0 }).observe(cv);
+    }
   })();
 
   /* ---------- 2. cost panel: one red signal per missed call, drifting away ---------- */
   (function drift() {
     var cv = $("#drift"), inp = $("#missed"); if (!cv || !inp) return;
+    near(cv, "400px 0px", start);
+    function start() {
     var ctx = cv.getContext("2d"), W = 1, H = 1, dpr = 1, sig = [], vis = false, raf = 0, last = 0;
     function mk(i, fresh) {
       return { x: Math.random(), y: fresh ? Math.random() : 1.05, s: 0.012 + Math.random() * 0.03, v: 0.018 + Math.random() * 0.04, d: 0.0016 + Math.random() * 0.01, k: 2.5 + Math.random() * 4.5 };
@@ -139,212 +144,18 @@
     if (reduce) { draw(0); window.addEventListener("resize", function () { fit(); draw(0); }); return; }
     window.addEventListener("resize", fit);
     new IntersectionObserver(function (es) { vis = es[0].isIntersecting; if (vis && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }, { threshold: 0 }).observe(cv);
+    }
   })();
 
-  /* ---------- 3. how it works: one pinned scene. A single call travels through the ground station. ---------- */
+  /* ---------- 3. how it works: three steps in normal scrolling. Each plays one short entrance when it first appears;
+     nothing depends on scroll position, and nothing here holds or moves the page. ---------- */
   (function how() {
-    var sec = $("#system"); if (!sec || !hasGsap || reduce) return;
-    var steps = $$(".how-step", sec), pin = $(".how-pin", sec), cv = $("#howScene"), stage = $(".how-stage", sec), fillEl = $(".ht-fill", sec), headEl = $(".ht-head", sec), trackW = 0, lastHp = "";
-    var scene = null, st = null, cur = -1, MIN_BAND = 200, wide = window.matchMedia("(min-width:901px)");
-
-    function makeScene() {
-      var lastBg = "", lastPlate = "", LAB = window.__howLabels = [], ctx = cv.getContext("2d"), W = 1, H = 1, y0 = 0, dpr = 1, P = 0, Pt = 0, t = 0, vis = false, raf = 0, last = 0, stars = [];
-      var RED = "#ff4d3a", AM = "#ffb02e", GR = "#39d98a", BN = "#ece6d8", INK = "#14120d", PAPER = "#F4EFE4";
-      var RED_D = "#a82417", GR_D = "#0b6b3d";
-      function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
-      function ease(u) { return u * u * (3 - 2 * u); }
-      function seg(p, a, b) { return ease(clamp((p - a) / (b - a), 0, 1)); }
-      function hex(c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; }
-      function mix(a, b, u) { a = hex(a); b = hex(b); return "#" + [0, 1, 2].map(function (i) { return ("0" + Math.round(a[i] + (b[i] - a[i]) * u).toString(16)).slice(-2); }).join(""); }
-      /* sky: night (0 to .30), first light (.30 to .50), amber sunrise at .50, off-white by .62 and from then on */
-      function sky(p) {
-        var u1 = seg(p, 0.30, 0.46), u2 = seg(p, 0.46, 0.60);
-        var top = u2 > 0 ? mix("#3a240a", PAPER, u2) : mix("#0a0a09", "#3a240a", u1);
-        var hor = u2 > 0 ? mix("#ffb02e", PAPER, u2) : mix("#16100a", "#ffb02e", u1);
-        return [top, hor];
-      }
-      function fit() {
-        dpr = Math.min(window.devicePixelRatio || 1, 1.25); W = pin.offsetWidth; H = pin.offsetHeight;
-        cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        y0 = Math.max(stage.offsetTop + stage.offsetHeight + 10, H * 0.55);
-        var q = 7, i; stars = []; for (i = 0; i < 70; i++) { q = (q * 9301 + 49297) % 233280; var a = q / 233280; q = (q * 9301 + 49297) % 233280; var b = q / 233280; stars.push([a * W, b * H * 0.9, 0.12 + (i % 5) * 0.06]); }
-      }
-      function geo() {
-        var sx = W * 0.5, R = W * 1.9, ly = H - 58;
-        return { sx: sx, R: R, ly: ly, limb: function (x) { var d = x - sx; return ly + (R - Math.sqrt(Math.max(0, R * R - d * d))); } };
-      }
-      function bez(g, u) {
-        var p0 = [W * 0.94, y0 - 14], p1 = [W * 0.8, y0 - 80], p2 = [g.sx + 70, y0 + 10], p3 = [g.sx, g.ly - 40], v = 1 - u;
-        return [v * v * v * p0[0] + 3 * v * v * u * p1[0] + 3 * v * u * u * p2[0] + u * u * u * p3[0], v * v * v * p0[1] + 3 * v * v * u * p1[1] + 3 * v * u * u * p2[1] + u * u * u * p3[1]];
-      }
-      function dia(x, y, s, col, a, edge) { ctx.globalAlpha = a == null ? 1 : a; ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s, y); ctx.closePath(); ctx.fill(); if (edge) { ctx.strokeStyle = edge; ctx.lineWidth = 1; ctx.stroke(); } ctx.globalAlpha = 1; }
-      /* a label always sits on its own solid plate, so it reads on every sky */
-      function label(txt, x, y, fg, bg, align) {
-        ctx.font = "500 11px 'Martian Mono',ui-monospace,monospace"; var w = ctx.measureText(txt).width + 14, lx = align === "right" ? x - w : align === "center" ? x - w / 2 : x;
-        LAB.push({ k: "label", t: txt, x: lx, y: y - 12, w: w, h: 20, fg: fg, bg: bg });
-        ctx.fillStyle = bg; ctx.fillRect(lx, y - 12, w, 20); ctx.fillStyle = fg; ctx.textBaseline = "alphabetic"; ctx.fillText(txt, lx + 7, y + 2);
-      }
-      function draw() {
-        ctx.clearRect(0, 0, W, H); LAB.length = 0;
-        var g = geo(), i, x, y, k, p = P, day = p >= 0.44;   // the drawing switches to its dark-ink palette once the sky is warm enough to need it
-        var u1 = seg(p, 0.30, 0.46), u2 = seg(p, 0.46, 0.60), sc = sky(p);
-        // plates follow the sky: a dark tint of it before the sunrise, a light tint after, so text always has a calm solid ground
-        var qs = sky(Math.round(p / 0.025) * 0.025), pbase = mix(qs[0], qs[1], 0.25), domDay = p >= 0.5, pcol = domDay ? mix(pbase, PAPER, 0.86) : mix(pbase, "#0a0a09", 0.78);   // coarse steps: a changed colour repaints every plate
-        if (pcol !== lastPlate) { lastPlate = pcol; sec.style.setProperty("--plate", pcol); }
-        // sky
-        var bgs = "linear-gradient(180deg," + sc[0] + " 0," + sc[1] + " " + Math.round((g.ly / H) * 100) + "%," + sc[1] + ")"; if (bgs !== lastBg) { lastBg = bgs; pin.style.background = bgs; }   // sky is a CSS gradient: cheap to repaint
-        var sa = 1 - seg(p, 0.34, 0.5);
-        if (sa > 0) for (i = 0; i < stars.length; i++) { ctx.fillStyle = "rgba(236,230,216," + (stars[i][2] * sa).toFixed(3) + ")"; ctx.fillRect(stars[i][0], stars[i][1], 1.4, 1.4); }
-        // the sun comes up behind the limb, to the right of the station
-        if (p > 0.3) {
-          var sx = W * 0.72, sr = Math.min(70, W * 0.04), sy2 = g.limb(sx) + sr * 1.6 - u1 * sr * 3.2;
-          ctx.globalAlpha = 1 - u2 * 0.55; ctx.fillStyle = u2 > 0 ? mix("#ffb02e", "#ffd27a", u2) : "#ffb02e"; ctx.beginPath(); ctx.arc(sx, sy2, sr, 0, 6.2832); ctx.fill();
-          ctx.strokeStyle = "rgba(20,18,13,.35)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(sx, sy2, sr + 14, 0, 6.2832); ctx.stroke(); ctx.globalAlpha = 1;
-        }
-        // the planet: dark at night, warm sand by day, fading to the page colour at the bottom edge
-        ctx.beginPath(); ctx.moveTo(0, H); for (x = 0; x <= W; x += 8) ctx.lineTo(x, g.limb(x)); ctx.lineTo(W, H); ctx.closePath();
-        var gr = ctx.createLinearGradient(0, g.ly - 6, 0, H);
-        var dU = seg(p, 0.36, 0.5);
-        gr.addColorStop(0, mix(mix("#46290a", "#b8791c", u1), "#e3d3ad", dU)); gr.addColorStop(0.25, mix(mix("#140e06", "#6a4510", u1), "#e8dcbd", dU)); gr.addColorStop(1, mix(mix("#0a0a09", "#2a1c08", u1), PAPER, dU));
-        ctx.fillStyle = gr; ctx.fill();
-        var line = day ? INK : "rgba(255,176,46,.85)", tick = day ? "rgba(20,18,13,.45)" : "rgba(236,230,216,.28)";
-        ctx.strokeStyle = line; ctx.lineWidth = 1.4; ctx.beginPath(); for (x = 0; x <= W; x += 8) { y = g.limb(x); if (x) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.stroke();
-        ctx.strokeStyle = tick; ctx.lineWidth = 1; ctx.beginPath();
-        for (x = 6, k = 0; x < W; x += 16, k++) { y = g.limb(x); ctx.moveTo(x + 0.5, y - 4); ctx.lineTo(x + 0.5, y - (k % 5 ? 8 : 15)); } ctx.stroke();
-
-        var travel = seg(p, 0.03, 0.30), caught = p >= 0.30, booked = p >= 0.62;
-        var tone = booked ? (day ? GR_D : GR) : (day ? INK : AM), redc = day ? RED_D : RED, grn = day ? GR_D : GR;
-        var lb = mix(mix(sc[0], sc[1], 0.6), day ? PAPER : "#0a0a09", day ? 0.86 : 0.78), plate = lb, amberTxt = day ? INK : AM;
-        var pulse = Math.exp(-Math.pow((p - 0.30) / 0.05, 2)) + 0.45 * (p > 0.34 && p < 0.62 ? 1 : 0) + 0.8 * Math.exp(-Math.pow((p - 0.70) / 0.05, 2)) + 0.25 * (p > 0.62 ? 1 : 0);
-
-        // the sound wave along the horizon: quiet, then loud around the station
-        for (k = 0; k < 2; k++) {
-          ctx.lineWidth = k ? 1 : 1.3; ctx.strokeStyle = k ? (day ? "rgba(20,18,13,.35)" : "rgba(236,230,216,.22)") : (booked ? grn : (day ? INK : "rgba(255,176,46,.8)")); ctx.beginPath();
-          for (x = 0; x <= W; x += 4) {
-            var env = Math.exp(-Math.pow((x - g.sx) / (W * 0.2), 2)), amp = 2.5 + 22 * pulse * env;
-            y = g.limb(x) - 34 + Math.sin(x * 0.045 + t * 3 + k * 1.7) * amp * 0.6 + Math.sin(x * 0.11 - t * 2.1 + k) * amp * 0.4;
-            if (x) ctx.lineTo(x, y); else ctx.moveTo(x, y);
-          } ctx.stroke();
-        }
-
-        // the station
-        var sy = g.ly - 40;
-        ctx.strokeStyle = tone; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(g.sx, g.ly); ctx.lineTo(g.sx, sy + 6); ctx.stroke();
-        dia(g.sx, sy, 6, booked ? grn : AM, 1, day ? INK : null);
-        var hs = 14 + (caught ? 10 * Math.exp(-Math.pow((p - 0.3) / 0.03, 2)) : 0);
-        ctx.strokeStyle = tone; ctx.lineWidth = 1; ctx.strokeRect(g.sx - hs, sy - hs, hs * 2, hs * 2);
-
-        // 1. the red signal falls in and is caught
-        if (p > 0.005 && !caught) {
-          for (k = 12; k >= 1; k--) { var uu = Math.max(0, travel - k * 0.018), q = bez(g, uu); ctx.fillStyle = "rgba(255,77,58," + (0.5 - k * 0.04) + ")"; ctx.fillRect(q[0] - 1.5, q[1] - 1.5, 3, 3); }
-          var sp = bez(g, travel); dia(sp[0], sp[1], 8, RED);
-          label("MISSED CALL · 2:14 PM", sp[0] - 18, sp[1] - 4, RED, plate, "right");
-        }
-        if (caught) {
-          var cu = seg(p, 0.30, 0.36); label("CAUGHT · TEXT-BACK SENT", g.sx + 24, sy - 26, amberTxt, plate, "left");
-          if (cu < 1) { ctx.strokeStyle = "rgba(255,176,46," + (1 - cu) + ")"; ctx.beginPath(); ctx.arc(g.sx, sy, 10 + cu * 70, 0, 6.2832); ctx.stroke(); }
-        }
-
-        // 2. the text thread grows to the left of the station, one message at a time
-        var rows = [["b", 0.33, 168], ["c", 0.42, 128], ["b", 0.50, 190], ["c", 0.57, 70]], top = y0 + 6, rh = Math.min(44, (g.ly - 58 - top) / 5);
-        var bx = Math.max(24, g.sx - 360), spine = seg(p, 0.33, 0.62);
-        ctx.strokeStyle = tone; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(bx - 12.5, top); ctx.lineTo(bx - 12.5, top + 4 * rh * spine); ctx.stroke();
-        rows.forEach(function (rw, n) {
-          var a = seg(p, rw[1], rw[1] + 0.05); if (a <= 0) return;
-          var w = rw[2], h = Math.max(12, Math.min(26, rh - 8)), bxx = rw[0] === "b" ? bx : bx + 150, by = top + n * rh + (1 - a) * 10;
-          ctx.globalAlpha = a;
-          if (rw[0] === "b") { ctx.fillStyle = day ? "#FBF8F0" : "#11110f"; ctx.fillRect(bxx, by, w, h); if (day) { ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.strokeRect(bxx + 0.5, by + 0.5, w - 1, h - 1); } ctx.fillStyle = tone; ctx.fillRect(bxx, by, 3, h); ctx.fillStyle = day ? "rgba(20,18,13,.6)" : "rgba(236,230,216,.55)"; ctx.fillRect(bxx + 12, by + h / 2 - 1, w * 0.62, 2); }
-          else { ctx.fillStyle = day ? INK : BN; ctx.fillRect(bxx, by, w, h); ctx.fillStyle = day ? "rgba(244,239,228,.7)" : "rgba(10,10,9,.55)"; ctx.fillRect(bxx + 12, by + h / 2 - 1, w * 0.6, 2); }
-          ctx.globalAlpha = 1; LAB.push({ k: "bubble", x: bxx, y: by, w: w, h: h });
-        });
-        if (p > 0.33) { // the line from the station into the thread
-          var tl = seg(p, 0.30, 0.36); ctx.strokeStyle = tone; ctx.globalAlpha = 0.8; ctx.setLineDash([2, 5]); ctx.beginPath(); ctx.moveTo(g.sx - 14, sy); ctx.lineTo(g.sx - 14 - (g.sx - 14 - (bx + 168)) * tl, sy + (top + rh * 0.5 - sy) * tl); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
-        }
-        if (booked) { var ba = seg(p, 0.62, 0.67); ctx.globalAlpha = ba; dia(bx - 12.5, top + 4 * rh + 10, 4, grn, ba); label("BOOKED · EXAMPLE 9:00 AM", bx, top + 4 * rh + 14, grn, plate, "left"); ctx.globalAlpha = 1; }
-
-        // 3. the review request goes out, in daylight
-        if (p > 0.68) {
-          var ru = seg(p, 0.68, 0.84), tx = W * 0.9, ty = y0 + (g.ly - y0) * 0.12;
-          ctx.strokeStyle = day ? INK : "rgba(255,176,46,.85)"; ctx.lineWidth = 1.2; ctx.setLineDash([3, 5]); ctx.beginPath(); ctx.moveTo(g.sx, sy); ctx.quadraticCurveTo(g.sx + (tx - g.sx) * 0.4, ty - 20, g.sx + (tx - g.sx) * ru, sy + (ty - sy) * ru); ctx.stroke(); ctx.setLineDash([]);
-          var ra = seg(p, 0.68, 0.76); ctx.strokeStyle = (day ? "rgba(11,107,61," : "rgba(57,217,138,") + (1 - ra) + ")"; ctx.beginPath(); ctx.arc(g.sx, sy, 8 + ra * 110, 0, 6.2832); ctx.stroke();
-          var rx = g.sx + (tx - g.sx) * ru, ry = sy + (ty - sy) * ru; dia(rx, ry, 6, AM, 1, INK);
-          if (ru >= 1) label("REVIEW REQUEST SENT · GROWTH", rx + 10, ry - 16, amberTxt, plate, "right");
-        }
-        var cap = "EXAMPLE · NOT A REAL CUSTOMER", capW = (ctx.font = "500 11px 'Martian Mono',ui-monospace,monospace", ctx.measureText(cap).width + 14), side = bx - 30 - capW >= 12;   // left of the thread when there is room, else under it
-        label(cap, side ? bx - 30 - capW : bx, top + 4 * rh + (side ? 14 : 35), day ? "#4a463b" : "#a8a293", plate, "left");
-      }
-      function loop(now) { raf = 0; if (!vis) return; if (window.__still) { P = Pt; draw(); return; } var dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt; P += (Pt - P) * Math.min(1, dt * 7); draw(); raf = requestAnimationFrame(loop); }
-      fit(); draw();
-      return {
-        fit: function () { fit(); draw(); },
-        clear: function () { lastBg = ""; lastPlate = ""; pin.style.background = ""; sec.style.removeProperty("--plate"); },
-        set: function (p) { Pt = p; if (!vis || window.__still) { P = p; draw(); } },
-        on: function (v) { vis = v; if (v && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }
-      };
-    }
-    function set(p) {
-      if (fillEl) { var q4 = p.toFixed(4); if (q4 !== lastHp) { lastHp = q4; fillEl.style.transform = "scaleX(" + q4 + ")"; headEl.style.transform = "translateX(" + (p * Math.max(0, trackW - 9)).toFixed(1) + "px) rotate(45deg)"; } }
-      var i = p < 0.34 ? 0 : p < 0.67 ? 1 : 2;
-      if (i !== cur) { cur = i; steps.forEach(function (s, k) { s.classList.toggle("on", k === i); }); }
-      var day = p >= 0.5; if (day !== sec.classList.contains("day")) { sec.classList.toggle("day", day); if (window.__theme) window.__theme(); }
-      if (scene) scene.set(p);
-    }
-
-    /* the pinned scene needs room: the tallest step plus a band for the scene. If it does not fit, stack. */
-    function fits() {
-      var had = sec.classList.contains("pinned"); sec.classList.add("pinned");
-      var need = stage.offsetTop + stage.offsetHeight + MIN_BAND + 26, ok = need <= window.innerHeight;
-      if (!had) sec.classList.remove("pinned"); return ok;
-    }
-    function enable() {
-      if (st) return;
-      sec.classList.add("pinned"); scene = scene || makeScene(); cur = -1; set(0);
-      st = window.ScrollTrigger.create({ trigger: pin, start: "top top", end: function () { return "+=" + Math.round(window.innerHeight * 2.4); }, pin: true, scrub: true, invalidateOnRefresh: true,
-        onUpdate: function (s) { set(s.progress); }, onRefresh: function (s) { trackW = fillEl ? fillEl.offsetWidth : 0; lastHp = ""; scene.fit(); set(s.progress); }, onToggle: function (s) { scene.on(s.isActive); } });
-    }
-    function disable() {
-      if (!st) return;
-      st.kill(true); st = null; if (scene) { scene.on(false); scene.clear(); }
-      sec.classList.remove("pinned", "day"); if (fillEl) { fillEl.style.transform = ""; headEl.style.transform = ""; lastHp = ""; } if (window.__theme) window.__theme(); steps.forEach(function (s) { s.classList.remove("on"); });
-    }
-    /* decide which version to show; true when the mode changed */
-    function evaluate() {
-      var want = wide.matches && fits();
-      if (want && !st) { enable(); return true; }
-      if (!want && st) { disable(); return true; }
-      return false;
-    }
-    evaluate();
-
-    /* Positions go stale whenever something above the pin changes height: web fonts swapping in, the scene
-       drawing, a details element opening. Recalculate on all of those, then settle on the #hash if there is one. */
-    var timer = 0, lastH = 0, userMoved = false, hashDone = false;
-    function settle() {
-      if (hashDone) return; hashDone = true;
-      var id = decodeURIComponent((location.hash || "").slice(1)), t = id && document.getElementById(id);
-      if (t && !userMoved) window.scrollTo(0, Math.max(0, t.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0)));
-    }
-    function refreshNow() {
-      timer = 0; evaluate(); window.ScrollTrigger.refresh(); window.ScrollTrigger.update(); lastH = document.documentElement.scrollHeight; settle();
-    }
-    function refreshSoon() { clearTimeout(timer); timer = setTimeout(refreshNow, 160); }
-    ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (ev) { window.addEventListener(ev, function () { userMoved = true; }, { passive: true, once: true }); });
-    if (document.fonts) { if (document.fonts.ready) document.fonts.ready.then(refreshSoon); if (document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", refreshSoon); }
-    window.addEventListener("load", refreshSoon);
-    window.addEventListener("resize", refreshSoon);
-    window.addEventListener("pageshow", refreshSoon);
-    if (window.ResizeObserver) new ResizeObserver(function () { if (Math.abs(document.documentElement.scrollHeight - lastH) > 2) refreshSoon(); }).observe(document.body);
-    /* self-heal: when scrolling stops, check that the trigger still agrees with where the section really is.
-       If anything moved it without us noticing, measure again instead of leaving the scene stuck on screen. */
-    var idleT = 0;
-    function heal() {
-      if (!st || timer) return;
-      var y = window.scrollY, top = pin.parentNode.getBoundingClientRect().top + y, inside = y > st.start + 1 && y < st.end - 1, outside = y < st.start - 1 || y > st.end + 1;
-      if (Math.abs(top - st.start) > 3 || (inside && !st.isActive) || (outside && st.isActive)) refreshNow();
-    }
-    window.addEventListener("scroll", function () { clearTimeout(idleT); idleT = setTimeout(heal, 160); }, { passive: true });
-    refreshSoon();
-    window.__howState = function () { return { pinned: !!st, y: window.scrollY }; };
+    var steps = $$("#system .how-step"); if (!steps.length || reduce || !("IntersectionObserver" in window)) return;
+    document.documentElement.classList.add("reveal-ready");
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { threshold: 0.2, rootMargin: "0px 0px -8% 0px" });
+    steps.forEach(function (st) { io.observe(st); });
   })();
 
   /* ---------- 4. dashboard: the new lead lands, then travels New Lead → Contacted → Booked ---------- */
@@ -390,7 +201,7 @@
       g.delayedCall(0.5, refresh);
       g.delayedCall(1.0, function () { card.classList.remove("moving"); dest.classList.add("flash"); g.delayedCall(0.9, function () { dest.classList.remove("flash"); }); if (done) done(); });
     }
-    window.ScrollTrigger.create({ trigger: wrap, start: "top 62%", once: true, onEnter: function () {
+    near(wrap, "0px 0px -38% 0px", function () {
       if (started) return; started = true;
       var wr = wrap.getBoundingClientRect(), cr = card.getBoundingClientRect(), hidden = card.style.opacity === "0";
       function run() { g.delayedCall(0.9, function () { hop(1, "Roofing · Customer replied, details collected", "In conversation", function () { g.delayedCall(0.8, function () { hop(2, "Roofing · Inspection booked, reminders on", "Booked"); }); }); }); }
@@ -400,7 +211,7 @@
       dot.style.cssText = "position:absolute;z-index:3;width:12px;height:12px;background:#ffb02e;transform:rotate(45deg);left:" + (cr.left - wr.left + 6) + "px;top:-60px;pointer-events:none";
       wrap.style.position = "relative"; wrap.appendChild(dot);
       g.to(dot, { top: cr.top - wr.top + 8, duration: 0.6, ease: "power3.in", onComplete: function () { dot.remove(); card.style.opacity = ""; card.classList.add("is-landing", "land-pulse"); run(); } });
-    } });
+    });
   })();
 
   /* ---------- 5. industries: huge type that swaps the picture and the sample text ---------- */
@@ -429,6 +240,7 @@
       li.appendChild(b); list.appendChild(li); lis.push(li);
       var bx = document.createElement("div"); bx.className = "ind-scene"; art.appendChild(bx); boxes.push(bx);
     });
+    var armed = false;
     function build(i) {
       if (built[i]) return; built[i] = true; var base = photos[I[i][1]];
       if (base) {      // a real photo, when one exists: same box, same grain and amber cast from CSS
@@ -439,13 +251,21 @@
         '<g><path d="M586 38l8 8-8 8-8-8z" fill="#ff4d3a"/><path d="M586 58q-4 26-20 46" stroke="#ff4d3a" stroke-width="1.2" stroke-dasharray="2 5" fill="none"/></g></svg>';
     }
     function setOn(i) {
-      if (i === cur) return; cur = i; build(i);
+      if (i === cur) return; cur = i; if (armed) build(i);
       lis.forEach(function (l, k) { l.classList.toggle("on", k === i); $("button", l).setAttribute("aria-current", k === i ? "true" : "false"); });
       boxes.forEach(function (s, k) { s.classList.toggle("on", k === i); });
       art.setAttribute("role", "img"); art.setAttribute("aria-label", "Illustration for " + I[i][0] + ": " + I[i][3]);
       msg.textContent = I[i][2];
     }
     setOn(0);
+    // keep the example-message box as tall as the longest sample, so swapping industries never changes the page height
+    function reserveMsg() {
+      msg.style.minHeight = ""; var keep = msg.textContent, tallest = 0;
+      I.forEach(function (it) { msg.textContent = it[2]; tallest = Math.max(tallest, msg.getBoundingClientRect().height); });
+      msg.textContent = keep; msg.style.minHeight = Math.ceil(tallest) + "px";
+    }
+    reserveMsg(); window.addEventListener("resize", reserveMsg);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(reserveMsg);
     var queued = false, vis = false;
     function pick() {
       queued = false; if (!vis) return;
@@ -459,7 +279,7 @@
     window.addEventListener("scroll", q, { passive: true });
     // neighbours drawn while idle so a swap never waits on the drawing
     var idle = window.requestIdleCallback || function (f) { setTimeout(f, 600); };
-    idle(function () { I.forEach(function (_, i) { build(i); }); });
+    near(list, "600px 0px", function () { armed = true; build(cur); idle(function () { I.forEach(function (_, i) { build(i); }); }); });
   })();
 
   /* ---------- 6. phones: the demo steps start folded ---------- */
