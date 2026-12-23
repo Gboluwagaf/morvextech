@@ -279,8 +279,8 @@ a{text-decoration-thickness:1px;text-underline-offset:3px}
 .how.pinned .how-top h2{font-size:clamp(2.2rem,4.2vw,4.6rem)}
 .how.pinned .how-track{display:block;position:relative;height:30px;margin:2px 0 0}
 .how.pinned .ht-line,.how.pinned .ht-fill{position:absolute;left:0;right:0;top:20px;height:1px;background:var(--line-strong)}
-.how.pinned .ht-fill{background:var(--af);transform-origin:left;transform:scaleX(var(--hp,0))}
-.how.pinned .ht-head{position:absolute;top:16px;left:calc(var(--hp,0) * (100% - 9px));width:9px;height:9px;background:var(--af);transform:rotate(45deg)}
+.how.pinned .ht-fill{background:var(--af);transform-origin:left;transform:scaleX(0);will-change:transform}
+.how.pinned .ht-head{position:absolute;top:16px;left:0;width:9px;height:9px;background:var(--af);transform:rotate(45deg);will-change:transform}
 .how.pinned .how-track span{position:absolute;top:0;font-family:var(--f-mono);font-size:.7rem;color:var(--bone-faint)}
 .how.pinned .how-track span:nth-of-type(2){transform:translateX(-50%)}
 .how.pinned .how-track span:nth-of-type(3){transform:translateX(-100%)}
@@ -291,7 +291,7 @@ a{text-decoration-thickness:1px;text-underline-offset:3px}
 
 /* ---------- 4. dashboard ---------- */
 .command{padding:clamp(48px,7.3vw,100px) 0;border-top:1px solid var(--line);position:relative}
-.command .wrap{max-width:none;padding:0 var(--margin)}
+.command .wrap,.voice-add .wrap{max-width:none;padding:0 var(--margin)}
 .command h2{font-size:clamp(3rem,9vw,9.5rem);line-height:.85;margin:0}
 .command .lede{max-width:64ch;margin-top:26px}
 .stat-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:clamp(28px,4vw,54px) 0 0;border-top:1px solid var(--line-strong)}
@@ -708,16 +708,16 @@ header.on-light .brand{color:var(--bone)}
 .rail.on-light::after{opacity:.5}
 footer{background:#0a0a09;color:var(--bone-dim)}
 /* how it works: plates keep every line of text on a solid colour while the sky changes behind them */
-.how.pinned .how-top h2,.how.pinned .how-top .lede,.how.pinned .how-text,.how.pinned .how-track span{background:var(--void);box-shadow:0 0 0 12px var(--void)}
+.how.pinned .how-top h2,.how.pinned .how-top .lede,.how.pinned .how-text,.how.pinned .how-track span{background:var(--void)}
 .how.pinned .how-text{margin:12px}
-.how.pinned .how-top h2{box-shadow:0 0 0 12px var(--void);width:max-content;max-width:100%}
+.how.pinned .how-top h2{width:max-content;max-width:100%}
 .how.day .how-step .how-text>p strong{color:var(--bone);background:linear-gradient(transparent 60%,var(--af) 60%)}
 .how.day .how-vis{background:var(--void-2);border-color:var(--bone)}
 .how.day .vrow,.how.day .vmsg.biz,.how.day .vbooked{background:var(--void)}
 .how.day .vmsg.cust{background:var(--bone);color:var(--void)}
 .how.day .how-top h2 em{color:var(--bone);background:linear-gradient(transparent 60%,var(--af) 60%,var(--af) 94%,transparent 94%)}
 .how.day .sys-flow li::before{box-shadow:0 0 0 1px var(--bone)}
-.how:not(.pinned)+.command{border-top:4px solid var(--af)}
+.how:not(.pinned)+.voice-add{border-top:4px solid var(--af)}
 
 /* ---- v6 polish ---- */
 /* 1. consent box: empty is white with a dark border, ticked is dark with a white tick */
@@ -731,7 +731,37 @@ footer{background:#0a0a09;color:var(--bone-dim)}
 .price small{word-spacing:normal;margin-left:.15em}
 /* 5. highlights end where the words end */
 [data-theme="light"] h2 em,.how.day .how-top h2 em{display:block;width:fit-content;max-width:100%}
-/* 4. softer plates: the colour follows the sky (set from story.js), the edge is feathered */
-.how.pinned .how-top h2,.how.pinned .how-top .lede,.how.pinned .how-text,.how.pinned .how-track span{background:var(--plate,var(--void));box-shadow:0 0 34px 14px var(--plate,var(--void))}
-.how.pinned .how-top h2{box-shadow:0 0 34px 14px var(--plate,var(--void))}
-.how.pinned .how-vis{background:var(--plate,var(--void-2));box-shadow:0 0 22px 8px var(--plate,var(--void-2))}
+/* 4. softer plates: the colour follows the sky in coarse steps (story.js), the edge is a static feathered mask,
+   so colour changes only repaint flat fills (no blurred shadows) */
+.how.pinned .how-top h2,.how.pinned .how-top .lede,.how.pinned .how-text,.how.pinned .how-track span,.how.pinned .how-vis{background:var(--plate,var(--void));position:relative;isolation:isolate}
+.how.pinned .how-track span{position:absolute}
+.how.pinned .how-vis{background:var(--plate,var(--void-2))}
+@supports ((mask-composite:intersect) or (-webkit-mask-composite:source-in)){
+  .how.pinned .how-top h2::before,.how.pinned .how-top .lede::before,.how.pinned .how-text::before,.how.pinned .how-track span::before,.how.pinned .how-vis::before{content:"";position:absolute;inset:-26px;z-index:-1;pointer-events:none;background:var(--plate,var(--void));
+    -webkit-mask:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent),linear-gradient(180deg,transparent,#000 26px,#000 calc(100% - 26px),transparent);-webkit-mask-composite:source-in;
+    mask:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent),linear-gradient(180deg,transparent,#000 26px,#000 calc(100% - 26px),transparent);mask-composite:intersect}
+}
+
+/* ---- optional add-on: AI voice answering (daylight, outside the pinned scene) ---- */
+.voice-add{padding-block:clamp(40px,6vw,84px);background:var(--void);border-bottom:1px solid var(--line)}
+.voice-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:start}
+.voice-copy .eyebrow{display:inline-block;margin:0 0 12px;padding:3px 10px;background:var(--af);color:#140d00;font-family:var(--f-mono);font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
+.voice-copy h2{font-size:clamp(2.2rem,4.6vw,4.4rem);margin:0 0 16px}
+.voice-text{max-width:56ch;color:var(--bone-dim);font-size:1.05rem}
+.voice-cta{display:flex;flex-wrap:wrap;gap:18px 24px;align-items:center;margin-top:22px}
+.voice-legal{flex:1 1 280px;margin:0;padding:2px 0 2px 16px;border-left:1px solid var(--af);color:var(--bone-dim);font-size:.82rem;line-height:1.55;max-width:46ch}
+.voice-legal a{color:var(--bone);text-decoration:underline}
+.voice-ex{margin:0;border:1px solid var(--line-strong);background:var(--void-2);padding:16px 18px 18px}
+.voice-wave{display:block;width:100%;height:44px;overflow:hidden}
+.vw-run{animation:vw-slide 14s linear infinite}
+.vw-bars{fill:none;stroke:var(--af);stroke-width:2;vector-effect:non-scaling-stroke}
+@keyframes vw-slide{to{transform:translateX(-480px)}}
+.voice-tag{margin:8px 0 12px;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--bone-dim)}
+.voice-lines{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.voice-lines li{font-size:.95rem;line-height:1.45;padding:9px 12px;border-left:3px solid var(--line-strong);color:var(--bone)}
+.voice-lines li.ai{border-left-color:var(--af);background:var(--void)}
+.voice-lines li span{display:block;font-family:var(--f-mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--bone-dim);margin-bottom:2px}
+.voice-line{margin:20px 0 0;padding:12px 0 12px 14px;border-left:3px solid var(--af);color:var(--bone);font-size:1rem}
+@media (max-width:900px){.voice-grid{grid-template-columns:1fr}}
+@media (max-width:700px){.voice-add{padding-block:30px}.voice-copy h2{font-size:2.3rem}.voice-lines li{font-size:.9rem}}
+@media (prefers-reduced-motion:reduce){.vw-run{animation:none}}

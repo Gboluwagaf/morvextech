@@ -13,11 +13,11 @@
     var r = document.createElement("div");
     r.className = "rail"; r.setAttribute("aria-hidden", "true"); r.innerHTML = "<i></i><b></b>";
     document.body.appendChild(r);
-    var queued = false;
+    var queued = false, lastP = "";
     function upd() {
       queued = false;
       var max = document.documentElement.scrollHeight - window.innerHeight;
-      r.style.setProperty("--p", max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)).toFixed(4) : 0);
+      var pv = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)).toFixed(3) : "0"; if (pv !== lastP) { lastP = pv; r.style.setProperty("--p", pv); }
     }
     function q() { if (!queued) { queued = true; requestAnimationFrame(upd); } }
     window.addEventListener("scroll", q, { passive: true }); window.addEventListener("resize", q); upd();
@@ -25,7 +25,7 @@
 
   /* ---------- header and signal line follow the background under them ---------- */
   (function theme() {
-    var hdr = $("header"), rail = $(".rail"), queued = false;
+    var hdr = $("header"), rail = $(".rail"), queued = false, lastLight = null;
     function under() {
       var els = document.elementsFromPoint(Math.round(window.innerWidth / 2), Math.round((hdr ? hdr.offsetHeight : 64) / 2)), i, t, th;
       for (i = 0; i < els.length; i++) {
@@ -36,7 +36,7 @@
       return "dark";
     }
     function upd() {
-      queued = false; var l = under() === "light";
+      queued = false; var l = under() === "light"; if (l === lastLight) return; lastLight = l;
       if (hdr) hdr.classList.toggle("on-light", l); if (rail) rail.classList.toggle("on-light", l);
       var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", l ? "#F4EFE4" : "#0a0a09");
     }
@@ -144,7 +144,7 @@
   /* ---------- 3. how it works: one pinned scene. A single call travels through the ground station. ---------- */
   (function how() {
     var sec = $("#system"); if (!sec || !hasGsap || reduce) return;
-    var steps = $$(".how-step", sec), pin = $(".how-pin", sec), cv = $("#howScene"), stage = $(".how-stage", sec);
+    var steps = $$(".how-step", sec), pin = $(".how-pin", sec), cv = $("#howScene"), stage = $(".how-stage", sec), fillEl = $(".ht-fill", sec), headEl = $(".ht-head", sec), trackW = 0, lastHp = "";
     var scene = null, st = null, cur = -1, MIN_BAND = 200, wide = window.matchMedia("(min-width:901px)");
 
     function makeScene() {
@@ -164,7 +164,7 @@
         return [top, hor];
       }
       function fit() {
-        dpr = Math.min(window.devicePixelRatio || 1, 1.5); W = pin.offsetWidth; H = pin.offsetHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 1.25); W = pin.offsetWidth; H = pin.offsetHeight;
         cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         y0 = Math.max(stage.offsetTop + stage.offsetHeight + 10, H * 0.55);
         var q = 7, i; stars = []; for (i = 0; i < 70; i++) { q = (q * 9301 + 49297) % 233280; var a = q / 233280; q = (q * 9301 + 49297) % 233280; var b = q / 233280; stars.push([a * W, b * H * 0.9, 0.12 + (i % 5) * 0.06]); }
@@ -189,7 +189,7 @@
         var g = geo(), i, x, y, k, p = P, day = p >= 0.44;   // the drawing switches to its dark-ink palette once the sky is warm enough to need it
         var u1 = seg(p, 0.30, 0.46), u2 = seg(p, 0.46, 0.60), sc = sky(p);
         // plates follow the sky: a dark tint of it before the sunrise, a light tint after, so text always has a calm solid ground
-        var pbase = mix(sc[0], sc[1], 0.25), domDay = p >= 0.5, pcol = domDay ? mix(pbase, PAPER, 0.86) : mix(pbase, "#0a0a09", 0.78);
+        var qs = sky(Math.round(p / 0.025) * 0.025), pbase = mix(qs[0], qs[1], 0.25), domDay = p >= 0.5, pcol = domDay ? mix(pbase, PAPER, 0.86) : mix(pbase, "#0a0a09", 0.78);   // coarse steps: a changed colour repaints every plate
         if (pcol !== lastPlate) { lastPlate = pcol; sec.style.setProperty("--plate", pcol); }
         // sky
         var bgs = "linear-gradient(180deg," + sc[0] + " 0," + sc[1] + " " + Math.round((g.ly / H) * 100) + "%," + sc[1] + ")"; if (bgs !== lastBg) { lastBg = bgs; pin.style.background = bgs; }   // sky is a CSS gradient: cheap to repaint
@@ -283,7 +283,7 @@
       };
     }
     function set(p) {
-      sec.style.setProperty("--hp", p.toFixed(4));
+      if (fillEl) { var q4 = p.toFixed(4); if (q4 !== lastHp) { lastHp = q4; fillEl.style.transform = "scaleX(" + q4 + ")"; headEl.style.transform = "translateX(" + (p * Math.max(0, trackW - 9)).toFixed(1) + "px) rotate(45deg)"; } }
       var i = p < 0.34 ? 0 : p < 0.67 ? 1 : 2;
       if (i !== cur) { cur = i; steps.forEach(function (s, k) { s.classList.toggle("on", k === i); }); }
       var day = p >= 0.5; if (day !== sec.classList.contains("day")) { sec.classList.toggle("day", day); if (window.__theme) window.__theme(); }
@@ -300,12 +300,12 @@
       if (st) return;
       sec.classList.add("pinned"); scene = scene || makeScene(); cur = -1; set(0);
       st = window.ScrollTrigger.create({ trigger: pin, start: "top top", end: function () { return "+=" + Math.round(window.innerHeight * 2.4); }, pin: true, scrub: true, invalidateOnRefresh: true,
-        onUpdate: function (s) { set(s.progress); }, onRefresh: function (s) { scene.fit(); set(s.progress); }, onToggle: function (s) { scene.on(s.isActive); } });
+        onUpdate: function (s) { set(s.progress); }, onRefresh: function (s) { trackW = fillEl ? fillEl.offsetWidth : 0; lastHp = ""; scene.fit(); set(s.progress); }, onToggle: function (s) { scene.on(s.isActive); } });
     }
     function disable() {
       if (!st) return;
       st.kill(true); st = null; if (scene) { scene.on(false); scene.clear(); }
-      sec.classList.remove("pinned", "day"); sec.style.removeProperty("--hp"); if (window.__theme) window.__theme(); steps.forEach(function (s) { s.classList.remove("on"); });
+      sec.classList.remove("pinned", "day"); if (fillEl) { fillEl.style.transform = ""; headEl.style.transform = ""; lastHp = ""; } if (window.__theme) window.__theme(); steps.forEach(function (s) { s.classList.remove("on"); });
     }
     /* decide which version to show; true when the mode changed */
     function evaluate() {

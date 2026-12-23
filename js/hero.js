@@ -11,6 +11,22 @@
   var params = new URLSearchParams(location.search);
   var freeze = params.has("freeze") ? parseFloat(params.get("freeze")) : null;
 
+  /* ?fps=1 shows a small live frame-rate counter (off by default): frames per second over the last second,
+     the slowest frame in that second, and the hero's quality step. */
+  if (params.get("fps") === "1") {
+    var box = document.createElement("div");
+    box.setAttribute("aria-hidden", "true");
+    box.style.cssText = "position:fixed;right:10px;bottom:10px;z-index:99999;padding:4px 8px;background:rgba(0,0,0,.78);color:#7CFFB2;font:600 12px/1.3 ui-monospace,Consolas,monospace;pointer-events:none;white-space:pre";
+    document.addEventListener("DOMContentLoaded", function () { document.body.appendChild(box); });
+    var fn = 0, fworst = 0, flast = 0, ft0 = 0;
+    (function fl(t) {
+      if (flast) fworst = Math.max(fworst, t - flast); flast = t; fn++;
+      if (!ft0) ft0 = t;
+      if (t - ft0 >= 1000) { box.textContent = Math.round(fn * 1000 / (t - ft0)) + " fps  worst " + Math.round(fworst) + " ms  hero step " + (window.__heroTier === undefined ? 0 : window.__heroTier); fn = 0; fworst = 0; ft0 = t; }
+      requestAnimationFrame(fl);
+    })(performance.now());
+  }
+
   function webglOK() {
     try { var c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; }
   }
@@ -105,12 +121,25 @@
 
   var PVERT = "varying vec2 vL; varying vec2 vW; uniform float uRp;\n" +
     "void main(){ vL=position.xy/uRp; vec4 w=modelMatrix*vec4(position,1.0); vW=w.xy; gl_Position=projectionMatrix*viewMatrix*w; }";
+  /* The planet's terrain and city-light layout never change, so they are drawn once into a texture (see bake())
+     and the per-frame shader only does lighting. The noise code lives in BFRAG and runs at load and on resize. */
+  var NOISE = "float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }\n" +
+    "float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f);\n" +
+    " return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),f.x),mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),f.x),f.y); }\n" +
+    "float fbm(vec2 p){ float a=0.5,s=0.0; for(int i=0;i<4;i++){ if(float(i)>=uOct) break; s+=a*vn(p); p=p*2.03+vec2(1.7,9.2); a*=0.5; } return s; }\n";
+  var BVERT = "varying vec2 vUv; void main(){ vUv=position.xy*0.5+0.5; gl_Position=vec4(position.xy,0.0,1.0); }";
+  var BFRAG = "precision highp float; varying vec2 vUv; uniform vec4 uRect; uniform float uOct,uTexScale,uCells;\n" + NOISE + [
+    "void main(){",
+    " vec2 vL=uRect.xy+vUv*uRect.zw; vec2 uv=vL*uTexScale;",
+    " float warp=fbm(uv*0.4+3.1); float f=fbm(uv+warp*1.8); float rid=pow(1.0-abs(2.0*f-1.0),5.0); float cont=smoothstep(0.42,0.62,fbm(uv*0.22+7.0));",
+    " float t=0.18*cont+0.95*rid*(0.35+0.65*cont);",
+    " vec2 cp=vL*uCells; vec2 ci=floor(cp); float hh=hash(ci); vec2 cf=fract(cp)-0.5;",
+    " float cluster=smoothstep(0.52,0.72,fbm(vL*7.0+9.0));",
+    " float cd=step(0.9,hh)*smoothstep(0.34,0.0,length(cf))*cluster;",
+    " gl_FragColor=vec4(clamp(t/1.2,0.0,1.0),cd,0.0,1.0); }"
+  ].join("\n");
   var PFRAG = "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n" + SAFE + [
-    "varying vec2 vL; varying vec2 vW; uniform vec3 uBone,uAmber; uniform float uFlash,uCells,uOct,uTex,uTexScale,uCity;",
-    "float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }",
-    "float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f);",
-    " return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),f.x),mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),f.x),f.y); }",
-    "float fbm(vec2 p){ float a=0.5,s=0.0; for(int i=0;i<4;i++){ if(float(i)>=uOct) break; s+=a*vn(p); p=p*2.03+vec2(1.7,9.2); a*=0.5; } return s; }",
+    "varying vec2 vL; varying vec2 vW; uniform vec3 uBone,uAmber; uniform float uFlash,uTex,uCity; uniform sampler2D uBake; uniform vec4 uRect;",
     "void main(){",
     " float r=length(vL); if(r>1.05) discard;",
     " float sm=safeM(vW);",
@@ -121,9 +150,7 @@
     "   gl_FragColor=vec4(c,a*0.8*mix(0.12,1.0,sm)*(1.0+uFlash*0.6)); return; }",
     " vec3 n=vec3(vL,sqrt(max(0.0,1.0-r*r)));",
     " float lit=max(dot(n,L),0.0);",
-    " vec2 uv=vL*uTexScale; float warp=fbm(uv*0.4+3.1); float f=fbm(uv+warp*1.8); float rid=pow(1.0-abs(2.0*f-1.0),5.0); float cont=smoothstep(0.42,0.62,fbm(uv*0.22+7.0)); float t=0.18*cont+0.95*rid*(0.35+0.65*cont);",
-    " float bands=0.0;",
-    " float tex=t;",
+    " vec4 bk=texture2D(uBake,(vL-uRect.xy)/uRect.zw); float tex=bk.r*1.2;",
     " vec3 base=vec3(0.040,0.038,0.033);",
     " float shade=pow(lit,1.35);",
     " vec3 sun=mix(vec3(0.20,0.14,0.07),vec3(0.95,0.62,0.22),shade);",
@@ -131,10 +158,7 @@
     " float rimL=smoothstep(-0.25,0.75,side);",
     " col+=uAmber*(smoothstep(0.93,1.0,r)*0.16+smoothstep(0.99,1.0,r)*1.5)*(0.15+0.95*rimL)*(1.0+uFlash*1.6);",
     " col+=uBone*smoothstep(0.9975,1.0,r)*(0.3+0.5*rimL);",
-    " vec2 cp=vL*uCells; vec2 ci=floor(cp); float hh=hash(ci); vec2 cf=fract(cp)-0.5;",
-    " float cluster=smoothstep(0.52,0.72,fbm(vL*7.0+9.0));",
-    " float cd=step(0.9,hh)*smoothstep(0.34,0.0,length(cf))*cluster*(1.0-smoothstep(0.05,0.3,lit));",
-    " col+=uAmber*cd*0.85*uCity;",
+    " col+=uAmber*(bk.g*(1.0-smoothstep(0.05,0.3,lit)))*0.85*uCity;",
     " col=mix(base,col,mix(0.18,1.0,sm));",
     " gl_FragColor=vec4(col,1.0); }"
   ].join("\n");
@@ -161,7 +185,8 @@
   var running = false, visible = true, started = false, raf = 0, frame = 0;
   var mouse = { x: 0, y: 0, tx: 0, ty: 0, on: 0, ton: 0 };
   var prevHead = null, burstDone = false, lastLabel = null, lastSpot = null, labelSize = null;
-  var QF = [1, 0.5, 0.25], DPRCAP = [2, 1.25, 1], perf = { tier: 0, t0: 0, frames: 0, low: 0, warm: 0, fps: 0 };
+  var CFG = Object.assign({ aa: false, dpr: 1.25, wave: 24000, power: "high-performance" }, window.__heroCfg || {});   // __heroCfg: test hook for measuring variants
+  var QF = [1, 0.5, 0.25], DPRCAP = [CFG.dpr, 1, 0.85], perf = { tier: 0, t0: 0, frames: 0, low: 0, warm: 0, fps: 0 };
 
   function frac(fx, fy) { return { x: (fx * 2 - 1) * aspect, y: 1 - fy * 2 }; }
   function lerp(a, b, t) { return a + (b - a) * t; }
@@ -201,7 +226,7 @@
     return segments ? new THREE.LineSegments(g, m) : loop ? new THREE.LineLoop(g, m) : new THREE.Line(g, m);
   }
   function uni(n, a) { var r = []; for (var i = 0; i < n; i++) r.push(a); return r; }
-  function dispose(obj) { obj.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
+  function dispose(obj) { obj.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material && !o.material.userData.keep) o.material.dispose(); }); }
 
   /* signal particles (trail, breakup, impact burst) */
   var NP = 0, pPos, pCol, pAlpha, pSize, pVel, pAge, pLife, pGrav, pBase, pi = 0;
@@ -226,6 +251,35 @@
   }
   function clearParticles() { if (!NP) return; pLife.fill(0); pAlpha.fill(0); pSize.fill(0); prevHead = null; burstDone = false; }
 
+  /* Materials whose shaders are expensive to compile are kept between rebuilds (resize, quality step), so a resize
+     does not stall the page recompiling them. Only their uniform values are replaced. */
+  var KEEP = {};
+  function matCached(key, vs, fs, uniforms, extra) {
+    var m = KEEP[key];
+    if (!m) { m = KEEP[key] = mat(vs, fs, uniforms, extra); m.userData.keep = true; return m; }
+    Object.keys(uniforms).forEach(function (k) { m.uniforms[k] = uniforms[k]; });
+    return m;
+  }
+  /* draw the planet's terrain and city-light layout once into a texture that covers the visible part of the disc */
+  var bakeRT = null, bakeMat = null, bakeScene = null, bakeCam = null;
+  function ensureBake(rect) {
+    if (bakeMat) return;
+    bakeMat = new THREE.ShaderMaterial({ vertexShader: BVERT, fragmentShader: BFRAG, depthTest: false, depthWrite: false, uniforms: { uRect: { value: rect || new THREE.Vector4(-1, -1, 2, 2) }, uOct: { value: 4 }, uTexScale: { value: 26 }, uCells: { value: 1 } } });
+    bakeScene = new THREE.Scene(); bakeScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bakeMat)); bakeCam = new THREE.Camera();
+  }
+  function bake(Rp) {
+    var cx = P.center.x, cy = P.center.y, m = 1.15;
+    var x0 = Math.max(-1.05, (-m * aspect - cx) / Rp), x1 = Math.min(1.05, (m * aspect - cx) / Rp), y0 = Math.max(-1.05, (-m - cy) / Rp), y1 = Math.min(1.05, (m - cy) / Rp);
+    var pxPer = Rp * (H / 2) * dpr, w = Math.min(2048, Math.max(16, Math.ceil((x1 - x0) * pxPer))), h = Math.min(2048, Math.max(16, Math.ceil((y1 - y0) * pxPer)));
+    var rect = new THREE.Vector4(x0, y0, x1 - x0, y1 - y0);
+    if (bakeRT) bakeRT.dispose();
+    bakeRT = new THREE.WebGLRenderTarget(w, h, { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false });
+    ensureBake(rect);
+    var u = bakeMat.uniforms; u.uRect.value = rect; u.uOct.value = small ? 3 : 4; u.uTexScale.value = small ? 44 : 26; u.uCells.value = Rp * (H / 2) / 3.5;
+    var prev = renderer.getRenderTarget(); renderer.setRenderTarget(bakeRT); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(bakeScene, bakeCam); renderer.setRenderTarget(prev); renderer.setClearColor(0x0a0a09, 1);
+    return { tex: bakeRT.texture, rect: rect };
+  }
+
   function build() {
     if (G.root) { scene3.remove(G.root); dispose(G.root); }
     var root = new THREE.Group(); G.root = root; scene3.add(root);
@@ -242,9 +296,10 @@
     var thMax = Math.min(1.25, Math.asin(Math.min(1, (aspect + Math.abs(st.x) + 0.3) / Rp))); P.thMax = thMax;
 
     // planet: lit amber rim, thin atmosphere, textured surface, dark side with city lights
-    var pm = mat(PVERT, PFRAG, Object.assign({ uRp: { value: Rp }, uBone: { value: BONE.clone() }, uAmber: { value: AMBER.clone() },
-      uFlash: { value: 0 }, uCells: { value: Rp * (H / 2) / 3.5 }, uOct: { value: small ? 3 : 4 }, uTex: { value: small ? 0.45 : 1 }, uTexScale: { value: small ? 44 : 26 }, uCity: { value: small ? 0 : 1 } }, U));
-    var planet = new THREE.Mesh(new THREE.CircleGeometry(Rp * 1.05, 256), pm);
+    var bk = bake(Rp);
+    var pm = matCached("planet", PVERT, PFRAG, Object.assign({ uRp: { value: Rp }, uBone: { value: BONE.clone() }, uAmber: { value: AMBER.clone() },
+      uFlash: { value: 0 }, uTex: { value: small ? 0.45 : 1 }, uCity: { value: small ? 0 : 1 }, uBake: { value: bk.tex }, uRect: { value: bk.rect } }, U));
+    var planet = new THREE.Mesh(new THREE.CircleGeometry(Rp * 1.05, 128), pm);
     planet.position.set(P.center.x, P.center.y, -0.5); planet.renderOrder = 0; root.add(planet); G.pm = pm;
 
     // tick dial just outside the atmosphere
@@ -273,7 +328,7 @@
     stars.renderOrder = 2; root.add(stars);
 
     // one continuous waveform: stacked flowing curves of dense points across the horizon
-    var qf = QF[perf.tier], layers = Math.max(5, Math.round((small ? 14 : 36) * qf)), samples = Math.round((small ? 520 : 1400) * (perf.tier ? Math.sqrt(qf) : 1)), n = layers * samples;
+    var qf = QF[perf.tier], layers = Math.max(5, Math.round((small ? 14 : 36) * qf)), samples = Math.round((small ? 520 : Math.round(CFG.wave / 36)) * (perf.tier ? Math.sqrt(qf) : 1)), n = layers * samples;
     var th = new Float32Array(n), lay = new Float32Array(n), sd = new Float32Array(n), q = 0;
     for (var l = 0; l < layers; l++) {
       var k = l / (layers - 1);
@@ -284,8 +339,8 @@
     wg.setAttribute("aTheta", new THREE.BufferAttribute(th, 1));
     wg.setAttribute("aLayer", new THREE.BufferAttribute(lay, 1));
     wg.setAttribute("aSeed", new THREE.BufferAttribute(sd, 1));
-    var wm = mat(WVERT, WFRAG, Object.assign({ uTime: { value: 0 }, uAmp: { value: 0.7 }, uTint: { value: 0.35 }, uMaxAmp: { value: small ? 0.2 : 0.32 },
-      uR: { value: Rp * 1.012 }, uSize: { value: (small ? 1.7 : 1.6) * dpr }, uSigma: { value: small ? 0.36 : 0.26 }, uMouseOn: { value: 0 },
+    var wm = matCached("wave", WVERT, WFRAG, Object.assign({ uTime: { value: 0 }, uAmp: { value: 0.7 }, uTint: { value: 0.35 }, uMaxAmp: { value: small ? 0.2 : 0.32 },
+      uR: { value: Rp * 1.012 }, uSize: { value: (small ? 1.7 : 1.6 * Math.min(1.3, Math.sqrt(50400 / CFG.wave) * 0.85)) * dpr }, uSigma: { value: small ? 0.36 : 0.26 }, uMouseOn: { value: 0 },
       uCenter: { value: new THREE.Vector2(P.center.x, P.center.y) }, uMouse: { value: new THREE.Vector2(9, 9) },
       uBone: { value: BONE.clone() }, uAmber: { value: AMBER.clone() } }, U));
     var wave = new THREE.Points(wg, wm); wave.frustumCulled = false; wave.renderOrder = 3; root.add(wave); G.wm = wm;
@@ -373,7 +428,9 @@
   }
 
   var tmpV;
+  var ready = false;   // false until the shaders have compiled, so the first frame never stalls the page
   function draw(wall) {
+    if (!ready) return;
     var p = headPos(), c = signalColor();
     G.pts.geometry.attributes.position.needsUpdate = true; G.pts.geometry.attributes.aColor.needsUpdate = true;
     G.pts.geometry.attributes.aAlpha.needsUpdate = true; G.pts.geometry.attributes.aSize.needsUpdate = true;
@@ -466,24 +523,31 @@
   }
   /* frame-rate guard: under 45fps -> fewer particles and lower pixel ratio, then the still */
   var perfOn = !/[?&]noperf/.test(location.search) && freeze === null;
+  /* Steps: 1) pixel ratio 1 and half the wave, 2) pixel ratio 0.85 and a quarter, 3) the still version.
+     Frames are not counted for the first 2 seconds after (re)starting, after the tab was hidden or lost focus,
+     or after any frame gap over 250ms (a stall, not a rendering speed). */
+  perf.hold = 0;
+  function holdFps(ms) { perf.hold = performance.now() + (ms || 2000); perf.t0 = 0; perf.frames = 0; perf.low = 0; }
   function watchFps(now) {
+    if (now < perf.hold || document.hidden || (document.hasFocus && !document.hasFocus())) { perf.t0 = 0; perf.frames = 0; perf.last = 0; if (!document.hidden && now >= perf.hold) perf.hold = now + 500; return; }
+    if (perf.last && now - perf.last > 250) { perf.t0 = 0; perf.frames = 0; }
+    perf.last = now;
     if (!perf.t0) { perf.t0 = now; perf.frames = 0; return; }
     perf.frames++;
     var el = now - perf.t0;
-    if (perf.warm < 1) { if (el > 1200) { perf.warm = 1; perf.t0 = now; perf.frames = 0; } return; }
     if (el < 1500) return;
     perf.fps = perf.frames / el * 1000; perf.t0 = now; perf.frames = 0;
     window.__heroFps = Math.round(perf.fps);
     if (perf.fps >= 45) { perf.low = 0; return; }
     if (++perf.low < (perf.fps < 24 ? 1 : 2)) return;
-    perf.low = 0; perf.warm = 0; perf.t0 = 0;
+    holdFps(2000);
     if (perf.tier < 2) { perf.tier++; window.__heroTier = perf.tier; resize(); }
     else {
       window.__heroTier = 3; stop(); tl.progress(1); S.a = 0; goStatic();
       try { renderer.dispose(); } catch (e) {}
     }
   }
-  function start() { if (running || !visible || document.hidden || window.__heroTier === 3) return; running = true; clock.last = performance.now(); raf = requestAnimationFrame(tick); }
+  function start() { if (running || !visible || document.hidden || window.__heroTier === 3) return; running = true; holdFps(2000); clock.last = performance.now(); raf = requestAnimationFrame(tick); }
   function stop() { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
   function replay() { clock.t = 0; clock.play = true; started = true; clearParticles(); lastLabel = null; applyTime(0); hero.classList.remove("is-playing"); start(); }
   function seek(t) {   // deterministic render at time t (?freeze= and screenshots)
@@ -510,12 +574,20 @@
 
   function init() {
     BONE = new THREE.Color(0xece6d8); RED = new THREE.Color(0xff4d3a); AMBER = new THREE.Color(0xffb02e); GREEN = new THREE.Color(0x39d98a); col = new THREE.Color();
-    renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, powerPreference: "low-power", preserveDrawingBuffer: freeze !== null });
+    renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: CFG.aa, alpha: true, powerPreference: CFG.power, preserveDrawingBuffer: freeze !== null });
     renderer.setClearColor(0x0a0a09, 1);
     renderer.debug.checkShaderErrors = false;   // lets shaders compile without blocking the main thread
     scene3 = new THREE.Scene();
     cam = new THREE.PerspectiveCamera(30, 1, 0.1, 50); cam.position.set(0, 0, 1 / Math.tan(15 * Math.PI / 180));
-    resize();
+    var sync = (freeze !== null && !isNaN(freeze)) || !renderer.compileAsync || !renderer.extensions.has("KHR_parallel_shader_compile");
+    if (sync) { resize(); ready = true; finishInit(); return; }
+    // compile the shaders in parallel with the page, then build, so no frame waits on a compile
+    ensureBake();
+    renderer.compileAsync(bakeScene, bakeCam).catch(function () {})
+      .then(function () { resize(); return renderer.compileAsync(scene3, cam).catch(function () {}); })
+      .then(function () { ready = true; finishInit(); });
+  }
+  function finishInit() {
     hero.classList.add("is-live");
     if (window.ResizeObserver) { new ResizeObserver(function () { resize(); }).observe(sceneEl); } else window.addEventListener("resize", resize);
     if (finePointer) {
@@ -526,6 +598,11 @@
     }
     Array.prototype.forEach.call(missBtns, function (b) { b.addEventListener("click", replay); });
     window.heroSeek = seek; window.heroStepTo = stepTo;
+    window.__heroBench = function (n) {   // test hook: average milliseconds to draw one frame, waiting for the GPU to finish
+      stop(); var gl = renderer.getContext(), px = new Uint8Array(4); draw(clock.wall); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      var t0 = performance.now(); for (var i = 0; i < n; i++) { draw(clock.wall + i / 60); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }
+      return (performance.now() - t0) / n;
+    };
     if (freeze !== null && !isNaN(freeze)) { seek(freeze); window.__heroReady = true; return; }
     applyTime(0); draw(0);
     if ("IntersectionObserver" in window) {
@@ -535,7 +612,8 @@
         if (!started && e.intersectionRatio >= 0.5) { started = true; clock.t = 0; clock.play = true; start(); }
       }, { threshold: [0, 0.25, 0.5, 0.75, 1] }).observe(sceneEl);
     } else { started = true; clock.play = true; start(); }
-    document.addEventListener("visibilitychange", function () { document.hidden ? stop() : start(); });
+    document.addEventListener("visibilitychange", function () { document.hidden ? stop() : start(); holdFps(2000); });
+    window.addEventListener("blur", function () { holdFps(2000); }); window.addEventListener("focus", function () { holdFps(2000); });
     window.__heroReady = true;
   }
 
