@@ -50,7 +50,7 @@ function inPage() {
     const hrefs = await page.evaluate(() => [...document.querySelectorAll("#navLinks a")].map(a => a.getAttribute("href")));
     for (const from of ["top", "bottom"]) for (const h of hrefs) {
       await to(from === "top" ? 0 : await total()); await wait(150);
-      if (W < 901) await page.click("#navToggle"); await page.click(`#navLinks a[href="${h}"]`); await wait(500);
+      if (await page.isVisible("#navToggle")) await page.click("#navToggle"); await page.click(`#navLinks a[href="${h}"]`); await wait(500);
       await chk(`menu ${h} from ${from}`);
       const off = await page.evaluate(h => { const t = document.querySelector(h); return t ? Math.round(t.getBoundingClientRect().top) : null; }, h);
       if (off === null || off > 160 || off < -40) report(tag(`menu ${h} from ${from} lands`), [`target top at ${off}px`]);

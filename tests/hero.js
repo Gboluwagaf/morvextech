@@ -3,7 +3,7 @@
    1024px up. Env: BASE, SIZES (default 390x844,1024x768,1280x720,1440x900). */
 const { chromium } = require("playwright");
 const BASE = process.env.BASE || "http://127.0.0.1:8765";
-const SIZES = (process.env.SIZES || "390x844,1024x768,1280x720,1440x900").split(",").map(s => s.split("x").map(Number));
+const SIZES = (process.env.SIZES || "360x740,390x844,768x1024,900x900,1024x768,1280x720,1440x900").split(",").map(s => s.split("x").map(Number));
 const ARGS = ["--use-angle=swiftshader", "--use-gl=angle", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"];
 (async () => {
   const browser = await chromium.launch({ args: ARGS }); let fails = 0, checks = 0;
@@ -19,6 +19,15 @@ const ARGS = ["--use-angle=swiftshader", "--use-gl=angle", "--enable-unsafe-swif
       return out;
     });
     checks++; if (probs.length) { fails++; console.log("FAIL", `${W}x${H} t=${t}`, probs.slice(0, 4).join(" | ")); }
+    if (t === 8.4 && W <= 900) {
+      // on phones and tablets the "Hear our AI answer" link sits below the buttons, above the animation, in line with the headline
+      const g = await page.evaluate(() => {
+        const R = s => document.querySelector(s).getBoundingClientRect(), a = R(".hero-voice a"), ctas = R(".hero-ctas"), scene = R(".hero-scene"), h1 = R(".hero h1"), btn = R(".hero-ctas > *");
+        return { below: a.top >= ctas.bottom - 1, above: a.bottom <= scene.top + 1, left: Math.abs(a.left - h1.left), btnLeft: Math.abs(btn.left - h1.left), inside: a.right <= innerWidth - 8 };
+      });
+      const bad = [!g.below && "link is not below the buttons", !g.above && "link is not above the animation", g.left > 1 && `link is ${Math.round(g.left)}px off the headline's left edge`, !g.inside && "link runs off the right edge"].filter(Boolean);
+      checks++; if (bad.length) { fails++; console.log("FAIL", `${W}x${H} hero voice link position:`, bad.join(" | ")); }
+    }
     if (t === 8.4) {
       const nav = await page.evaluate(() => { const links = [...document.querySelectorAll("#navLinks a")]; const tops = new Set(links.map(a => Math.round(a.getBoundingClientRect().top))); const cta = document.querySelector(".nav-cta").getBoundingClientRect(); return { visible: getComputedStyle(document.querySelector("#navLinks")).position !== "fixed", rows: tops.size, ctaRight: cta.right, ox: document.documentElement.scrollWidth - innerWidth }; });
       if (W >= 1024) { checks++; if (nav.rows !== 1 || nav.ox > 0 || nav.ctaRight > W) { fails++; console.log("FAIL", `${W}x${H} menu on one line`, JSON.stringify(nav)); } }

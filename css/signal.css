@@ -127,13 +127,14 @@ header .wrap{max-width:none;padding:0 var(--margin)}
 @media(max-width:1000px){
   .hero{display:flex;flex-direction:column}
   .hero-copy{display:contents}
-  .hero h1,.hero-sub,.hero-ctas,.hero-note{margin-left:var(--margin);margin-right:var(--margin)}
+  .hero h1,.hero-sub,.hero-ctas,.hero-voice,.hero-note{margin-left:var(--margin);margin-right:var(--margin)}
   .hero h1{order:1;margin-top:28px}
   .hero-sub{order:2;max-width:none}
   .hero-ctas{order:3}
-  .hero-scene{position:relative;inset:auto;height:clamp(850px,220vw,910px);margin-top:20px;order:4}
-  .hero-note{order:5;margin-top:22px;max-width:none}
-  .hero-data{order:6;grid-template-columns:1fr 1fr;margin-top:22px}
+  .hero .hero-voice{order:4;margin:16px var(--margin) 0}   /* .hero-voice's base margin is later in the file; this wins on specificity */
+  .hero-scene{position:relative;inset:auto;height:clamp(850px,220vw,910px);margin-top:20px;order:5}
+  .hero-note{order:6;margin-top:22px;max-width:none}
+  .hero-data{order:7;grid-template-columns:1fr 1fr;margin-top:22px}
   .hero-data div{padding-right:14px}
   .stages{top:14px;left:var(--margin);right:var(--margin);width:auto;min-width:0}
   .hero-right{top:auto;bottom:80px;left:var(--margin);right:var(--margin);width:auto;min-width:0}
