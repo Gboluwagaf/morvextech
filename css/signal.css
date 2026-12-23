@@ -685,7 +685,7 @@ section[data-theme="light"]{background:var(--void)}
 [data-theme="light"] form{background:var(--void-2);border-color:var(--bone)}
 [data-theme="light"] .f-field label{color:var(--bone)}
 [data-theme="light"] .f-field input,[data-theme="light"] .f-field select,[data-theme="light"] .f-field textarea{background:#FBF8F0;color:var(--bone);border:1px solid var(--bone)}
-[data-theme="light"] ::placeholder{color:var(--bone-faint);opacity:1}
+[data-theme="light"] ::placeholder{color:#6b6556;opacity:1;font-style:italic}
 [data-theme="light"] .f-field input:focus,[data-theme="light"] .f-field select:focus,[data-theme="light"] .f-field textarea:focus{outline:2px solid var(--bone);outline-offset:2px;box-shadow:0 0 0 5px var(--af)}
 [data-theme="light"] .consent,[data-theme="light"] .consent span,[data-theme="light"] .form-legal,[data-theme="light"] .form-sub{color:var(--bone-dim)}
 [data-theme="light"] .consent{background:transparent;border-color:var(--line-strong)}
