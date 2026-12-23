@@ -187,6 +187,61 @@ Measured first, then changed what the measurements pointed at. The only GPU avai
 ### Optional add-on: AI voice answering
 A daylight section (`#voice-addon`) sits directly after the pinned "How it works" scene and before the dashboard, outside the pin. It carries the "Call ours" button (tel link), the existing voice-demo notice copied word for word, and an example transcript with a small CSS-animated wave (one transformed group, no script). Pricing gets one line under both plan cards. Voice is not listed as included in either plan and nothing says it books appointments. Step 1 of the scene now reads "It texts back every call you miss".
 
+## Scrolling pass (asset-versioning branch)
+
+**The pinned scene is gone, at every screen size.** "How it works" used to pin for about 2.4 screens and play a canvas scene
+while the colours changed from night to day. Visitors felt the page freeze, then the colours flipped. Everything that held
+the page is deleted: `.how-pin`, `#howScene`, the ScrollTrigger pin and scrub, `refreshNow/refreshSoon/heal/settle`,
+`__howState/__howLabels`, the phone swipe carousel, and the `ScrollTrigger.min.js` script itself. Nothing on the page now
+depends on scroll position except three things that are allowed to: the menu bar and signal line (fixed), and the industry
+picture (sticky, beside its list).
+
+- **Three steps, one after another.** Each `.how-step` is a normal two-column row (text on one side, example message on the
+  other, alternating sides from 901px up; stacked on phones). One IntersectionObserver adds `.in` the first time a step is
+  20% on screen, which plays one short fade and rise (`.reveal-ready .how-step:not(.in)`). If JS or the observer is missing, or
+  reduced motion is on, nothing is hidden.
+- **Dark to light, once.** "How it works" is `data-theme="dark"`. After step 3 comes the sunrise band (`.sunrise`, a static
+  full-width SVG: dark sky to amber horizon to the cream of the next section). It scrolls like any image and its colours never
+  change. Everything from `#voice-addon` through the form is light; the footer is dark; the dark industry pictures stay.
+- **Menu bar.** `.sun-edge` (`#themeEdge`) is an invisible line inside the band. `theme()` in `story.js` turns the menu bar and
+  signal line light when that line passes the middle of the menu bar, and back to dark when it passes back, with a 10px dead
+  zone each way so scrolling back and forth over it cannot flicker. The colour change is a .28s CSS transition. It only reads
+  one rectangle per animation frame.
+- `html{scroll-behavior:auto!important}` stays: smooth scrolling made anchor jumps drift while the page was settling.
+
+### AI voice is easy to find
+Hero intro mentions it; a text link under the hero buttons ("Hear our AI answer: (470) 470-4659") goes to `#voice-addon`, not
+the phone, so the recording notice is seen first; the menu has "AI voice" after "How it works"; the live-demo heading is
+"Talk to our AI. It answers live."; both plan cards end with a separate "Optional add-on" row (dashed rule, small label, not a
+tick-list item, so it does not read as included); the single add-on line under the cards is removed; the FAQ has "Can it
+answer the phone and talk?"; the meta, Open Graph and Twitter descriptions mention optional AI voice answering. Nowhere says voice is
+included in a plan or that it books appointments.
+
+### Smoother loading
+The first screen paints the headline and buttons and the still hero image. Nothing else runs until later:
+- The hero animation starts when the page is idle (as before), but its setup is now spread over separate tasks: import, bake the
+  planet texture, build the scene, compile one shader program per task (hidden objects included, so nothing compiles
+  mid-animation), then the first real frame. Only after that frame is drawn does `is-live` fade the canvas in over the still
+  (.5s cross-fade; the still is `opacity:0` then `visibility:hidden`), so there is no jump. The WebGL probe that used to run
+  on the main thread at load is gone (the init `try/catch` falls back to the still instead).
+- The ResizeObserver ignores size reports that did not change the size.
+- Below-the-fold setup waits until the visitor scrolls near it (`near()` in `story.js`, an IntersectionObserver with a margin):
+  the waveform, the cost chart, the dashboard card (replaces a ScrollTrigger), and the 12 industry pictures. The signal line
+  and menu theme are always on.
+
+## Tests added or changed
+- `tests/scroll.js`: steps down the page at 390, 1366, 1440 and 1840px; fails if the scroll position does not follow, if any
+  section, heading or card stays still while the page scrolls (menu bar, signal line and industry picture allowed), if anything
+  fixed or sticky sits in view, if the background flips more than once before the footer, or if the menu bar is not dark
+  above / light below the band, flickers within +-5px of it, or has no fade.
+- `tests/hero.js`: the longer hero intro, link and buttons must not overlap the animation at 390, 1024, 1280 and 1440px
+  (early and late in the animation), and the menu stays on one line from 1024px.
+- `tests/focus.js`: tabs through every focusable item at 1440 and 390px and fails if any has no visible outline.
+  The old "focus outline style: none" line in the form test came from pressing Tab 120 times on a page with about 60 stops:
+  focus had left the page, so it measured `body`. Every real stop has a solid outline.
+- `tests/overlap.js` and `tests/contrast.js` no longer know about a pinned scene; overlap now also covers 390 and 1024px
+  (phones open the menu before clicking its links).
+
 ## Before every PR: update asset versions
 GitHub Pages caches every file for 10 minutes and our file names never change, so a returning visitor could get new HTML with old CSS or JS. Every local CSS and JS link in `index.html`, `privacy.html` and `terms.html`, and the Three.js import in `js/hero.js`, carries `?v=<8 hex characters of the file's content hash>`.
 

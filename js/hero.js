@@ -208,7 +208,7 @@
   function copyBox() {   // tight box around the intro text and buttons, in scene px (desktop layout only)
     if (small) return null;
     var s0 = sceneEl.getBoundingClientRect(), L = 1e9, T = 1e9, R = -1e9, B = -1e9;
-    var rs = [].slice.call(hero.querySelectorAll("h1 span, .hero-sub, .hero-note")).map(textRect).concat([].slice.call(hero.querySelectorAll(".hero-ctas > *")).map(function (e) { return e.getBoundingClientRect(); }));
+    var rs = [].slice.call(hero.querySelectorAll("h1 span, .hero-sub, .hero-voice a, .hero-note")).map(textRect).concat([].slice.call(hero.querySelectorAll(".hero-ctas > *")).map(function (e) { return e.getBoundingClientRect(); }));
     rs.forEach(function (r) { if (!r.width) return; L = Math.min(L, r.left); T = Math.min(T, r.top); R = Math.max(R, r.right); B = Math.max(B, r.bottom); });
     return { l: L - s0.left, t: T - s0.top, r: R - s0.left, b: B - s0.top };
   }
@@ -579,17 +579,32 @@
     renderer.debug.checkShaderErrors = false;   // lets shaders compile without blocking the main thread
     scene3 = new THREE.Scene();
     cam = new THREE.PerspectiveCamera(30, 1, 0.1, 50); cam.position.set(0, 0, 1 / Math.tan(15 * Math.PI / 180));
-    var sync = (freeze !== null && !isNaN(freeze)) || !renderer.compileAsync || !renderer.extensions.has("KHR_parallel_shader_compile");
+    var sync = (freeze !== null && !isNaN(freeze));
     if (sync) { resize(); ready = true; finishInit(); return; }
-    // compile the shaders in parallel with the page, then build, so no frame waits on a compile
+    // set up in separate tasks, one per step, so no single frame carries all of it (compile, bake, first draw)
+    var later = function (fn) { requestAnimationFrame(function () { setTimeout(fn, 0); }); };
+    var par = renderer.compileAsync && renderer.extensions.has("KHR_parallel_shader_compile");
     ensureBake();
-    renderer.compileAsync(bakeScene, bakeCam).catch(function () {})
-      .then(function () { resize(); return renderer.compileAsync(scene3, cam).catch(function () {}); })
-      .then(function () { ready = true; finishInit(); });
+    later(function () {
+      (par ? renderer.compileAsync(bakeScene, bakeCam).catch(function () {}) : Promise.resolve()).then(function () {
+        resize();                                   // builds the scene and bakes the planet texture
+        later(function () {
+          var kids = G.root.children.slice(), warm = function (i) {      // one program per task: no frame carries every compile
+            if (i >= kids.length) { ready = true; draw(clock.wall); later(finishInit); return; }
+            if (par) { warm(i + 1); return; }
+            var hid = []; kids[i].traverse(function (o) { if (!o.visible) { hid.push(o); o.visible = true; } });   // hidden objects (head, beam, rings) compile now, not mid-animation
+            try { renderer.compile(kids[i], cam, scene3); } catch (e) {}
+            hid.forEach(function (o) { o.visible = false; });
+            later(function () { warm(i + 1); });
+          };
+          if (par) { renderer.compileAsync(scene3, cam).catch(function () {}).then(function () { warm(kids.length); }); } else warm(0);
+        });
+      });
+    });
   }
+
   function finishInit() {
-    hero.classList.add("is-live");
-    if (window.ResizeObserver) { new ResizeObserver(function () { resize(); }).observe(sceneEl); } else window.addEventListener("resize", resize);
+    if (window.ResizeObserver) { new ResizeObserver(function () { var r = sceneEl.getBoundingClientRect(); if (Math.round(r.width) === W && Math.round(r.height) === H) return; resize(); }).observe(sceneEl); } else window.addEventListener("resize", resize);
     if (finePointer) {
       window.addEventListener("pointermove", function (e) {
         var r = sceneEl.getBoundingClientRect(), inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
@@ -603,8 +618,10 @@
       var t0 = performance.now(); for (var i = 0; i < n; i++) { draw(clock.wall + i / 60); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }
       return (performance.now() - t0) / n;
     };
-    if (freeze !== null && !isNaN(freeze)) { seek(freeze); window.__heroReady = true; return; }
+    if (freeze !== null && !isNaN(freeze)) { hero.classList.add("is-live"); seek(freeze); window.__heroReady = true; return; }
     applyTime(0); draw(0);
+    // the still stays until a real frame is on the canvas, then the canvas fades in over it (no jump)
+    requestAnimationFrame(function () { hero.classList.add("is-live"); });
     if ("IntersectionObserver" in window) {
       // render only while visible; begin the sequence once at least half of the scene is on screen
       new IntersectionObserver(function (es) {
@@ -617,7 +634,7 @@
     window.__heroReady = true;
   }
 
-  function load() { if (!webglOK()) { goStatic(); return; } import("/vendor/three.module.min.js?v=3e690ac7").then(function (m) { THREE = m; init(); }).catch(goStatic); }
+  function load() { import("/vendor/three.module.min.js?v=3e690ac7").then(function (m) { THREE = m; try { init(); } catch (e) { goStatic(); } }).catch(goStatic); }
   function whenIdle() {
     if ("requestIdleCallback" in window) requestIdleCallback(load, { timeout: 1500 }); else setTimeout(load, 200);
   }
