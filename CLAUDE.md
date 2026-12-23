@@ -13,14 +13,14 @@ Morvex Tech (Morvex Group LLC, Atlanta) sells an AI receptionist to local busine
 `security-reviewer` also runs on any PR that touches the form, scripts, outside services or privacy wording, and does a full review once a month. It does not run on small wording changes. Its findings go to `.morvex/SECURITY.md` (private); a public PR says only that the review was done.
 
 ## Current offer (as live on morvextech.com; changes only when the owner says so)
-- **Starter $149 / month.** No setup fee. Instant text-back on every missed call (booking link or custom message); caller replies and owner alerts; tracked-lead pipeline; own dashboard; number connected, texting registration handled; live test call before go-live; includes 300 texts a month. The owner replies to callers personally.
-- **Growth $299 / month + $500 one-time setup.** Everything in Starter, plus AI text conversations (replies, answers common questions, collects details); automated follow-up until they reply, book or opt out; self-booking calendar with confirmations and reminders; Google review requests after every completed job; invoicing and card payment links; priority support and a monthly results report; includes 1,000 texts a month.
-- **AI text conversations, the calendar and review requests are Growth only.**
-- **Free trial:** every plan starts with a 7-day free trial; cancel during it and pay no monthly charge and have no 3-month commitment. The trial covers the monthly plan; Growth's one-time setup is charged when the system is built and is not refundable once the build has started.
-- **After the trial:** 3-month minimum, then month to month. Texts above the included amount are billed at cost, at the rate in the agreement.
-- **AI voice answering** is an optional add-on on either plan, priced by usage, rate stated before the customer pays. It says it is an AI, answers common questions, and takes a message when it cannot help. It is not part of either plan.
+- **Starter $99 / month.** No setup fee. Instant text-back on every missed call (booking link or custom message); caller replies and owner alerts; tracked-lead pipeline; own dashboard; number connected, texting registration handled; live test call before go-live; includes 300 texts a month. The owner replies to callers personally.
+- **Growth $199 / month.** No setup fee. Everything in Starter, plus AI text conversations (replies, answers common questions, collects details); automated follow-up until they reply, book or opt out; self-booking calendar with confirmations and reminders; 200 minutes of AI voice answering a month; Google review requests after every completed job; invoicing and card payment links; priority support and a monthly results report; includes 1,000 texts a month.
+- **AI text conversations, the calendar, review requests and AI voice answering are Growth only.**
+- **Free trial:** every plan starts with a 7-day free trial, which begins at activation, once the system is live. Cancel during it and pay nothing.
+- **Terms:** no setup fee and no minimum term on either plan. Billing is monthly; cancel anytime, effective at the end of the paid period. Texts above the included amount are billed at cost, at the rate in the agreement.
+- **AI voice answering** is included with Growth (200 minutes a month) and not available on Starter; there is no optional add-on. Extra minutes are priced by usage, rate stated before the customer pays. It says it is an AI, answers common questions, books appointments on the call or texts the caller a booking link, and takes a message when it cannot help.
 - **Demo lines:** (470) 229-0449 (text-back demo and business line) and (470) 470-4659 (AI voice demo). Both stay on the site.
-- Calculator defaults: 10 missed calls a week, $450 job, 30% share: $5,846 a month, $70,146 a year, 2 jobs cover the $500 setup. `tests/calc.js` guards these.
+- Calculator defaults: 10 missed calls a week, $450 job, 30% share: $5,846 a month, $70,146 a year, 1 job covers a month of Growth. `tests/calc.js` guards these.
 
 ## Notices that must not change without the owner (word for word)
 - Next to (470) 470-4659: "By calling, you will speak with an automated AI receptionist. Calls may be recorded and transcribed to run the demo. If you book an audit call, you may receive confirmation and reminder messages about that booking. Msg & data rates may apply. Reply STOP to opt out."
@@ -29,7 +29,7 @@ Morvex Tech (Morvex Group LLC, Atlanta) sells an AI receptionist to local busine
 - The wording of `privacy.html` and `terms.html`.
 
 ## Claims not allowed yet
-- That AI voice completes or books appointments (it takes messages only).
+- Not a restriction: AI voice MAY be described as booking appointments on the call and as texting a booking link (owner tested the live line 2026-12-23; both worked).
 - Invented reviews, clients, testimonials, statistics, results or integrations. Keep the "Sample data" and "Example" labels.
 
 ## Hard rules
@@ -37,6 +37,7 @@ Morvex Tech (Morvex Group LLC, Atlanta) sells an AI receptionist to local busine
 - Never submit the live form. Never call or text the live numbers. Tests mock the webhook.
 - The repo is public: no keys, customer data or internal costs in any file, PR or screenshot.
 - No third-party requests from the site; libraries live in `vendor/`. No frameworks, no build step.
+- Google Fonts is an accepted exception to the no-third-party-requests rule for now (owner, 2026-12-23).
 - Run `node tools/version-assets.js` last, before any commit touching `css/`, `js/` or `vendor/`.
 - If something is unclear, ask the owner instead of guessing.
 
