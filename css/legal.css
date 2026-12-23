@@ -27,3 +27,36 @@ footer{background:var(--void)!important;border-top:1px solid var(--line)}
 .brand-word{display:flex;align-items:baseline;gap:9px}
 .brand-word small{display:inline!important}
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+
+/* narrow phones: nothing may push the page sideways */
+.doc,.doc *{overflow-wrap:anywhere}
+@media (max-width:420px){
+  .nav{gap:8px}
+  .brand{font-size:1.25rem;gap:8px}
+  .brand-mark{width:26px;height:26px}
+  .brand-word{gap:6px}
+  .brand-word small{display:none!important}
+  .nav-links{gap:2px}
+  .nav-links a{padding:10px 9px;font-size:.84rem}
+  footer .wrap,.foot-legal{overflow-wrap:anywhere}
+}
+
+/* ===== light version: same layout, off-white page with near-black text. Amber is only ever a fill or a line. ===== */
+:root{--void:#F4EFE4;--void-2:#ECE5D5;--bone:#14120d;--bone-dim:#4a463b;--bone-faint:#5f5a4c;--line:rgba(20,18,13,.16);--line-strong:rgba(20,18,13,.42);--af:#ffb02e;--amber:#14120d;--bg:#F4EFE4;--ink:#14120d;--muted:#4a463b;--gold:#14120d;--gold2:#14120d}
+body{background:#F4EFE4!important;color:#14120d}
+header{background:#F4EFE4!important;border-bottom:1px solid var(--line-strong)}
+.brand,.brand-mark{color:#14120d!important}
+.nav-links a{color:#4a463b}
+.nav-links a:hover{color:#14120d}
+.nav-links a:last-child{background:var(--af);color:#140d00}
+.doc h1{color:#14120d}
+.doc .updated{color:#4a463b;border-left:4px solid var(--af);padding-left:12px}
+.doc p,.doc li{color:#4a463b}
+.doc strong{color:#14120d}
+.doc h2{color:#14120d;border-top-color:rgba(20,18,13,.42)}
+.doc a{color:#14120d;text-decoration-color:var(--af);text-decoration-thickness:2px}
+:focus-visible{outline:2px solid #14120d;outline-offset:3px}
+footer{background:#0a0a09!important;border-top:0;color:#a8a293}
+footer a{color:#ece6d8}
+footer .brand,footer .brand-mark{color:#ece6d8!important}
+footer :focus-visible{outline-color:var(--af)}

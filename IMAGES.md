@@ -36,3 +36,8 @@ Source size 3200 × 2000 px (8:5), JPG, saved to `images-src/<filename>.jpg`. Th
 - Alt text: describe what is in the frame in one plain sentence (e.g. "A pickup tailgate with roofing tools and a lit phone at dusk"). Do not use alt text to sell.
 - Budget: each 800 px AVIF under 60 KB, each 1600 px AVIF under 180 KB.
 - Share image: `og-image.png` (1200 × 630) already replaced with a render of the new hero.
+
+## How a real photo replaces a drawing
+The section draws a night scene per trade in code (`js/scenes.js`). To use a photo for one trade, process it with `tools/make-images.py`, upload `images/<name>-{800,1200,1600}.{avif,webp}`, and add one line before the scripts load:
+`window.MORVEX_PHOTOS = { contractors: "/images/contractors" };`
+The picture box keeps the same size, grain, vignette and amber cast (they are CSS on `.ind-art`), so photos and drawings can be mixed.

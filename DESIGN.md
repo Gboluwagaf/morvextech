@@ -146,3 +146,24 @@ No `/images` folder existed, so every scene is drawn in code (SVG, grain filter,
 
 ## Answers to the three Phase 1 questions (now on the site)
 Calendar is Growth only. AI text conversations are Growth only; on Starter the text-back goes out and the owner replies. Cancel during the 7-day trial: no monthly charge, no 3-month commitment; Growth's $500 setup fee is not refundable once the build has started.
+
+## Review round 2 (v4) and round 3 (v5)
+
+### The overlap bug (Part 1 of v5)
+Symptom: at `/#command` the pinned "How it works" scene drew over "Every lead, one board".
+Causes, found by measuring before changing anything:
+1. **Stale trigger positions.** ScrollTrigger measured the pin's start and end once, before the web fonts swapped in. The fallback font is taller, so everything above the pin got about 1,150px shorter afterwards, and the trigger stayed 1,150px late. The scene was "active" in the wrong place. Fixed by measuring again after fonts load, after `load`, on resize and whenever the page height changes, plus a self-heal that compares the trigger with where the section really is once scrolling stops.
+2. **`html{scroll-behavior:smooth}`.** ScrollTrigger jumps to 0 while it measures; with smooth scrolling that jump is animated, so any refresh done while scrolled was wrong by the scroll offset. Now `scroll-behavior:auto`.
+3. **A fixed-height stage.** Step text was absolutely positioned inside a fixed-height box, so a tall step spilled up over the heading. The three steps now share one grid cell, so the stage is as tall as the tallest step.
+4. **No fallback for short windows.** The pinned scene needs the stage plus a 200px band for the scene. If that does not fit the window, the stacked layout is used (this happens at 1280x720 and 1366x768).
+5. The scene's "Booked" label was drawn in a band that overlapped the message bubbles. The thread now reserves a fifth row for it.
+
+`tests/overlap.js` fails if any two sections, or any two text blocks (page text, the scene's labels and bubbles) inside "How it works", overlap. It scrolls slowly and fast, uses every menu link from the top and the bottom, loads straight onto four sections, reloads halfway through the pinned scene and resizes inside it.
+
+### Night to day (Part 2 of v5)
+Hero, live demo and the cost stay near-black. "How it works" is the sunrise: the sky is a CSS gradient on the pin, driven by scroll (night to .30, first light to .50, amber sunrise at .50, off-white `#F4EFE4` by .62 when the job is booked, daylight for the review). Text never sits on the changing sky: every block sits on a solid plate that flips between near-black and off-white at the sunrise, and the scene's labels carry their own plates. From the dashboard down the page is off-white with near-black text; the footer returns to near-black.
+- Amber is never text on light. `--amber` becomes near-black in light scopes; `--af` (always amber) is for fills, lines and markers. Red `#a82417`, green `#0b6b3d` on light.
+- The header and the signal line switch with the background under them. Focus rings are amber on dark and near-black on light.
+- Industry pictures stay night, framed on the light page with a hard amber offset.
+- Phones, reduced motion and windows too short for the pin get a plain colour change at the section edge (with a 4px amber line), no scroll effect.
+- `tests/contrast.js` computes WCAG contrast for every visible piece of text (and the scene's drawn labels) at 13 points through the transition.

@@ -331,7 +331,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
 <body>
 <header>
   <div class="wrap nav">
-    <a class="brand" href="#top"><svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M2 25C10 18.5 22 18.5 30 25" stroke="#ece6d8" stroke-width="1.5"/><path d="M16 21.2V10" stroke="#ece6d8" stroke-width="1.5"/><rect x="13.6" y="4.6" width="4.8" height="4.8" fill="#ffb02e"/></svg><span class="brand-word">Morvex<small>TECH</small></span><span class="sr-only"> home</span></a>
+    <a class="brand" href="#top"><svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M2 25C10 18.5 22 18.5 30 25" stroke="currentColor" stroke-width="1.5"/><path d="M16 21.2V10" stroke="currentColor" stroke-width="1.5"/><rect x="13.6" y="4.6" width="4.8" height="4.8" fill="#ffb02e" stroke="currentColor" stroke-width=".8"/></svg><span class="brand-word">Morvex<small>TECH</small></span><span class="sr-only"> home</span></a>
     <div class="nav-right">
       <nav class="nav-links" id="navLinks" aria-label="Main">
         <a href="#live-demo">Live demo</a><a href="#math">The math</a><a href="#system">How it works</a><a href="#command">Dashboard</a><a href="#pricing">Pricing</a>
@@ -344,7 +344,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
 
 <main id="top">
   <!-- HERO -->
-  <section class="hero" id="hero" aria-labelledby="heroTitle">
+  <section class="hero" data-theme="dark" id="hero" aria-labelledby="heroTitle">
     <div class="hero-scene" id="heroScene">
       <picture class="hero-still" id="heroStill"><source media="(max-width:1000px)" srcset="/assets/hero-still-m.webp"><img src="/assets/hero-still-d.webp" alt="" width="1440" height="836" decoding="async" fetchpriority="high"></picture>
       <canvas id="heroCanvas" aria-hidden="true"></canvas>
@@ -383,7 +383,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
   </section>
 
   <!-- TEXT IT OR TALK TO IT -->
-  <section class="duo" id="live-demo" aria-labelledby="duoTitle">
+  <section class="duo" data-theme="dark" id="live-demo" aria-labelledby="duoTitle">
     <div class="duo-head">
       <h2 id="duoTitle">Text it <em>or</em> talk to it.</h2>
       <p>Two live numbers. Call either one the way a customer would.</p>
@@ -402,14 +402,14 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
         <p class="live-note"><strong>Tap to call.</strong> Standard call rates apply. No signup needed.</p>
       </div>
       <p class="live-legal">By calling, you agree to receive automated demo texts, including a confirmation and reminders if you book. Msg &amp; data rates may apply. Reply STOP to opt out. See our <a href="/privacy.html">Privacy Policy</a>.</p>
-      <ol class="duo-steps">
+      <details class="duo-more fold" open><summary>The three steps</summary><ol class="duo-steps">
         <li><b>Call (470) 229-0449 and hang up, or let it ring out</b><p>Either way counts as a missed call. Hanging up mid-ring or letting it go to voicemail both trigger the system instantly.</p></li>
         <li><b>The text arrives, with a booking link</b><p>Within seconds, a text lands from the business number. Not a voicemail. A real conversation starter with a link to book.</p></li>
         <li><b>Tap, book, confirmation &amp; reminders fire</b><p>Pick a time and you’re booked. Confirmation lands right away, and reminders follow automatically before the appointment.</p></li>
-      </ol>
+      </ol></details>
     </div>
 
-    <svg class="duo-wave" id="duoWave" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path id="duoWavePath" d="M0 60H1200" fill="none" stroke="currentColor" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>
+    <canvas class="duo-wave" id="duoWave" aria-hidden="true"></canvas>
 
     <div class="duo-row" id="demo-voice">
       <div class="duo-intro">
@@ -424,25 +424,25 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
         <p class="live-note"><strong>Tap to call.</strong> It answers right away. Standard call rates apply.</p>
       </div>
       <p class="live-legal">By calling, you will speak with an automated AI receptionist. Calls may be recorded and transcribed to run the demo. If you book an audit call, you may receive confirmation and reminder messages about that booking. Msg &amp; data rates may apply. Reply STOP to opt out. See our <a href="/privacy.html">Privacy Policy</a>.</p>
-      <ol class="duo-steps">
+      <details class="duo-more fold" open><summary>The three steps</summary><ol class="duo-steps">
         <li><b>Call (470) 470-4659</b><p>The AI receptionist picks up immediately and greets you as Morvex Tech.</p></li>
         <li><b>Ask it anything about the service</b><p>Prices, the free trial, how the text-back works. It answers from our real offer, and takes a message for anything it cannot answer.</p></li>
         <li><b>Ask it to book your audit call</b><p>It checks the calendar and offers open times for your audit call.</p></li>
-      </ol>
+      </ol></details>
     </div>
   </section>
 
   <!-- THE COST -->
-  <section class="cost" id="math" aria-labelledby="costTitle">
+  <section class="cost" data-theme="dark" id="math" aria-labelledby="costTitle">
     <div class="cost-grid">
       <div class="cost-copy">
         <h2 id="costTitle">A missed call rarely calls back. <em>They call the next business.</em></h2>
         <p class="lede">When you're on a job, with a patient, or closed for the night, the phone still rings. Run your own numbers: this is what unanswered calls can quietly cost.</p>
-        <ul class="problem-points">
+        <details class="fold" open><summary>Why it adds up</summary><ul class="problem-points">
           <li><span class="n">01</span><div><b>The lead is hottest in the first minute</b><span>Someone with a leaking water heater or a toothache is not leaving voicemails. They're dialing down the search results.</span></div></li>
           <li><span class="n">02</span><div><b>Follow-up slips when you're busy</b><span>Quotes, web inquiries, and “call me back” notes pile up exactly when business is good, and go cold.</span></div></li>
           <li><span class="n">03</span><div><b>Happy customers forget to review</b><span>The business with more recent 5-star reviews gets the next call, even if your work is better.</span></div></li>
-        </ul>
+        </ul></details>
       </div>
       <div class="calc panel" aria-label="Missed call cost calculator">
         <canvas class="drift" id="drift" aria-hidden="true"></canvas>
@@ -456,14 +456,16 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
   </section>
 
   <!-- HOW IT WORKS: one pinned scene -->
-  <section class="how" id="system" aria-labelledby="howTitle">
+  <section class="how" data-theme="how" id="system" aria-labelledby="howTitle">
     <div class="how-pin">
+      <canvas class="how-scene" id="howScene" aria-hidden="true"></canvas>
       <div class="how-top">
         <h2 id="howTitle">Your AI receptionist, <em>on duty 24/7.</em></h2>
         <p class="lede">It works on the phone number you already use, and everything it does lands in one dashboard. Nothing for customers to install, nothing new for you to manage.</p>
       </div>
       <div class="how-track" aria-hidden="true"><i class="ht-line"></i><i class="ht-fill"></i><b class="ht-head"></b><span style="left:0">01</span><span style="left:50%">02</span><span style="left:100%">03</span></div>
-      <div class="how-stage">
+      <p class="swipe-hint" aria-hidden="true">Swipe through the three steps <span>→</span></p>
+      <div class="how-stage" tabindex="0" role="group" aria-label="The three steps, scroll sideways">
         <article class="how-step" data-step="1">
           <div class="how-text">
             <h3>It answers every call you can’t</h3>
@@ -518,7 +520,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
   </section>
 
   <!-- DASHBOARD -->
-  <section class="command" id="command" aria-labelledby="cmdTitle">
+  <section class="command" data-theme="light" id="command" aria-labelledby="cmdTitle">
     <div class="wrap">
       <h2 id="cmdTitle">Every lead, <em>one board.</em></h2>
       <p class="lede">Your home screen leads with your numbers: revenue, bookings and conversion. Below it sits the pipeline where every lead lives. New leads appear the second a call is missed. Drag a card to Booked when they commit, and to Completed when the work is done; on Growth, the review request then fires on its own. This showroom board uses clean sample data, so you can feel it before you log in.</p>
@@ -531,7 +533,8 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
 
       <div class="pipeline-wrap" aria-label="Sample lead pipeline board">
         <div class="pipeline-head"><b>Pipeline board</b><span>DEMO SHOWROOM EXAMPLE · SAMPLE DATA</span></div>
-        <div class="pipeline">
+        <p class="swipe-hint" aria-hidden="true">Swipe the board <span>→</span></p>
+        <div class="pipeline" tabindex="0" role="group" aria-label="Pipeline columns, scroll sideways">
           <div class="pipe-col">
             <h3>New Lead <em>2</em></h3><p class="total">$3,000 in this stage</p>
             <div class="job-card landing" id="landCard"><b>Roof leak repair</b><span>Roofing · Missed call, text-back sent</span><span class="val">$1,850</span><span class="tag">Just in</span></div>
@@ -559,7 +562,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
   </section>
 
   <!-- INDUSTRIES -->
-  <section class="ind" id="industries" aria-labelledby="indTitle">
+  <section class="ind" data-theme="light" id="industries" aria-labelledby="indTitle">
     <div class="ind-head">
       <h2 id="indTitle">Businesses where the phone is <em>the front door.</em></h2>
       <p class="lede">If you book, schedule, or take reservations, it fits.</p>
@@ -575,7 +578,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
   </section>
 
   <!-- BUILT YOUR WAY -->
-  <section class="way" aria-labelledby="wayTitle">
+  <section class="way" data-theme="light" aria-labelledby="wayTitle">
     <div class="wrap">
       <h2 id="wayTitle">Set up the way your business <em>actually runs.</em></h2>
       <p class="lede">No two shops run the same way, so the setup is not a template with your name pasted in. Tell us how you run your business and the system follows.</p>
@@ -588,7 +591,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
   </section>
 
   <!-- PROCESS -->
-  <section class="proc" aria-labelledby="procTitle">
+  <section class="proc" data-theme="light" aria-labelledby="procTitle">
     <div class="wrap">
       <h2 id="procTitle">Set up for you. <em>Yours to log into.</em></h2>
       <ol class="proc-line">
@@ -601,7 +604,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
   </section>
 
   <!-- PRICING -->
-  <section class="pricing" id="pricing">
+  <section class="pricing" data-theme="light" id="pricing">
     <div class="wrap">
       <h2>Catch the lead, or book the job.</h2>
       <p class="lede">Every plan starts with a 7-day free trial: we build your system, connect your number, and you watch it catch real calls for a week before the first monthly charge. We handle texting registration and run a live test call with you before go-live. Both plans include a dashboard login, with pipeline and inbox in one place.</p>
@@ -641,7 +644,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
   </section>
 
   <!-- FAQ -->
-  <section >
+  <section data-theme="light">
     <div class="wrap faq-grid">
       <div><h2>What owners usually ask.</h2><p class="lede">Anything else, bring it to the audit call, that's what it's for.</p></div>
       <div>
@@ -656,7 +659,7 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
   </section>
 
   <!-- BOOK -->
-  <section class="contact" id="book">
+  <section class="contact" data-theme="light" id="book">
     <div class="wrap contact-grid">
       <div>
         <h2>See what your missed calls are costing you.</h2>
@@ -688,10 +691,10 @@ footer{border-top:1px solid var(--line);padding:38px 0 calc(38px + max(env(safe-
   </section>
 </main>
 
-<footer>
+<footer data-theme="dark">
   <div class="wrap">
     <div class="foot">
-      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">M</span><span>MORVEX<small>TECH</small></span><span class="sr-only"> home</span></a>
+      <a class="brand" href="#top"><svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M2 25C10 18.5 22 18.5 30 25" stroke="currentColor" stroke-width="1.5"/><path d="M16 21.2V10" stroke="currentColor" stroke-width="1.5"/><rect x="13.6" y="4.6" width="4.8" height="4.8" fill="#ffb02e" stroke="currentColor" stroke-width=".8"/></svg><span class="brand-word">Morvex<small>TECH</small></span><span class="sr-only"> home</span></a>
       <nav aria-label="Footer"><a href="#live-demo">Live demo</a><a href="#math">The math</a><a href="#system">How it works</a><a href="#command">Dashboard</a><a href="#pricing">Pricing</a><a href="#book">Book a call</a></nav>
     </div>
     <div class="foot-legal"><span>© 2026 Morvex Group LLC. All rights reserved. · <a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms of Service</a></span><span>Your AI receptionist for local businesses · Serving the United States</span></div>
@@ -709,7 +712,7 @@ try{
 }catch(e){document.querySelectorAll(".reveal").forEach(function(el){el.classList.add("in");});}
 /* Calculator */
 var missed=document.getElementById("missed"),jobValue=document.getElementById("jobValue"),closeRate=document.getElementById("closeRate");
-function calc(){var m=+missed.value,v=+jobValue.value,c=+closeRate.value;document.getElementById("missedOut").textContent=m+(m===1?" call":" calls");document.getElementById("jobOut").textContent=money(v);document.getElementById("closeOut").textContent=c+"%";var monthly=m*4.33*v*(c/100);document.getElementById("monthlyLoss").innerHTML=money(monthly)+'<span style="font-size:1rem;font-weight:600;color:var(--muted)"> / month</span>';document.getElementById("yearlyLoss").textContent=money(monthly*12)+" a year";var jobs=Math.max(1,Math.ceil(500/v));document.getElementById("breakeven").textContent=jobs+(jobs===1?" job":" jobs");}
+function calc(){var m=+missed.value,v=+jobValue.value,c=+closeRate.value;document.getElementById("missedOut").textContent=m+(m===1?" call":" calls");document.getElementById("jobOut").textContent=money(v);document.getElementById("closeOut").textContent=c+"%";var monthly=m*4.33*v*(c/100);document.getElementById("monthlyLoss").innerHTML=money(monthly)+'<span class="per"> / month</span>';document.getElementById("yearlyLoss").textContent=money(monthly*12)+" a year";var jobs=Math.max(1,Math.ceil(500/v));document.getElementById("breakeven").textContent=jobs+(jobs===1?" job":" jobs");}
 [missed,jobValue,closeRate].forEach(function(el){el.addEventListener("input",calc);});calc();
 /* Mobile menu */
 var navToggle=document.getElementById("navToggle"),navLinks=document.getElementById("navLinks");
@@ -762,6 +765,7 @@ form.addEventListener("submit",function(e){
 <script src="/vendor/gsap.min.js" defer></script>
 <script src="/vendor/ScrollTrigger.min.js" defer></script>
 <script src="/js/hero.js" defer></script>
+<script src="/js/scenes.js" defer></script>
 <script src="/js/story.js" defer></script>
 </body>
 </html>
