@@ -744,3 +744,5 @@ header,header .brand,header .nav-links a,header .nav-cta,header .nav-toggle .bar
 /* Footer brand logo (PR: footer logo + contact line) */
 .foot .brand-logo{height:44px;width:auto;display:block}
 .foot-contact a{white-space:nowrap}
+.foot-note{margin:10px 0 0;font-size:.8rem;line-height:1.5;color:var(--bone-dim);max-width:76ch}
+.foot-note a{color:inherit;text-decoration:underline;text-underline-offset:3px}
