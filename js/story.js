@@ -173,17 +173,25 @@
     function setCard(sub, tag) { var sp = $$("span", card); sp[0].textContent = sub; $(".tag", card).textContent = tag; }
     if (reduce || !hasGsap) return;
     var g = window.gsap, started = false;
-    /* The card changes column twice, so some column ends one card taller. Reserve that height now so nothing below moves later. */
+    /* The two places the card moves to, in order: [column, sub-line, tag]. */
+    var HOPS = [[1, "Roofing · Customer replied, details collected", "In conversation"], [2, "Roofing · Inspection booked, reminders on", "Booked"]];
+    /* Reserve the tallest the board will ever be, so nothing below moves later. Put the card in each place for a moment and
+       measure the whole board: with two columns across, a taller card in either row makes the board taller. */
     function reserve() {
       pipe.style.minHeight = "";
-      var ch = card.offsetHeight + 48, tallest = 0;
-      cols.forEach(function (c) { var h = c.offsetHeight - (c.contains(card) ? card.offsetHeight : 0); if (h > tallest) tallest = h; });
-      pipe.style.minHeight = Math.ceil(tallest + ch) + "px";
+      var home = card.parentNode, after = card.nextSibling, sub = $$("span", card)[0].textContent, tag = $(".tag", card).textContent, tallest = pipe.offsetHeight;
+      HOPS.forEach(function (h) {
+        cols[h[0]].insertBefore(card, $(".total", cols[h[0]]).nextSibling); setCard(h[1], h[2]);
+        tallest = Math.max(tallest, pipe.offsetHeight);
+      });
+      home.insertBefore(card, after); setCard(sub, tag);
+      pipe.style.minHeight = Math.ceil(tallest) + "px";
     }
     reserve();
     var rt; function reserveSoon() { clearTimeout(rt); rt = setTimeout(function () { if (!started) reserve(); }, 200); }
     window.addEventListener("resize", reserveSoon);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(reserveSoon);
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", reserveSoon);   // the web fonts can arrive after "ready"
     if (card.getBoundingClientRect().top > window.innerHeight) card.style.opacity = 0;
     function flip(change, dur) {
       var all = $$(".job-card", pipe), before = all.map(function (c) { return c.getBoundingClientRect(); });
@@ -204,7 +212,7 @@
     near(wrap, "0px 0px -38% 0px", function () {
       if (started) return; started = true;
       var wr = wrap.getBoundingClientRect(), cr = card.getBoundingClientRect(), hidden = card.style.opacity === "0";
-      function run() { g.delayedCall(0.9, function () { hop(1, "Roofing · Customer replied, details collected", "In conversation", function () { g.delayedCall(0.8, function () { hop(2, "Roofing · Inspection booked, reminders on", "Booked"); }); }); }); }
+      function run() { g.delayedCall(0.9, function () { hop(HOPS[0][0], HOPS[0][1], HOPS[0][2], function () { g.delayedCall(0.8, function () { hop(HOPS[1][0], HOPS[1][1], HOPS[1][2]); }); }); }); }
       if (!hidden) { run(); return; }
       var dot = document.createElement("i");
       dot.setAttribute("aria-hidden", "true");

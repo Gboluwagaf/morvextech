@@ -13,7 +13,7 @@ Morvex Tech (Morvex Group LLC, Atlanta) sells an AI receptionist to local busine
 `security-reviewer` also runs on any PR that touches the form, scripts, outside services or privacy wording, and does a full review once a month. It does not run on small wording changes. Its findings go to `.morvex/SECURITY.md` (private); a public PR says only that the review was done.
 
 ## Current offer (as live on morvextech.com; changes only when the owner says so)
-- **Starter $99 / month.** No setup fee. Instant text-back on every missed call (booking link or custom message); caller replies and owner alerts; tracked-lead pipeline; own dashboard; number connected, texting registration handled; live test call before go-live; includes 300 texts a month. The owner replies to callers personally.
+- **Starter $99 / month.** No setup fee. Instant text-back on every missed call (carrying the owner's existing booking link, such as Acuity, Square or Booksy, or a custom message); caller replies and owner alerts; tracked-lead pipeline; own dashboard; number connected, texting registration handled; live test call before go-live; includes 300 texts a month. The owner replies to callers personally.
 - **Growth $199 / month.** No setup fee. Everything in Starter, plus AI text conversations (replies, answers common questions, collects details); automated follow-up until they reply, book or opt out; self-booking calendar with confirmations and reminders; 200 minutes of AI voice answering a month; Google review requests after every completed job; invoicing and card payment links; priority support and a monthly results report; includes 1,000 texts a month.
 - **AI text conversations, the calendar, review requests and AI voice answering are Growth only.**
 - **Free trial:** every plan starts with a 7-day free trial, which begins at activation, once the system is live. Cancel during it and pay nothing.
@@ -23,10 +23,12 @@ Morvex Tech (Morvex Group LLC, Atlanta) sells an AI receptionist to local busine
 - Calculator defaults: 10 missed calls a week, $450 job, 30% share: $5,846 a month, $70,146 a year, 1 job covers a month of Growth. `tests/calc.js` guards these.
 
 ## Notices that must not change without the owner (word for word)
-- Next to (470) 470-4659: "By calling, you will speak with an automated AI receptionist. Calls may be recorded and transcribed to run the demo. If you book an audit call, you may receive confirmation and reminder messages about that booking. Msg & data rates may apply. Reply STOP to opt out."
-- Form: "Optional: I agree to receive text messages from Morvex Tech ... Reply STOP to opt out or HELP for help. Consent is not a condition of any purchase." The box is unchecked by default.
+- Next to (470) 470-4659, required in full beside both call buttons (the live demo section and the voice section): "By calling, you will speak with an automated AI receptionist. Calls may be recorded and transcribed to run the demo. If you book an audit call, you may receive confirmation and reminder messages about that booking. If you ask for a booking link, we may text it to the number you called from. Msg & data rates may apply. Reply STOP to opt out." The shorter mentions of the number in the FAQ and pricing note stay as they are.
+- Under the (470) 229-0449 call button (live demo section): "By calling, you agree to receive automated demo texts, including a confirmation and reminders if you book. Msg & data rates may apply. Reply STOP to opt out."
+- Form: "Optional: I agree to receive text messages from Morvex Tech at the phone number above about my audit-call request, such as scheduling and follow-ups. Message frequency varies. Msg & data rates may apply. Reply STOP to opt out or HELP for help. Consent is not a condition of any purchase." The box is unchecked by default.
 - Footer: "(470) 229-0449 is also our live demo line. If we miss your call, you may get automated texts. Msg & data rates may apply. Reply STOP to opt out."
 - The wording of `privacy.html` and `terms.html`.
+- On the page, the notices beside the two numbers and in the footer are followed by a "See our Privacy Policy." link.
 
 ## Claims not allowed yet
 - Invented reviews, clients, testimonials, statistics, results or integrations. Keep the "Sample data" and "Example" labels.

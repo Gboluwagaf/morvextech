@@ -236,6 +236,13 @@ The first screen paints the headline and buttons and the still hero image. Nothi
   the waveform, the cost chart, the dashboard card (replaces a ScrollTrigger), and the industry pictures. The signal line
   and menu theme are always on.
 
+### Dashboard height and phone menu order (December 2026)
+- The dashboard's new lead card moves from New Lead to Contacted to Booked. `board()` in `story.js` reserves the board's height
+  first by putting the card (with each stage's text) in each column and measuring the whole `.pipeline`. Adding up one column
+  is not enough: between 701 and 900px the board is two columns by two, so the page grew about 137px when the card moved.
+- At 820px and below, the inline script in `index.html` moves `#navLinks` after `#navToggle` in the page, so Tab goes from the
+  button into the open menu. Above 820px it sits before "Book a call", as written in the HTML. `tests/menu.js` checks both fixes.
+
 ## Tests added or changed
 - `tests/scroll.js`: steps down the page at 390, 1366, 1440 and 1840px; fails if the scroll position does not follow, if any
   section, heading or card stays still while the page scrolls (menu bar, signal line and industry picture allowed), if anything
