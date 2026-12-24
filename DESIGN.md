@@ -221,7 +221,7 @@ picture (sticky, beside its list).
 ### AI voice is easy to find
 Hero intro mentions it; a text link under the hero buttons ("Hear our AI answer: (470) 470-4659") goes to `#voice-addon`, not
 the phone, so the recording notice is seen first; the menu has "AI voice" after "How it works"; the live-demo heading is
-"Talk to our AI. It answers live."; both plan cards end with a separate row (dashed rule, small label): "Not on Starter" and "Voice overage"; the single add-on line under the cards is removed; the FAQ has "Can it
+"Talk to our AI. It answers live."; both plan cards end with a separate row (dashed rule, small label): "Not on Starter" and "Extra voice minutes"; the single add-on line under the cards is removed; the FAQ has "Can it
 answer the phone and talk?"; the meta, Open Graph and Twitter descriptions mention AI voice answering as included on Growth.
 
 ### Smoother loading
