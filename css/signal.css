@@ -360,7 +360,17 @@ a{text-decoration-thickness:1px;text-underline-offset:3px}
 .way-grid h3{font-size:clamp(1.5rem,2.4vw,2.4rem);margin:0 0 10px}
 .way-grid p{color:var(--bone-dim);margin:0;max-width:40ch}
 .answer-note{color:var(--bone-dim);margin:clamp(20px,2.6vw,34px) 0 0;max-width:68ch}
-.answer-note a{color:inherit;text-underline-offset:3px}
+.way-grid .way-eg{margin-top:14px;padding-left:12px;border-left:3px solid var(--af);font-size:.95em}
+.way-eg b,.fit-list b{display:block;color:var(--bone)}
+.fit-title{font-size:clamp(1.5rem,2.4vw,2.4rem);margin:clamp(34px,4.4vw,60px) 0 14px}
+.fit-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:0 clamp(24px,3vw,48px)}
+.fit-list li{padding:14px 0;border-top:1px solid var(--line);color:var(--bone-dim)}
+.fit-call{display:flex;align-items:center;justify-content:space-between;gap:24px 48px;margin-top:clamp(28px,3.6vw,48px);padding-top:clamp(22px,2.6vw,34px);border-top:1px solid var(--line-strong)}
+.fit-call h3{font-size:clamp(1.5rem,2.4vw,2.4rem);margin:0 0 10px}
+.fit-call p{margin:0;max-width:62ch;color:var(--bone-dim)}
+.fit-call .btn{flex:none}
+@media (max-width:900px){.fit-list{grid-template-columns:1fr 1fr}.fit-call{flex-direction:column;align-items:flex-start}}
+@media (max-width:560px){.fit-list{grid-template-columns:1fr}.fit-list li{padding:11px 0}.fit-call .btn{width:100%;text-align:center}}
 @media (max-width:900px){.way-grid{grid-template-columns:1fr}.way-grid>div+div{padding-left:0;border-left:0;border-top:1px solid var(--line);margin-top:20px}}
 
 /* ---------- 7. process ---------- */
