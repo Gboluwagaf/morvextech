@@ -1,7 +1,6 @@
 /* Every page at all six widths: no sideways scroll, no console errors or outside requests, scrolling never holds,
    keyboard reaches everything, readable contrast; plus /book/. BASE=http://127.0.0.1:8765 node tests/pages.js */
 const { assert, WIDTHS, open, overflow, test, run } = require("./helpers");
-const CALENDAR = "https://api.leadconnectorhq.com/widget/booking/mkz1jHFEa2I9vKbXh2DO";
 
 /* wheel down and back up; every turn must move the page until it reaches the end */
 async function scrolls(page, width) {
@@ -123,10 +122,11 @@ run(async browser => {
     assert.deepStrictEqual(await t.page.evaluate(() => [getComputedStyle(document.documentElement).scrollBehavior, getComputedStyle(document.getElementById("bar")).transitionDuration]), ["auto", "0s"]);
     await t.context.close();
   });
-  await test("/book/ still sends people to the booking calendar (the calendar itself is never opened)", async () => {
+  await test("/book/ sends old links to the homepage", async () => {
     const t = await open(browser, { path: "/book/" });
-    for (let i = 0; i < 40 && !t.outside.length; i++) await t.page.waitForTimeout(100);
-    assert.strictEqual(t.outside[0], CALENDAR);
+    await t.page.waitForURL(u => u.pathname === "/", { timeout: 5000 });
+    assert.strictEqual(await t.page.locator("h1").textContent(), "We text back the calls you miss.");
+    assert.deepStrictEqual(t.outside, []);
     await t.context.close();
   });
 });
