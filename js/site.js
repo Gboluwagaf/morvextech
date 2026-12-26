@@ -174,10 +174,13 @@
 
   /* sending */
   function payload() {
-    var p = PLANS[state.plan], sms = $("sms").checked, lines = [
+    var p = PLANS[state.plan], sms = $("sms").checked;
+    var billing = state.year ? "Yearly" : "Monthly";
+    var price = state.year ? p.year + " a year" : p.first + " a month for the first 3 months, then " + p.then + " a month";
+    var lines = [
       "Plan: " + p.name,
-      "Billing: " + (state.year ? "Yearly" : "Monthly"),
-      "Price shown: " + (state.year ? p.year + " a year" : p.first + " a month for the first 3 months, then " + p.then + " a month"),
+      "Billing: " + billing,
+      "Price shown: " + price,
       "Business phone: " + usPhone(val("line")),
       "Website: " + (val("web") || "needs a page"),
       "Bookings: " + BOOKINGS[state.booking]
@@ -186,6 +189,9 @@
     return {
       name: val("name"), business: val("biz"), email: val("email"), phone: usPhone(val("mobile")),
       type: "Self-service signup", message: lines.join("\n"),
+      /* the same answers again, one field each, so HighLevel can file them. Blank when not given. */
+      signup_plan: p.name, billing_interval: billing, price_shown: price, business_phone: usPhone(val("line")),
+      website: val("web"), booking_method: BOOKINGS[state.booking], booking_link: state.booking === 1 ? val("link") : "",
       sms_consent: sms,
       sms_consent_text: sms ? $("smsText").textContent : "",
       consent_timestamp: sms ? new Date().toISOString() : "",
