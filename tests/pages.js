@@ -95,6 +95,20 @@ run(async browser => {
     assert.deepStrictEqual(out, []);
     await t.context.close();
   });
+  for (const path of ["/", "/privacy.html", "/terms.html"]) {
+    await test(`${path} header at 320: one row normally; with the text doubled nothing overlaps or runs off`, async () => {
+      const t = await open(browser, { width: 320, path });
+      const boxes = () => t.page.evaluate(() => [".brand", ".top .btn"].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; }).concat(innerWidth));
+      let [a, b] = await boxes();
+      assert.ok(a.r <= b.l && a.t < b.b && b.t < a.b, "not one row");
+      await t.page.evaluate(() => { const els = [...document.querySelectorAll(".top, .top *")], sizes = els.map(e => parseFloat(getComputedStyle(e).fontSize)); els.forEach((e, i) => { e.style.fontSize = sizes[i] * 2 + "px"; }); });
+      let w; [a, b, w] = await boxes();
+      assert.ok(a.r <= b.l || a.b <= b.t, "overlap " + JSON.stringify([a, b]));
+      assert.ok(a.r <= w && b.r <= w && a.l >= 0 && b.l >= 0, "off screen " + JSON.stringify([a, b]));
+      assert.ok(await t.page.evaluate(() => { const e = document.querySelector(".brand"); return e.scrollWidth <= e.clientWidth + 1; }), "name spills out of its box");
+      await t.context.close();
+    });
+  }
   await test("/#book opens at the signup, below the header", async () => {
     for (const width of WIDTHS) {
       const t = await open(browser, { width, path: "/#book" });

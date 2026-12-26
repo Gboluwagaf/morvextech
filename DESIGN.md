@@ -38,6 +38,7 @@ Steps: business; how they take bookings; what callers get, plus email; plan; nam
 - Errors show under the field they belong to (the bookings message sits above the four choices). The first
   problem and its field are scrolled into view below the header. Every step is checked again before sending.
 - After a failed send, focus moves to the failure message.
+- Tabbing to a control in the form scrolls it fully onto the screen. Mouse and touch are left alone.
 - A plan or monthly/yearly choice on the pricing cards carries into step 4.
 - "Sign up" sends one `POST` (JSON) to the HighLevel webhook with `name`, `business`, `email`, `phone`
   (+1 and 10 digits), `type` ("Self-service signup"), `message` (plain lines: plan, billing, price shown,

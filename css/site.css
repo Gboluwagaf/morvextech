@@ -26,8 +26,8 @@ h3{font-size:24px;line-height:1.2;letter-spacing:-.02em;font-weight:600}
 
 /* header */
 .top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line-soft)}
-.top-row{max-width:1200px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding-top:12px;padding-bottom:12px}
-.brand{display:flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;font-weight:700;font-size:20px;letter-spacing:-.02em;white-space:nowrap}
+.top-row{max-width:1200px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 6px;padding-top:12px;padding-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;font-weight:700;font-size:20px;letter-spacing:-.02em;min-width:auto}
 .brand svg{flex:none}
 .nav{display:flex;gap:32px;font-size:16px;font-weight:500}
 .nav a{text-decoration:none;padding:10px 0}

@@ -76,7 +76,7 @@ run(async browser => {
           assert.deepStrictEqual(await overflow(t.page), []);
           const terms = await t.page.locator("#terms").textContent(), [first, then, year] = TERMS[o.plan];
           assert.ok(o.year ? terms.includes(year) && terms.includes("renews each year") : terms.includes("is " + first + ",") && terms.includes(then + " a month"), terms);
-          assert.ok(terms.endsWith(" To cancel, email hello@morvextech.com."), terms);
+          assert.ok(terms.endsWith(" To cancel, email hello@morvextech.com. Your plan runs to the end of the period you paid for."), terms);
           await submit(t, keys);
           await done(t.page);
           assert.strictEqual(t.sent.length, 1, "requests: " + t.sent.length);
@@ -229,6 +229,31 @@ run(async browser => {
       await t.context.close();
     });
   }
+  await test("keyboard at 320x568: every control tabbed to is fully on screen, both ways", async () => {
+    const t = await open(browser, { width: 320, height: 568 }), { page } = t;
+    const still = () => page.evaluate(() => new Promise(done => { let last = -1, n = 0; const f = () => { n = scrollY === last ? n + 1 : 0; last = scrollY; n > 12 ? done() : requestAnimationFrame(f); }; f(); }));
+    const problems = [], seen = [];
+    const walk = async (key, until) => {
+      for (let i = 0; i < 30; i++) {
+        await page.keyboard.press(key); await still();
+        const r = await page.evaluate(() => { const e = document.activeElement, b = e.getBoundingClientRect(); return { id: e.id || e.textContent.trim().slice(0, 20), top: b.top, bottom: b.bottom, header: document.querySelector(".top").getBoundingClientRect().bottom, screen: innerHeight }; });
+        seen.push(r.id);
+        if (!(r.top >= r.header && r.bottom <= r.screen)) problems.push(`${key} to ${r.id}: ${Math.round(r.top)} to ${Math.round(r.bottom)}, visible ${Math.round(r.header)} to ${r.screen}`);
+        if (r.id === until) return;
+      }
+      problems.push("never reached " + until);
+    };
+    const enter = async () => { await page.keyboard.press("Enter"); await still(); };
+    await page.focus(".top .btn"); await page.keyboard.press("Enter"); await still();
+    await page.focus("#biz"); await page.keyboard.type("Peach Plumbing");
+    await walk("Tab", "line"); await page.keyboard.type("4705550142"); await walk("Tab", "next"); await enter();
+    await walk("Tab", "I have a booking lin"); await page.keyboard.press("Space"); await walk("Tab", "link"); await walk("Tab", "next"); await walk("Shift+Tab", "link"); await walk("Tab", "next"); await enter();
+    await walk("Tab", "email"); await page.keyboard.type("owner@example.com"); await walk("Tab", "next"); await enter();
+    await walk("Tab", "next"); await enter();
+    await walk("Tab", "name"); await walk("Tab", "mobile"); await walk("Tab", "next"); await walk("Shift+Tab", "name");
+    assert.deepStrictEqual(problems, []);
+    await t.context.close();
+  });
   await test("a plan and billing chosen on the homepage are pre-selected", async () => {
     const t = await open(browser), { page } = t;
     await page.click('.billing [data-billing="year"]');

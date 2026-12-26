@@ -51,7 +51,7 @@
     var p = PLANS[state.plan];
     return (state.year
       ? "Your first charge is " + p.year + ", on the day your texting goes live. It renews each year until you cancel."
-      : "Your first charge is " + p.first + ", on the day your texting goes live. After 3 months it’s " + p.then + " a month until you cancel.") + " To cancel, email hello@morvextech.com.";
+      : "Your first charge is " + p.first + ", on the day your texting goes live. After 3 months it’s " + p.then + " a month until you cancel.") + " To cancel, email hello@morvextech.com. Your plan runs to the end of the period you paid for.";
   }
   function paint() {
     var key = state.year ? "data-year" : "data-month";
@@ -115,17 +115,27 @@
     });
     return first;
   }
-  /* after a failed check: put the first problem and its field on screen, below the sticky header, moving no further than needed */
+  /* scroll no further than needed to put this stretch of the page below the sticky header and above the bottom edge */
+  function fit(top, bottom) {
+    var min = document.querySelector(".top").getBoundingClientRect().bottom + 8;
+    var max = (window.visualViewport ? window.visualViewport.height : window.innerHeight) - 8;
+    var by = top < min ? top - min : bottom > max ? Math.min(bottom - max, top - min) : 0;
+    if (by) window.scrollBy(0, by);
+  }
+  /* keyboard only: a browser leaves a half-visible field where it is when Tab reaches it. Clicks are left alone. */
+  form.addEventListener("keyup", function (e) {
+    if (e.key !== "Tab" || !form.contains(document.activeElement)) return;
+    var r = document.activeElement.getBoundingClientRect();
+    fit(r.top, r.bottom);
+  });
+  /* after a failed check: put the first problem and its field on screen */
   function reveal(el) {
     var input = el.tagName === "INPUT", btn = input ? el : el.querySelector("button");
     btn.focus({ preventScroll: true });
     var top, bottom;
     if (input) { var f = el.closest(".field").getBoundingClientRect(); top = f.top; bottom = f.bottom; }
     else { top = $(el.id + "-err").getBoundingClientRect().top; bottom = btn.getBoundingClientRect().bottom; }
-    var min = document.querySelector(".top").getBoundingClientRect().bottom + 8;
-    var max = (window.visualViewport ? window.visualViewport.height : window.innerHeight) - 8;
-    var by = top < min ? top - min : bottom > max ? Math.min(bottom - max, top - min) : 0;
-    if (by) window.scrollBy(0, by);
+    fit(top, bottom);
   }
   ["biz", "line", "email", "name", "mobile"].forEach(function (id) {
     $(id).addEventListener("input", function () { if ($(id).getAttribute("aria-invalid")) setError(id, ""); });
