@@ -28,6 +28,7 @@ const FOOT = "(470) 229-0449 is also our live demo line. If we miss your call, y
 const calls = n => (index.match(new RegExp('href="tel:\\+1' + n + '"', "g")) || []).length;
 ok("AI-line notice beside every call button for (470) 470-4659", calls("4704704659") === 2 && count(AI) === 2, calls("4704704659") + " buttons, " + count(AI) + " notices");
 ok("demo-texting notice under (470) 229-0449", calls("4702290449") === 1 && count(DEMO) === 1);
+ok("texting notice under the text button", (index.match(/href="sms:\+14702290449"/g) || []).length === 1 && index.includes("By texting, you agree to receive automated replies from our AI, including a confirmation and reminders if you book. Msg &amp; data rates may apply. Reply STOP to opt out."));
 ok("form consent wording, word for word", count(SMS) === 1);
 ok("footer notice on all three pages", ["index.html", "privacy.html", "terms.html"].every(f => plain(read(f)).includes(FOOT)));
 const box = (index.match(/<input id="sms"[^>]*>/) || [""])[0];
