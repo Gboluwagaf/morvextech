@@ -52,7 +52,10 @@ function expected(o) {
   const lines = ["Plan: " + ["Starter", "Growth"][o.plan], "Billing: " + (o.year ? "Yearly" : "Monthly"), "Price shown: " + PRICE[o.plan][o.year ? 1 : 0],
     "Business phone: +14705550142", "Website: " + (o.site ? "peach.example.com" : "needs a page"), "Bookings: " + BOOKINGS[o.book]];
   if (o.book === 1) lines.push("Booking link: " + (o.link ? "https://book.example.com/peach" : "will add later"));
-  return { name: "Sam Peach", business: "Peach Plumbing", email: "owner@example.com", phone: "+14705550188", type: "Self-service signup", message: lines.join("\n"), sms_consent: !!o.sms, sms_consent_text: o.sms ? SMS : "" };
+  return { name: "Sam Peach", business: "Peach Plumbing", email: "owner@example.com", phone: "+14705550188", type: "Self-service signup", message: lines.join("\n"),
+    signup_plan: ["Starter", "Growth"][o.plan], billing_interval: o.year ? "Yearly" : "Monthly", price_shown: PRICE[o.plan][o.year ? 1 : 0], business_phone: "+14705550142",
+    website: o.site ? "peach.example.com" : "", booking_method: BOOKINGS[o.book], booking_link: o.book === 1 && o.link ? "https://book.example.com/peach" : "",
+    sms_consent: !!o.sms, sms_consent_text: o.sms ? SMS : "" };
 }
 function checkPayload(sent, o, url) {
   const { consent_timestamp, page_url, ...rest } = sent.body;
