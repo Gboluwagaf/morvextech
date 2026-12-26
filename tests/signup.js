@@ -7,6 +7,8 @@ const SMS = "Optional: I agree to receive text messages from Morvex Tech at the 
 const PRICE = [["$29 a month for the first 3 months, then $39 a month", "$390 a year"], ["$59 a month for the first 3 months, then $79 a month", "$790 a year"]];
 const TERMS = [["$29", "$39", "$390"], ["$59", "$79", "$790"]];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+/* resolves once the scroll position has not changed for a dozen frames (the page scrolls smoothly) */
+const still = page => page.evaluate(() => new Promise(done => { let last = -1, n = 0; const f = () => { n = scrollY === last ? n + 1 : 0; last = scrollY; n > 12 ? done() : requestAnimationFrame(f); }; f(); }));
 const shown = (page, sel) => page.locator(sel).isVisible();
 const step = page => page.locator("#stepCount").textContent();
 
@@ -97,6 +99,7 @@ run(async browser => {
     assert.strictEqual(await t.page.locator("#next").isEnabled(), true);
     assert.strictEqual(await t.page.locator("#next").textContent(), "Sign up");
     assert.strictEqual(await t.page.evaluate(() => document.activeElement.id), "fail", "focus lost after the failed send");
+    await still(t.page);
     const box = await t.page.locator("#fail").boundingBox();
     assert.ok(box.y >= 69 && box.y + box.height <= t.page.viewportSize().height + 1, "failure message off screen");
     assert.deepStrictEqual(await answers(t.page), before, "answers lost");
@@ -195,7 +198,6 @@ run(async browser => {
   for (const [width, height] of [[320, 568], [390, 664], [390, 740], [390, 844], [844, 390], [1366, 650]]) {
     await test(`errors are on screen below the header at ${width}x${height}, on every step`, async () => {
       const t = await open(browser, { width, height }), { page } = t;
-      const still = () => page.evaluate(() => new Promise(done => { let last = -1, n = 0; const f = () => { n = scrollY === last ? n + 1 : 0; last = scrollY; n > 12 ? done() : requestAnimationFrame(f); }; f(); }));
       const problems = [];
       const check = async (n, errId, fieldSel) => {
         for (const from of ["button at the bottom of the screen", "label under the header"]) {
@@ -206,7 +208,7 @@ run(async browser => {
             else scrollBy({ top: document.querySelector(fieldSel).getBoundingClientRect().top - document.querySelector(".top").offsetHeight - 2, behavior: "instant" });
           }, [from, fieldSel]);
           if (from.startsWith("button")) await page.click("#next"); else await page.evaluate(() => document.getElementById("signup").requestSubmit());
-          await still();
+          await still(page);
           const r = await page.evaluate(([errId, fieldSel]) => {
             const box = e => e.getBoundingClientRect(), err = box(document.getElementById(errId)), input = document.querySelector(fieldSel);
             const label = input.id ? box(document.querySelector(`label[for="${input.id}"]`)) : err;
@@ -231,11 +233,10 @@ run(async browser => {
   }
   await test("keyboard at 320x568: every control tabbed to is fully on screen, both ways", async () => {
     const t = await open(browser, { width: 320, height: 568 }), { page } = t;
-    const still = () => page.evaluate(() => new Promise(done => { let last = -1, n = 0; const f = () => { n = scrollY === last ? n + 1 : 0; last = scrollY; n > 12 ? done() : requestAnimationFrame(f); }; f(); }));
     const problems = [], seen = [];
     const walk = async (key, until) => {
       for (let i = 0; i < 30; i++) {
-        await page.keyboard.press(key); await still();
+        await page.keyboard.press(key); await still(page);
         const r = await page.evaluate(() => { const e = document.activeElement, b = e.getBoundingClientRect(); return { id: e.id || e.textContent.trim().slice(0, 20), top: b.top, bottom: b.bottom, header: document.querySelector(".top").getBoundingClientRect().bottom, screen: innerHeight }; });
         seen.push(r.id);
         if (!(r.top >= r.header && r.bottom <= r.screen)) problems.push(`${key} to ${r.id}: ${Math.round(r.top)} to ${Math.round(r.bottom)}, visible ${Math.round(r.header)} to ${r.screen}`);
@@ -243,8 +244,8 @@ run(async browser => {
       }
       problems.push("never reached " + until);
     };
-    const enter = async () => { await page.keyboard.press("Enter"); await still(); };
-    await page.focus(".top .btn"); await page.keyboard.press("Enter"); await still();
+    const enter = async () => { await page.keyboard.press("Enter"); await still(page); };
+    await page.focus(".top .btn"); await page.keyboard.press("Enter"); await still(page);
     await page.focus("#biz"); await page.keyboard.type("Peach Plumbing");
     await walk("Tab", "line"); await page.keyboard.type("4705550142"); await walk("Tab", "next"); await enter();
     await walk("Tab", "I have a booking lin"); await page.keyboard.press("Space"); await walk("Tab", "link"); await walk("Tab", "next"); await walk("Shift+Tab", "link"); await walk("Tab", "next"); await enter();
