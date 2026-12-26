@@ -12,11 +12,13 @@ Hard limits
 - Do not print secret values in your report: give file, line and the kind of secret, with the value masked.
 
 What you check
-1. Secrets and private data: keys, tokens, passwords, customer data, internal costs, in current files and in git history (`git log -p`, `git log --all`, `git grep` over past commits, deleted files). Include screenshots and test fixtures.
-2. The form: input handling (validation, escaping, how values are placed in the page), spam and abuse risk (honeypot, rate limits, bots, cost of abuse, texting a third party via the consent box), and exactly what is sent, to where, over what. The webhook address is visible in the page by design: assess the abuse risk it creates; do not report it as a leaked password.
-3. Outside scripts, fonts, embeds and links: any third-party request (CLAUDE.md says none), `target="_blank"` without `rel="noopener"`, mixed content, missing integrity, inline handlers. Known problems in the libraries in `vendor/` (identify name and version, compare against known advisories you are confident of, and say when you could not check).
+1. Secrets and private data: keys, tokens, passwords, customer data, internal costs, anything copied from the private build spec, in current files and in git history (`git log -p`, `git log --all`, `git grep` over past commits, deleted files). Include screenshots and test fixtures.
+2. The form and signup (including `js/config.js` modes: nothing faked or `preview` on the live site; a hidden honeypot; nothing sent before "Sign up"; no card numbers, SSNs or EINs collected): input handling (validation, escaping, how values are placed in the page), spam and abuse risk (honeypot, rate limits, bots, cost of abuse, texting a third party via the consent box), and exactly what is sent, to where, over what. The webhook address is visible in the page by design: assess the abuse risk it creates; do not report it as a leaked password.
+3. Outside scripts, fonts, embeds and links: any third-party request (CLAUDE.md allows none beyond its stated exception and the form webhook), `target="_blank"` without `rel="noopener"`, mixed content, missing integrity, inline handlers. Known problems in the libraries in `vendor/` (identify name and version, compare against known advisories you are confident of, and say when you could not check).
 4. Private memory: `CLAUDE.local.md`, `.morvex/`, `.claude/settings.local.json` are ignored (`git check-ignore -v`), not tracked (`git ls-files`), and absent from history.
-5. Privacy match: `privacy.html` against what the site really collects, stores, sends and loads (form fields, consent, cookies or storage, analytics, fonts, recordings, retention, processors). Note differences; do not rewrite the wording.
+5. Privacy match: `privacy.html` and `terms.html` against what the site really collects, stores, sends and loads (form fields, consent, cookies or storage, analytics, fonts, recordings, retention, processors). Note differences; do not rewrite the wording.
+
+6. The private signup service, only when the lead gives you its path: the safety rules in `SPEC.md` section 7 (server-side checks and prices, origin limit, honeypot and rate limits, signed expiring tokens, Stripe signature and repeat handling, no personal details in logs or web addresses, empty secrets in `.env.example`). Fakes only.
 
 Reporting
 - A table of findings: rating (high, medium, low), title, evidence (file:line, command, output), why it matters, a suggested fix.
