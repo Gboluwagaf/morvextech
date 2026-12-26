@@ -254,6 +254,40 @@ run(async browser => {
     assert.deepStrictEqual(problems, []);
     await t.context.close();
   });
+  await test("phone numbers pasted with other dashes, slashes, spaces or invisible marks are accepted; others are not", async () => {
+    const good = ["404\u2013555\u20130112", "404\u2014555\u20140112", "404\u2012555\u22120112", "404/555/0112", "\u202d+1 (404) 555\u20110112\u202c", "\u200e(404)\u00a0555\u20100112\u200f",
+      "\u2066+1\u202f404\u2009555\uff0d0112\u2069", "\u200b \u200b+1 \u200b(404)\u200b 555 \u200b- \u200b0112 \u200b \u200b"];
+    const bad = ["404-555-011", "404-555-01123", "2 404 555 0112", "404-555-0112 ext 4", "404-CALL-NOW", "404\u2013555\u2013011a", "555-0112/555-0113", "404,555,0112", "\u202d\u202c"];
+    const t = await open(browser), { page } = t;
+    const invalid = async id => (await page.locator("#" + id).getAttribute("aria-invalid")) === "true";
+    const problems = [];
+    const tryAll = async (id, step) => {
+      for (const v of bad) { await page.fill("#" + id, v); await page.click("#next"); if (!(await invalid(id))) problems.push(id + " accepted " + JSON.stringify(v)); }
+      for (const v of good) {
+        await page.fill("#" + id, v); assert.strictEqual(await page.locator("#" + id).inputValue(), v, "value was cut");
+        if (id === "line") { await page.click("#next"); if ((await step_(page)) !== "Step 2 of 5") problems.push(id + " rejected " + JSON.stringify(v)); else await page.click("#back"); }
+      }
+    };
+    const step_ = step;
+    await page.fill("#biz", "Peach Plumbing");
+    await tryAll("line"); await page.click("#next"); await page.click('[data-book="0"]'); await page.click("#next");
+    await page.fill("#email", "owner@example.com"); await page.click("#next"); await page.click("#next");
+    await page.fill("#name", "Sam Peach");
+    await tryAll("mobile");
+    assert.deepStrictEqual(problems, []);
+    assert.strictEqual(t.sent.length, 0);
+    await t.context.close();
+    for (const v of good) {
+      const u = await open(browser), p = u.page;
+      await p.fill("#biz", "Peach Plumbing"); await p.fill("#line", v); await p.click("#next"); await p.click('[data-book="0"]'); await p.click("#next");
+      await p.fill("#email", "owner@example.com"); await p.click("#next"); await p.click("#next");
+      await p.fill("#name", "Sam Peach"); await p.fill("#mobile", v); await p.click("#next"); await done(p);
+      assert.strictEqual(u.sent.length, 1, JSON.stringify(v));
+      assert.strictEqual(u.sent[0].body.phone, "+14045550112", JSON.stringify(v));
+      assert.ok(u.sent[0].body.message.split("\n").includes("Business phone: +14045550112"), u.sent[0].body.message);
+      await u.context.close();
+    }
+  });
   await test("a plan and billing chosen on the homepage are pre-selected", async () => {
     const t = await open(browser), { page } = t;
     await page.click('.billing [data-billing="year"]');

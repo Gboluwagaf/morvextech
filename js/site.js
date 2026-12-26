@@ -80,9 +80,12 @@
 
   /* checks */
   function val(id) { return $(id).value.trim(); }
-  /* +1 and 10 digits, or null */
+  /* +1 and 10 digits, or null. Numbers pasted from contacts and web pages carry other dashes, slashes and
+     invisible direction marks, so those are tidied first. */
   function usPhone(v) {
-    if (!/^[+()\-.\s\d]+$/.test(v)) return null;
+    v = v.replace(/[\u00AD\u061C\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, "")
+      .replace(/[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]/g, "-").trim();
+    if (!/^[+()\-.\/\s\d]+$/.test(v)) return null;
     var d = v.replace(/\D/g, "");
     if (d.length === 11 && d.charAt(0) === "1") d = d.slice(1);
     if (d.length !== 10 || /^[01]/.test(d) || /^.{3}[01]/.test(d)) return null;
