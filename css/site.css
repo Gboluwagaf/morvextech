@@ -26,7 +26,7 @@ h3{font-size:24px;line-height:1.2;letter-spacing:-.02em;font-weight:600}
 
 /* header */
 .top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line-soft)}
-.top-row{max-width:1200px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 6px;padding-top:12px;padding-bottom:12px}
+.top-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 6px;padding-top:12px;padding-bottom:12px}
 .brand{display:flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;font-weight:700;font-size:20px;letter-spacing:-.02em;min-width:auto}
 .brand svg{flex:none}
 .nav{display:flex;gap:32px;font-size:16px;font-weight:500}
@@ -217,10 +217,17 @@ details p{margin:0 0 24px;max-width:600px;color:var(--text2)}
 .actions button:disabled{cursor:default;opacity:.7}
 .preview-flag{font-size:14px;color:var(--text2)}
 
+/* page not found */
+.lost{padding-top:clamp(72px,12vw,150px);padding-bottom:clamp(88px,14vw,180px)}
+.lost h1{font-size:clamp(40px,6vw,72px);line-height:1.04;letter-spacing:-.04em}
+.lost p{margin:18px 0 28px;color:var(--text2)}
+
 /* footer */
 .foot{padding-top:48px;padding-bottom:48px;font-size:15px;color:var(--text2)}
 .foot strong{color:var(--ink)}
 .foot-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px 48px}
+.foot-links{display:grid;justify-items:start;align-content:start;margin-top:-5px}
+.foot-links a{padding:5px 0}
 .foot-note{margin-top:28px!important;font-size:14px;line-height:1.5}
 
 /* privacy and terms */

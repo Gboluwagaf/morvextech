@@ -7,7 +7,7 @@ Morvex Tech (Morvex Group LLC, Atlanta) sells an AI receptionist to local busine
 - Where `SPEC.md` and `LAUNCH.md` differ about the live website, `LAUNCH.md` wins.
 - Website branch: `redesign-self-service`. `/welcome/` and `/cancel/` are **not** part of the website PR; they live in the private signup repo, not on a `signup-full` branch here.
 - The signup service and the client website template are built by `signup-engineer` in a separate private repo, never here. Nothing is deployed and no real keys are used.
-- The live site still shows the old design and offer until the website PR is merged.
+- The new website is live (merged December 26, 2026). Make changes on a new branch from `main`, not on `redesign-self-service`.
 
 ## Roles
 - **Bolu (owner)** approves prices, promises, wording of offers and every merge.

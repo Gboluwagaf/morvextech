@@ -1,4 +1,4 @@
-/* Fails if any CSS/JS version in index.html, privacy.html or terms.html is out of date.
+/* Fails if any CSS/JS version in index.html, privacy.html, terms.html or 404.html is out of date.
    Also proves the check can fail: it copies the site, edits a stylesheet and a script, and expects the copy to be rejected.
    Fix a failure with: node tools/version-assets.js */
 const { spawnSync } = require("child_process"), fs = require("fs"), os = require("os"), path = require("path");
@@ -7,7 +7,7 @@ const run = root => spawnSync(process.execPath, [tool, "--check"], { env: { ...p
 let fails = 0; const ok = (n, c, extra) => { console.log((c ? "PASS " : "FAIL ") + n + (c ? "" : "\n" + (extra || ""))); if (!c) fails++; };
 const real = run(repo); ok("versions are current", real.status === 0, real.stderr);
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ver-"));
-["index.html", "privacy.html", "terms.html"].forEach(f => fs.copyFileSync(path.join(repo, f), path.join(tmp, f)));
+["index.html", "privacy.html", "terms.html", "404.html"].forEach(f => fs.copyFileSync(path.join(repo, f), path.join(tmp, f)));
 ["css", "js"].forEach(d => fs.cpSync(path.join(repo, d), path.join(tmp, d), { recursive: true }));
 ok("copy is current", run(tmp).status === 0);
 fs.appendFileSync(path.join(tmp, "css/site.css"), "\n/* changed */\n");

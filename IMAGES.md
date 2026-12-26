@@ -2,9 +2,9 @@
 
 | File | Used | Alt text |
 |---|---|---|
-| `assets/photos/electrician-trim.jpg` | Beside the example conversation | An electrician in a yellow hard hat working on a wall panel |
-| `assets/photos/stylist.jpg` | "Customers book themselves" | A hair stylist laughing with a client in the chair |
-| `assets/photos/carpenter-clean.jpg` | "Keep the number you have" | A carpenter in an amber vest drilling into a wooden wall |
+| `assets/photos/electrician-trim-*.webp` | Beside the example conversation | An electrician in a yellow hard hat working on a wall panel |
+| `assets/photos/stylist-*.webp` | "Customers book themselves" | A hair stylist laughing with a client in the chair |
+| `assets/photos/carpenter-clean-*.webp` | "Keep the number you have" | A carpenter in an amber vest drilling into a wooden wall |
 
 The photos are free Unsplash photos. Never call the people in them customers, and never give them names or quotes.
 
