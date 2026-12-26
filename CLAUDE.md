@@ -5,7 +5,7 @@ Morvex Tech (Morvex Group LLC, Atlanta) sells an AI receptionist to local busine
 ## Current project: new website and self-service signup
 - The build package (`SPEC.md`, `LAUNCH.md`, the approved `design/` and `screens/`) is **private**. It lives in a read-only clone outside this project; the lead has the path in private notes and gives it to each agent. Never copy those files, their costs or their notes into this repo.
 - Where `SPEC.md` and `LAUNCH.md` differ about the live website, `LAUNCH.md` wins.
-- Website branch: `redesign-self-service`. `/welcome/` and `/cancel/` are **not** part of the website PR; they stay on a separate branch, `signup-full`.
+- Website branch: `redesign-self-service`. `/welcome/` and `/cancel/` are **not** part of the website PR; they live in the private signup repo, not on a `signup-full` branch here.
 - The signup service and the client website template are built by `signup-engineer` in a separate private repo, never here. Nothing is deployed and no real keys are used.
 - The live site still shows the old design and offer until the website PR is merged.
 
@@ -81,7 +81,7 @@ Check the private clone for review notes (the lead has the path) and reply on th
 - If something is unclear, ask the owner instead of guessing.
 
 ## Tests (run from the repo root; see each file's header)
-`node tests/versions.js`, `calc.js`, `hero.js`, `menu.js`, `focus.js`, `contrast.js`, `scroll.js`, `overlap.js` (slow), with `BASE=http://127.0.0.1:8765` and Playwright installed. `DESIGN.md` explains how the page is built. Some tests (calculator, hero, menu) belong to the old design; `web-engineer` replaces them with tests for the new one, including the launch checks. A test must also FAIL if preview mode is on while the page is marked ready for production.
+`node tests/mode.js` and `node tests/versions.js` (no browser), then `tests/pages.js` and `tests/signup.js` with `BASE=http://127.0.0.1:8765` and Playwright installed. `DESIGN.md` explains how the page is built. A test must also FAIL if preview mode is on while the page is marked ready for production.
 
 ## Memory
 Private notes live in `.morvex/` (STATUS.md, DECISIONS.md, LOG.md) and `CLAUDE.local.md`. They are git-ignored and never committed.

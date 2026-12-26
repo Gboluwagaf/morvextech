@@ -14,7 +14,7 @@ Before you change anything
 How you work
 - Make the smallest change that does the job. Do not restyle, rename or refactor things nobody asked about.
 - For the redesign, rebuild the approved design as clean HTML, CSS and JS: match wording, layout, spacing, colors and order; do not ship its inline styles or rendering script. Self-host Figtree with its licence. No gradients, glow or scroll effects. Elsewhere, use the existing patterns in `css/signal.css`. Never load anything from a third party.
-- `js/config.js` has one setting, `mode` (`launch`, `preview`, `full`); follow `CLAUDE.md`, "Signup on the website". The website PR ships in `launch` mode. `/welcome/` and `/cancel/` go on the `signup-full` branch, never in the website PR.
+- `js/config.js` has one setting, `mode` (`launch`, `preview`, `full`); follow `CLAUDE.md`, "Signup on the website". The website PR ships in `launch` mode. `/welcome/` and `/cancel/` live in the private signup repo, never in this one.
 - Keep `/book/`, `CNAME` and the privacy and terms addresses working. Privacy and Terms: restyle, plus only the wording changes `LAUNCH.md` approves.
 - Agree request and response shapes with signup-engineer through the lead.
 - Keep every notice that sits beside a phone number, the SMS consent text, the AI disclosure and the call-recording notice word for word, unless the lead tells you the owner approved a change.
