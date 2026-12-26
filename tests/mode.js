@@ -21,7 +21,7 @@ ok("live homepage has no noindex", !/noindex/i.test(index));
 const plain = s => s.replace(/<a [^>]*>|<\/a>/g, "").replace(/&amp;/g, "&").replace(/\s+/g, " ");
 const text = plain(index);
 const count = s => text.split(s).length - 1;
-const AI = "By calling, you will speak with an automated AI receptionist. Calls may be recorded and transcribed to run the demo. If you book an audit call, you may receive confirmation and reminder messages about that booking. If you ask for a booking link, we may text it to the number you called from. Msg & data rates may apply. Reply STOP to opt out. See our Privacy Policy.";
+const AI = "By calling, you will speak with an automated AI receptionist. Calls may be recorded and transcribed to run the demo. If you book, you may receive confirmation and reminder messages about that booking. If you ask for a booking link, we may text it to the number you called from. Msg & data rates may apply. Reply STOP to opt out. See our Privacy Policy.";
 const DEMO = "By calling, you agree to receive automated demo texts, including a confirmation and reminders if you book. Msg & data rates may apply. Reply STOP to opt out. See our Privacy Policy.";
 const SMS = "Optional: I agree to receive text messages from Morvex Tech at the phone number above about my request, such as scheduling and follow-ups. Message frequency varies. Msg & data rates may apply. Reply STOP to opt out or HELP for help. Consent is not a condition of any purchase.";
 const FOOT = "(470) 229-0449 is also our live demo line. If we miss your call, you may get automated texts. Msg & data rates may apply. Reply STOP to opt out. See our Privacy Policy.";
