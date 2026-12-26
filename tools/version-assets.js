@@ -6,22 +6,18 @@
      node tools/version-assets.js --check   change nothing; exit 1 and list what is out of date
      ROOT=/some/dir ...                     work on another copy of the site (used by the test)
 
-   The version is the first 8 hex characters of a SHA-256 of the file. js/hero.js imports Three.js by a versioned
-   path, so its version also covers vendor/three.module.min.js; the ?v= text inside hero.js is left out of its own
-   hash so the hash does not depend on itself. */
+   The version is the first 8 hex characters of a SHA-256 of the file. */
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
 const ROOT = path.resolve(process.env.ROOT || path.join(__dirname, ".."));
 const PAGES = ["index.html", "privacy.html", "terms.html"];
-const DEPS = { "js/hero.js": ["vendor/three.module.min.js"] };      // files whose content is part of another file's version
 const CHECK = process.argv.includes("--check");
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
 const sha = s => crypto.createHash("sha256").update(s).digest("hex").slice(0, 8);
-const strip = s => s.replace(/\?v=[0-9a-f]+/g, "");
 const cache = {};
 function version(rel) {
   if (cache[rel]) return cache[rel];
   const body = Buffer.from(fs.readFileSync(path.join(ROOT, rel))).toString("latin1");
-  return (cache[rel] = sha(strip(body) + (DEPS[rel] || []).map(version).join("")));
+  return (cache[rel] = sha(body));
 }
 const problems = [];
 function fix(file, text, re, rel) {                              // rel(match) -> file path relative to ROOT
@@ -32,13 +28,10 @@ function fix(file, text, re, rel) {                              // rel(match) -
     return pre + want + post;
   });
 }
-const targets = [{ file: "js/hero.js", re: /(import\(")(\/vendor\/three\.module\.min\.js)(\?v=[0-9a-f]*)?(")/g }];
-PAGES.forEach(p => targets.push({ file: p, re: /(<(?:link|script)\b[^>]*?\b(?:href|src)=")(\/(?:css|js|vendor)\/[^"?#]+)(\?v=[0-9a-f]*)?(")/g }));
-// hero.js first (its import changes its content), then the pages that link to it
-targets.forEach(t => {
-  const before = read(t.file), after = fix(t.file, before, t.re);
-  if (!CHECK && after !== before) fs.writeFileSync(path.join(ROOT, t.file), after);
-  if (!CHECK && t.file === "js/hero.js") delete cache["js/hero.js"];
+const LINK = /(<(?:link|script)\b[^>]*?\b(?:href|src)=")(\/(?:css|js|vendor)\/[^"?#]+)(\?v=[0-9a-f]*)?(")/g;
+PAGES.forEach(p => {
+  const before = read(p), after = fix(p, before, LINK);
+  if (!CHECK && after !== before) fs.writeFileSync(path.join(ROOT, p), after);
 });
 if (CHECK) {
   if (problems.length) { console.error("Asset versions are out of date. Run: node tools/version-assets.js\n  " + problems.join("\n  ")); process.exit(1); }

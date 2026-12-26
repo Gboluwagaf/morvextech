@@ -1,0 +1,223 @@
+/* Homepage: example tabs, "who picks up", monthly/yearly, plan choice and the five-step signup.
+   Launch mode sends exactly one request, when "Sign up" is pressed, and nothing before that. */
+(function () {
+  "use strict";
+  var WEBHOOK = "https://services.leadconnectorhq.com/hooks/9ophtLFZ7Cc5yKrLBrbP/webhook-trigger/c34090c9-b039-4937-82f0-14d37be0a3aa";
+  var TIMEOUT_MS = 15000;
+  var $ = function (id) { return document.getElementById(id); };
+  var all = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
+
+  /* Preview is allowed only on this computer. Everything else, including "full" until it is built, is launch. */
+  var local = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+  var preview = local && !!window.MORVEX_CONFIG && window.MORVEX_CONFIG.mode === "preview";
+  if (preview) {
+    var robots = document.createElement("meta");
+    robots.name = "robots"; robots.content = "noindex";
+    document.head.appendChild(robots);
+  }
+
+  var PLANS = [
+    { name: "Starter", first: "$29", then: "$39", year: "$390" },
+    { name: "Growth", first: "$59", then: "$79", year: "$790" }
+  ];
+  var BOOKINGS = ["Customers book online", "I have a booking link", "I book jobs myself", "I don’t take bookings"];
+  var ABOUT = [
+    ["Text-back, your own booking page, reminders and one inbox.", "Text-back with your booking link, and one inbox for every lead.", "Text-back, a calendar for your jobs, reminders and one inbox.", "Text-back, and one inbox for every lead."],
+    ["Adds AI that answers, texts and books for you.", "Adds AI that answers, texts and sends your link.", "Adds AI that answers, texts and takes messages.", "Adds AI that answers, texts and takes messages."]
+  ];
+
+  var state = { step: 1, booking: -1, plan: 1, year: false, sending: false, sent: false };
+  var form = $("signup");
+
+  function press(buttons, isOn) { buttons.forEach(function (b) { b.setAttribute("aria-pressed", isOn(b) ? "true" : "false"); }); }
+
+  /* example conversation */
+  all("[data-tab]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      press(all("[data-tab]"), function (x) { return x === b; });
+      all(".chat").forEach(function (c) {
+        if (c.id === "chat-" + b.getAttribute("data-tab")) c.removeAttribute("data-off"); else c.setAttribute("data-off", "");
+      });
+    });
+  });
+  all("[data-mode]").forEach(function (b) {
+    b.addEventListener("click", function () { press(all("[data-mode]"), function (x) { return x === b; }); });
+  });
+
+  /* plan and billing: the pricing cards and step 4 share one choice */
+  /* while a signup is on its way, the screen must keep matching what was sent */
+  function locked() { return state.sending; }
+  function terms() {
+    var p = PLANS[state.plan];
+    return state.year
+      ? "Your first charge is " + p.year + ", on the day your texting goes live. It renews each year until you cancel."
+      : "Your first charge is " + p.first + ", on the day your texting goes live. After 3 months it’s " + p.then + " a month until you cancel.";
+  }
+  function paint() {
+    var key = state.year ? "data-year" : "data-month";
+    all("[data-month]").forEach(function (el) { el.textContent = el.getAttribute(key); });
+    press(all("[data-billing]"), function (b) { return (b.getAttribute("data-billing") === "year") === state.year; });
+    press(all("[data-plan]"), function (b) { return +b.getAttribute("data-plan") === state.plan; });
+    press(all("[data-book]"), function (b) { return +b.getAttribute("data-book") === state.booking; });
+    var b = Math.max(0, state.booking);
+    $("about0").textContent = ABOUT[0][b];
+    $("about1").textContent = ABOUT[1][b];
+    $("linkBox").hidden = state.booking !== 1;
+    $("terms").textContent = terms();
+  }
+  all("[data-billing]").forEach(function (b) {
+    b.addEventListener("click", function () { if (locked()) return; state.year = b.getAttribute("data-billing") === "year"; paint(); });
+  });
+  all("[data-plan]").forEach(function (b) {
+    b.addEventListener("click", function () { if (locked()) return; state.plan = +b.getAttribute("data-plan"); paint(); });
+  });
+  all("[data-choose]").forEach(function (a) {
+    a.addEventListener("click", function () { if (locked()) return; state.plan = +a.getAttribute("data-choose"); paint(); });
+  });
+  all("[data-book]").forEach(function (b) {
+    b.addEventListener("click", function () { if (locked()) return; state.booking = +b.getAttribute("data-book"); setError("books", ""); paint(); });
+  });
+
+  /* checks */
+  function val(id) { return $(id).value.trim(); }
+  /* +1 and 10 digits, or null */
+  function usPhone(v) {
+    if (!/^[+()\-.\s\d]+$/.test(v)) return null;
+    var d = v.replace(/\D/g, "");
+    if (d.length === 11 && d.charAt(0) === "1") d = d.slice(1);
+    if (d.length !== 10 || /^[01]/.test(d) || /^.{3}[01]/.test(d)) return null;
+    return "+1" + d;
+  }
+  function setError(id, text) {
+    var box = $(id + "-err"), el = $(id);
+    box.textContent = text; box.hidden = !text;
+    if (el.tagName !== "INPUT") return;
+    var ids = (el.getAttribute("aria-describedby") || "").split(" ").filter(function (x) { return x && x !== box.id; });
+    if (text) { el.setAttribute("aria-invalid", "true"); ids.push(box.id); } else el.removeAttribute("aria-invalid");
+    if (ids.length) el.setAttribute("aria-describedby", ids.join(" ")); else el.removeAttribute("aria-describedby");
+  }
+  var CHECKS = {
+    1: [["biz", function (v) { return v ? "" : "Add your business name to continue."; }],
+        ["line", function (v) { return usPhone(v) ? "" : "Enter your 10-digit business number."; }]],
+    2: [["books", function () { return state.booking < 0 ? "Pick one to continue." : ""; }]],
+    3: [["email", function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? "" : "Enter your email, like name@business.com."; }]],
+    4: [],
+    5: [["name", function (v) { return v ? "" : "Add your name."; }],
+        ["mobile", function (v) { return usPhone(v) ? "" : "Enter your 10-digit mobile number."; }]]
+  };
+  /* returns the first field with a problem, after showing every message */
+  function check(step) {
+    var first = null;
+    CHECKS[step].forEach(function (c) {
+      var el = $(c[0]), text = c[1](el.tagName === "INPUT" ? el.value.trim() : "");
+      setError(c[0], text);
+      if (text && !first) first = el.tagName === "INPUT" ? el : el.querySelector("button");
+    });
+    return first;
+  }
+  ["biz", "line", "email", "name", "mobile"].forEach(function (id) {
+    $(id).addEventListener("input", function () { if ($(id).getAttribute("aria-invalid")) setError(id, ""); });
+  });
+
+  /* steps */
+  function previews() {
+    var biz = val("biz");
+    var tail = state.booking === 1 ? "Book here: " + (val("link") || "[your booking link]") : state.booking === 0 ? "Book here: [your booking page]" : "What can we help with?";
+    $("msgPreview").textContent = "Hi, it’s " + (biz || "[your business]") + ". Sorry we missed you! " + tail;
+    $("greet").textContent = "“Thanks for calling " + (biz || "your business") + ". This is the AI receptionist. How can I help?”";
+  }
+  function intoView() {
+    if (form.getBoundingClientRect().top < 88) form.scrollIntoView({ block: "start" });
+  }
+  function show(step) {
+    state.step = step;
+    all(".pane").forEach(function (p) { p.hidden = +p.getAttribute("data-step") !== step; });
+    $("stepCount").textContent = "Step " + step + " of 5";
+    $("bar").style.width = step * 20 + "%";
+    $("back").hidden = step === 1;
+    $("next").textContent = step === 5 ? "Sign up" : "Continue";
+    $("fail").hidden = true;
+    if (step === 3) previews();
+    paint();
+  }
+  function go(step) {
+    show(step);
+    form.querySelector('.pane[data-step="' + step + '"] h3').focus({ preventScroll: true });
+    intoView();
+  }
+  $("back").addEventListener("click", function () { if (!state.sending && state.step > 1) go(state.step - 1); });
+
+  /* sending */
+  function payload() {
+    var p = PLANS[state.plan], sms = $("sms").checked, lines = [
+      "Plan: " + p.name,
+      "Billing: " + (state.year ? "Yearly" : "Monthly"),
+      "Price shown: " + (state.year ? p.year + " a year" : p.first + " a month for the first 3 months, then " + p.then + " a month"),
+      "Business phone: " + usPhone(val("line")),
+      "Website: " + (val("web") || "needs a page"),
+      "Bookings: " + BOOKINGS[state.booking]
+    ];
+    if (state.booking === 1) lines.push("Booking link: " + (val("link") || "will add later"));
+    return {
+      name: val("name"), business: val("biz"), email: val("email"), phone: usPhone(val("mobile")),
+      type: "Self-service signup", message: lines.join("\n"),
+      sms_consent: sms,
+      sms_consent_text: sms ? $("smsText").textContent : "",
+      consent_timestamp: sms ? new Date().toISOString() : "",
+      page_url: location.href
+    };
+  }
+  function send(data) {
+    if (preview) return Promise.resolve();
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer;
+    var slow = new Promise(function (resolve, reject) {
+      timer = setTimeout(function () { if (ctrl) ctrl.abort(); reject(new Error("timeout")); }, TIMEOUT_MS);
+    });
+    var request = fetch(WEBHOOK, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data), signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); });
+    return Promise.race([request, slow]).then(function () { clearTimeout(timer); }, function (e) { clearTimeout(timer); throw e; });
+  }
+  function busy(on) {
+    state.sending = on;
+    $("next").disabled = on; $("back").disabled = on;
+    $("next").textContent = on ? "Sending..." : "Sign up";
+  }
+  function succeed() {
+    state.sent = true;
+    all(".pane").forEach(function (p) { p.hidden = true; });
+    $("progress").hidden = true; $("actions").hidden = true; $("fail").hidden = true;
+    $("done").hidden = false;
+    $("done").querySelector("h3").focus({ preventScroll: true });
+    intoView();
+  }
+  function failed() {
+    busy(false);
+    $("fail").hidden = false;
+    $("fail").scrollIntoView({ block: "nearest" });
+  }
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (state.sending || state.sent) return;
+    var bad = check(state.step);
+    if (bad) { bad.focus(); return; }
+    if (state.step < 5) { go(state.step + 1); return; }
+    /* every earlier answer is checked again before anything leaves the page */
+    for (var s = 1; s < 5; s++) {
+      if (check(s)) { go(s); check(s).focus(); return; }
+    }
+    $("fail").hidden = true;
+    /* a filled hidden field means a bot, or a browser autofill. Send nothing, and never say it worked. */
+    if ($("hp").value) { failed(); return; }
+    var data = payload();
+    busy(true);
+    send(data).then(succeed, failed);
+  });
+
+  /* The second click of a double-click must not press whatever button the first click brought up. */
+  $("next").addEventListener("click", function (e) { if (e.detail > 1) e.preventDefault(); });
+
+  show(1);
+  $("next").disabled = false;   /* off in the page itself, so it cannot be pressed if this file never arrives */
+  if (preview) $("previewFlag").hidden = false;
+})();
