@@ -41,9 +41,9 @@
 }
 </script>
 <link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/site.css?v=6fcb1c19">
+<link rel="stylesheet" href="/css/site.css?v=d374ab1a">
 <script src="/js/config.js?v=bc9e88eb"></script>
-<script src="/js/site.js?v=5d57af68" defer></script>
+<script src="/js/site.js?v=e7bdbe8d" defer></script>
 </head>
 <body>
 <header class="top">
@@ -106,7 +106,7 @@
         </div>
       </div>
     </div>
-    <p class="small-note">Example business and conversation.</p>
+    <p class="small-note">Example business and conversation. AI answers, AI replies and review requests are on Growth.</p>
   </div>
 </section>
 
@@ -210,7 +210,7 @@
     <h2>Good questions</h2>
     <div class="faq-list">
       <details><summary>How soon does it work?<svg class="plus" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="#17140d" stroke-width="2.5" stroke-linecap="round"/></svg></summary><p>Your account is ready within one business day. Phone companies then approve your texting, usually in a few business days. We tell you the moment it’s live.</p></details>
-      <details><summary>Do I need a new number?<svg class="plus" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="#17140d" stroke-width="2.5" stroke-linecap="round"/></svg></summary><p>No. Customers keep calling the number they know. You forward calls to us. Texts come from a new number we set up for you, and replies go there too. If your line is a landline or office line, we may be able to text from that number instead.</p></details>
+      <details><summary>Do I need a new number?<svg class="plus" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="#17140d" stroke-width="2.5" stroke-linecap="round"/></svg></summary><p>No. Customers keep calling the number they know. You forward calls to us. Texts come from your dedicated number, and replies go there too. If your line is a landline or office line, we may be able to text from that number instead.</p></details>
       <details><summary>Will callers know they’re talking to AI?<svg class="plus" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="#17140d" stroke-width="2.5" stroke-linecap="round"/></svg></summary><p>Yes. On calls, the AI says so when it picks up.</p></details>
       <details><summary>What if someone wants a person?<svg class="plus" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="#17140d" stroke-width="2.5" stroke-linecap="round"/></svg></summary><p>The AI takes a message and alerts you, so you can take over.</p></details>
       <details><summary>Can it fit how I work?<svg class="plus" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="#17140d" stroke-width="2.5" stroke-linecap="round"/></svg></summary><p>Yes. You choose the wording, the hours, what callers get asked and who gets alerts. You can change it later.</p></details>
@@ -246,13 +246,13 @@
       <div class="pane" data-step="2" hidden>
         <h3 tabindex="-1">How do you take bookings?</h3>
         <p class="lead-in">We set up the rest to match your answer.</p>
+        <p class="err" id="books-err" hidden></p>
         <div class="choices" id="books" role="group" aria-label="Bookings">
             <button type="button" class="choice" data-book="0" aria-pressed="false"><span class="choice-name">Customers book online</span><span class="choice-about">We set up your calendar and booking page.</span></button>
             <button type="button" class="choice" data-book="1" aria-pressed="false"><span class="choice-name">I have a booking link</span><span class="choice-about">We send callers to the link you use now.</span></button>
             <button type="button" class="choice" data-book="2" aria-pressed="false"><span class="choice-name">I book jobs myself</span><span class="choice-about">You add the job. We remind the customer.</span></button>
             <button type="button" class="choice" data-book="3" aria-pressed="false"><span class="choice-name">I don’t take bookings</span><span class="choice-about">We save each lead so you can call back.</span></button>
         </div>
-        <p class="err" id="books-err" hidden></p>
         <div id="linkBox" hidden>
           <div class="field"><label for="link">Your booking link</label><input id="link" type="text" autocomplete="url" maxlength="500" inputmode="url" autocapitalize="off" aria-describedby="link-hint"><p class="err" id="link-err" hidden></p></div>
           <p class="hint" id="link-hint">Don’t have it handy? Add it later.</p>
@@ -293,14 +293,14 @@
         <div class="field"><label for="name">Your name</label><input id="name" type="text" autocomplete="name" maxlength="100" required><p class="err" id="name-err" hidden></p></div>
         <div class="field"><label for="mobile">Your mobile</label><input id="mobile" type="tel" autocomplete="tel" maxlength="30" required><p class="err" id="mobile-err" hidden></p></div>
         <div class="consent"><input id="sms" type="checkbox" autocomplete="off"><label for="sms" id="smsText">Optional: I agree to receive text messages from Morvex Tech at the phone number above about my request, such as scheduling and follow-ups. Message frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out or HELP for help. Consent is not a condition of any purchase.</label></div>
-        <p class="agree">By continuing you agree to our <a href="/terms.html" target="_blank" rel="noopener">Terms</a> and acknowledge our <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>
+        <p class="agree">By signing up you agree to our <a href="/terms.html" target="_blank" rel="noopener">Terms</a> and acknowledge our <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>
         <div class="due"><div class="due-line"><span>Due today</span><span>$0</span></div><p id="terms"></p></div>
         <div class="card-note"><strong>We’ll email you a secure Stripe link to save your card.</strong> You won’t be charged until your texting is live.</div>
       </div>
 
       <div class="hp" aria-hidden="true"><label for="hp">Leave this empty</label><input id="hp" name="mt_leave_empty" type="text" tabindex="-1" autocomplete="off"></div>
 
-      <div class="fail" id="fail" role="alert" hidden>Your signup may not have gone through. Your answers are still here. Try again, or email <a href="mailto:hello@morvextech.com">hello@morvextech.com</a>.</div>
+      <div class="fail" id="fail" role="alert" tabindex="-1" hidden>Your signup may not have gone through. Your answers are still here. Try again, or email <a href="mailto:hello@morvextech.com">hello@morvextech.com</a>.</div>
 
       <div class="done" id="done" hidden>
         <svg width="64" height="64" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="38" fill="#17140d"/><path d="M23 39l11 11 20-23" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>

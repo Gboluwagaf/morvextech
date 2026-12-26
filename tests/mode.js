@@ -36,7 +36,8 @@ ok("consent box is unchecked and not required", box && !/\bchecked\b|\brequired\
 ["$29", "$39", "$59", "$79", "$390", "$790", "March 31, 2027", "200 minutes a month", "300 replies a month", "300 texts a month", "1,000 texts a month", "No setup fee",
   "We’ll send your login here.", "We’ll email you a secure Stripe link to save your card.", "You won’t be charged until your texting is live.", "You’re signed up.",
   "Within one business day: your login and a secure card link arrive by email.", "In a few business days: phone companies approve your texting.",
-  "Then you go live: forward your calls, make one test call, and billing starts.", "How do I cancel?", "Sample data.", "Example business and conversation."]
+  "Then you go live: forward your calls, make one test call, and billing starts.", "How do I cancel?", "Sample data.", "Example business and conversation. AI answers, AI replies and review requests are on Growth.",
+  "Texts come from your dedicated number, and replies go there too.", "By signing up you agree to our Terms and acknowledge our Privacy Policy."]
   .forEach(s => ok("homepage says: " + s, text.includes(s)));
 const prices = [...new Set(index.match(/\$[\d,]+/g))].filter(p => !["$0", "$1,850", "$1,200", "$450", "$2,150"].includes(p)).sort();
 ok("no other price on the homepage", prices.join() === ["$29", "$39", "$390", "$59", "$79", "$790"].sort().join(), prices.join(" "));

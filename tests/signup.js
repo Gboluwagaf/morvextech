@@ -76,6 +76,7 @@ run(async browser => {
           assert.deepStrictEqual(await overflow(t.page), []);
           const terms = await t.page.locator("#terms").textContent(), [first, then, year] = TERMS[o.plan];
           assert.ok(o.year ? terms.includes(year) && terms.includes("renews each year") : terms.includes("is " + first + ",") && terms.includes(then + " a month"), terms);
+          assert.ok(terms.endsWith(" To cancel, email hello@morvextech.com."), terms);
           await submit(t, keys);
           await done(t.page);
           assert.strictEqual(t.sent.length, 1, "requests: " + t.sent.length);
@@ -95,6 +96,9 @@ run(async browser => {
     assert.strictEqual(await shown(t.page, "#done"), false, "showed success");
     assert.strictEqual(await t.page.locator("#next").isEnabled(), true);
     assert.strictEqual(await t.page.locator("#next").textContent(), "Sign up");
+    assert.strictEqual(await t.page.evaluate(() => document.activeElement.id), "fail", "focus lost after the failed send");
+    const box = await t.page.locator("#fail").boundingBox();
+    assert.ok(box.y >= 69 && box.y + box.height <= t.page.viewportSize().height + 1, "failure message off screen");
     assert.deepStrictEqual(await answers(t.page), before, "answers lost");
   };
   for (const [name, respond] of [["HTTP 500", reply(500)], ["HTTP 404", reply(404)], ["network error", r => r.abort("failed")], ["connection refused", r => r.abort("connectionrefused")]]) {
@@ -187,6 +191,44 @@ run(async browser => {
     await page.click("#next"); assert.strictEqual(await step(page), "Step 3 of 5"); assert.strictEqual(t.sent.length, 0);
     await t.context.close();
   });
+  /* after a failed check the message and its field (with its label) are on screen, below the sticky header */
+  for (const [width, height] of [[320, 568], [390, 664], [390, 740], [390, 844], [844, 390], [1366, 650]]) {
+    await test(`errors are on screen below the header at ${width}x${height}, on every step`, async () => {
+      const t = await open(browser, { width, height }), { page } = t;
+      const still = () => page.evaluate(() => new Promise(done => { let last = -1, n = 0; const f = () => { n = scrollY === last ? n + 1 : 0; last = scrollY; n > 12 ? done() : requestAnimationFrame(f); }; f(); }));
+      const problems = [];
+      const check = async (n, errId, fieldSel) => {
+        for (const from of ["button at the bottom of the screen", "label under the header"]) {
+          await page.evaluate(([from, fieldSel]) => {
+            document.querySelectorAll(".err").forEach(e => { e.hidden = true; });
+            if (document.activeElement) document.activeElement.blur();
+            if (from.startsWith("button")) document.getElementById("next").scrollIntoView({ block: "end", behavior: "instant" });
+            else scrollBy({ top: document.querySelector(fieldSel).getBoundingClientRect().top - document.querySelector(".top").offsetHeight - 2, behavior: "instant" });
+          }, [from, fieldSel]);
+          if (from.startsWith("button")) await page.click("#next"); else await page.evaluate(() => document.getElementById("signup").requestSubmit());
+          await still();
+          const r = await page.evaluate(([errId, fieldSel]) => {
+            const box = e => e.getBoundingClientRect(), err = box(document.getElementById(errId)), input = document.querySelector(fieldSel);
+            const label = input.id ? box(document.querySelector(`label[for="${input.id}"]`)) : err;
+            return { header: box(document.querySelector(".top")).bottom, screen: innerHeight, top: Math.min(label.top, err.top, box(input).top), bottom: Math.max(err.bottom, box(input).bottom) };
+          }, [errId, fieldSel]);
+          if (!(r.top >= r.header && r.bottom <= r.screen)) problems.push(`step ${n}, ${from}: ${Math.round(r.top)} to ${Math.round(r.bottom)}, visible ${Math.round(r.header)} to ${r.screen}`);
+        }
+      };
+      await check(1, "biz-err", "#biz");
+      await page.fill("#biz", "Peach Plumbing"); await check(1, "line-err", "#line");
+      await page.fill("#line", "4705550142"); await page.click("#next");
+      await check(2, "books-err", '[data-book="0"]');
+      await page.click('[data-book="0"]'); await page.click("#next");
+      await check(3, "email-err", "#email");
+      await page.fill("#email", "owner@example.com"); await page.click("#next"); await page.click("#next");
+      await check(5, "name-err", "#name");
+      await page.fill("#name", "Sam Peach"); await check(5, "mobile-err", "#mobile");
+      assert.deepStrictEqual(problems, []);
+      assert.strictEqual(t.sent.length, 0);
+      await t.context.close();
+    });
+  }
   await test("a plan and billing chosen on the homepage are pre-selected", async () => {
     const t = await open(browser), { page } = t;
     await page.click('.billing [data-billing="year"]');

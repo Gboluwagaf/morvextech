@@ -75,6 +75,26 @@ run(async browser => {
       await t.context.close();
     });
   }
+  await test("example tabs' focus ring is drawn inside the card; Back is 18px; the call link is 44px tall", async () => {
+    const t = await open(browser, { width: 320 }), { page } = t;
+    await page.focus('[data-tab="0"]'); await page.keyboard.press("Tab");
+    assert.ok(await page.evaluate(() => { const s = getComputedStyle(document.activeElement); return s.outlineStyle !== "none" && parseFloat(s.outlineOffset) <= -parseFloat(s.outlineWidth); }));
+    await page.fill("#biz", "Peach Plumbing"); await page.fill("#line", "4705550142"); await page.click("#next");
+    await page.click('[data-book="0"]'); await page.click("#next");
+    assert.ok((await page.locator(".call-ai").boundingBox()).height >= 44);
+    assert.strictEqual(await page.locator("#back").evaluate(e => getComputedStyle(e).fontSize), "18px");
+    await t.context.close();
+  });
+  await test("big phone numbers stay inside their box at 320 with the text doubled", async () => {
+    const t = await open(browser, { width: 320 });
+    const out = await t.page.evaluate(() => {
+      const els = [...document.querySelectorAll("body *")], sizes = els.map(e => parseFloat(getComputedStyle(e).fontSize));
+      els.forEach((e, i) => { e.style.fontSize = sizes[i] * 2 + "px"; });
+      return [...document.querySelectorAll(".num")].filter(n => { const r = n.getBoundingClientRect(), p = n.parentElement.getBoundingClientRect(); return r.right > p.right + 0.5 || n.scrollWidth > n.clientWidth + 1 && n.clientWidth > 0 || r.right > innerWidth; }).map(n => n.textContent);
+    });
+    assert.deepStrictEqual(out, []);
+    await t.context.close();
+  });
   await test("/#book opens at the signup, below the header", async () => {
     for (const width of WIDTHS) {
       const t = await open(browser, { width, path: "/#book" });

@@ -45,6 +45,7 @@ const overflow = page => page.evaluate(() => {
 });
 let fails = 0, passes = 0;
 async function test(name, fn) {
+  if (process.env.ONLY && !name.includes(process.env.ONLY)) return;   /* ONLY="words in the name" runs a few tests */
   try { await fn(); passes++; console.log("PASS " + name); } catch (e) { fails++; console.log("FAIL " + name + "\n     " + String(e.message).split("\n").join("\n     ")); }
 }
 async function run(main) {

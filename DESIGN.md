@@ -35,7 +35,9 @@ Header, hero, example conversation, "What it does while you work", "Keep the num
 ## Signup
 Steps: business; how they take bookings; what callers get, plus email; plan; name, mobile, optional text consent.
 - Answers stay in the page. Nothing is stored or sent before "Sign up".
-- Errors show under the field they belong to. Every step is checked again before sending.
+- Errors show under the field they belong to (the bookings message sits above the four choices). The first
+  problem and its field are scrolled into view below the header. Every step is checked again before sending.
+- After a failed send, focus moves to the failure message.
 - A plan or monthly/yearly choice on the pricing cards carries into step 4.
 - "Sign up" sends one `POST` (JSON) to the HighLevel webhook with `name`, `business`, `email`, `phone`
   (+1 and 10 digits), `type` ("Self-service signup"), `message` (plain lines: plan, billing, price shown,

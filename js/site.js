@@ -49,9 +49,9 @@
   function locked() { return state.sending; }
   function terms() {
     var p = PLANS[state.plan];
-    return state.year
+    return (state.year
       ? "Your first charge is " + p.year + ", on the day your texting goes live. It renews each year until you cancel."
-      : "Your first charge is " + p.first + ", on the day your texting goes live. After 3 months it’s " + p.then + " a month until you cancel.";
+      : "Your first charge is " + p.first + ", on the day your texting goes live. After 3 months it’s " + p.then + " a month until you cancel.") + " To cancel, email hello@morvextech.com.";
   }
   function paint() {
     var key = state.year ? "data-year" : "data-month";
@@ -111,9 +111,21 @@
     CHECKS[step].forEach(function (c) {
       var el = $(c[0]), text = c[1](el.tagName === "INPUT" ? el.value.trim() : "");
       setError(c[0], text);
-      if (text && !first) first = el.tagName === "INPUT" ? el : el.querySelector("button");
+      if (text && !first) first = el;
     });
     return first;
+  }
+  /* after a failed check: put the first problem and its field on screen, below the sticky header, moving no further than needed */
+  function reveal(el) {
+    var input = el.tagName === "INPUT", btn = input ? el : el.querySelector("button");
+    btn.focus({ preventScroll: true });
+    var top, bottom;
+    if (input) { var f = el.closest(".field").getBoundingClientRect(); top = f.top; bottom = f.bottom; }
+    else { top = $(el.id + "-err").getBoundingClientRect().top; bottom = btn.getBoundingClientRect().bottom; }
+    var min = document.querySelector(".top").getBoundingClientRect().bottom + 8;
+    var max = (window.visualViewport ? window.visualViewport.height : window.innerHeight) - 8;
+    var by = top < min ? top - min : bottom > max ? Math.min(bottom - max, top - min) : 0;
+    if (by) window.scrollBy(0, by);
   }
   ["biz", "line", "email", "name", "mobile"].forEach(function (id) {
     $(id).addEventListener("input", function () { if ($(id).getAttribute("aria-invalid")) setError(id, ""); });
@@ -194,17 +206,19 @@
   function failed() {
     busy(false);
     $("fail").hidden = false;
+    /* the button was off while sending, so focus fell away; put it on the message unless the visitor moved elsewhere */
+    if (document.activeElement === document.body || form.contains(document.activeElement)) $("fail").focus({ preventScroll: true });
     $("fail").scrollIntoView({ block: "nearest" });
   }
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     if (state.sending || state.sent) return;
     var bad = check(state.step);
-    if (bad) { bad.focus(); return; }
+    if (bad) { reveal(bad); return; }
     if (state.step < 5) { go(state.step + 1); return; }
     /* every earlier answer is checked again before anything leaves the page */
     for (var s = 1; s < 5; s++) {
-      if (check(s)) { go(s); check(s).focus(); return; }
+      if (check(s)) { show(s); reveal(check(s)); return; }
     }
     $("fail").hidden = true;
     /* a filled hidden field means a bot, or a browser autofill. Send nothing, and never say it worked. */
