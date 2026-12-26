@@ -6,7 +6,7 @@ const ROOT = path.join(__dirname, "..");
 const BASE = process.env.BASE || "http://127.0.0.1:8765";
 const WEBHOOK = "https://services.leadconnectorhq.com/hooks/9ophtLFZ7Cc5yKrLBrbP/webhook-trigger/c34090c9-b039-4937-82f0-14d37be0a3aa";
 const WIDTHS = [320, 390, 768, 1024, 1366, 1840];
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".jpg": "image/jpeg", ".webp": "image/webp", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type" };
 const reply = (status) => route => route.fulfill({ status, headers: CORS, contentType: "application/json", body: "{}" });
 

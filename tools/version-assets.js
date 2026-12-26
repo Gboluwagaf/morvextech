@@ -9,7 +9,7 @@
    The version is the first 8 hex characters of a SHA-256 of the file. */
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
 const ROOT = path.resolve(process.env.ROOT || path.join(__dirname, ".."));
-const PAGES = ["index.html", "privacy.html", "terms.html"];
+const PAGES = ["index.html", "privacy.html", "terms.html", "404.html"];
 const CHECK = process.argv.includes("--check");
 const read = f => fs.readFileSync(path.join(ROOT, f), "utf8");
 const sha = s => crypto.createHash("sha256").update(s).digest("hex").slice(0, 8);
