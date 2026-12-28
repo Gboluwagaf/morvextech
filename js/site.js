@@ -1,5 +1,6 @@
 /* Homepage: example tabs, "who picks up", monthly/yearly, plan choice and the five-step signup.
-   Launch mode sends exactly one request, when "Sign up" is pressed, and nothing before that. */
+   Launch mode sends the answers exactly once, when "Sign up" is pressed. Before that, the only thing that can leave the
+   page is the part of the email after the @, to ask whether that domain can receive email. */
 (function () {
   "use strict";
   var WEBHOOK = "https://services.leadconnectorhq.com/hooks/9ophtLFZ7Cc5yKrLBrbP/webhook-trigger/c34090c9-b039-4937-82f0-14d37be0a3aa";
@@ -92,6 +93,7 @@
     return "+1" + d;
   }
   function setError(id, text) {
+    if (id === "email") $("emailFix").hidden = true;
     var box = $(id + "-err"), el = $(id);
     box.textContent = text; box.hidden = !text;
     if (el.tagName !== "INPUT") return;
@@ -108,6 +110,71 @@
     5: [["name", function (v) { return v ? "" : "Add your name."; }],
         ["mobile", function (v) { return usPhone(v) ? "" : "Enter your 10-digit mobile number."; }]]
   };
+  /* Email: catch slips such as gmial.com, and domains that cannot receive email. It cannot tell whether the mailbox exists. */
+  var BIG = ["gmail.com", "yahoo.com", "hotmail.com", "outlook.com", "icloud.com", "comcast.net", "bellsouth.net"];
+  var REAL = BIG.concat(["aol.com", "live.com", "msn.com", "me.com", "mac.com", "att.net", "mail.com", "email.com", "ymail.com", "gmx.com", "proton.me", "protonmail.com"]);
+  var seen = {}, lookups = 0;
+  function domainOf(v) { return v.slice(v.lastIndexOf("@") + 1).toLowerCase(); }
+  /* true when one letter is missing, extra, wrong, or two neighbours are swapped */
+  function oneSlip(a, b) {
+    if (Math.abs(a.length - b.length) > 1) return false;
+    var i = 0, j = 0;
+    while (i < a.length && a.charAt(i) === b.charAt(i)) i++;
+    while (j < a.length - i && j < b.length - i && a.charAt(a.length - 1 - j) === b.charAt(b.length - 1 - j)) j++;
+    var x = a.slice(i, a.length - j), y = b.slice(i, b.length - j);
+    return x.length < 2 && y.length < 2 || x.length === 2 && x === y.charAt(1) + y.charAt(0) && y.length === 2;
+  }
+  function betterEmail(v) {
+    var d = domainOf(v), to = d.replace(/\.con$/, ".com");
+    if (REAL.indexOf(to) < 0) BIG.some(function (g) { if (oneSlip(to, g)) { to = g; return true; } });
+    return to === d ? "" : v.slice(0, v.lastIndexOf("@") + 1) + to;
+  }
+  /* asks public DNS about the domain only. Answers true just when it surely takes no email; any doubt or delay lets it through. */
+  function takesNoEmail(d) {
+    var ctrl = window.AbortController ? new AbortController() : null;
+    function ask(type) {
+      return fetch("https://dns.google/resolve?type=" + type + "&name=" + encodeURIComponent(d), { credentials: "omit", referrerPolicy: "no-referrer", signal: ctrl ? ctrl.signal : undefined })
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+    }
+    function found(a, n) { return (a.Answer || []).filter(function (x) { return x.type === n; }); }
+    var slow = new Promise(function (resolve) { setTimeout(function () { if (ctrl) ctrl.abort(); resolve(false); }, 3000); });
+    var answer = ask("MX").then(function (a) {
+      if (a.Status === 3) return true;
+      if (a.Status !== 0) return false;
+      var mx = found(a, 15);
+      if (mx.length) return mx.every(function (x) { return /^\d+\s+\.$/.test(x.data); });
+      return ask("A").then(function (b) { return b.Status === 3 || b.Status === 0 && !found(b, 1).length; });
+    }).then(function (no) { seen[d] = no; return no; });
+    return Promise.race([answer, slow]).catch(function () { return false; });
+  }
+  function emailStep() {
+    var v = val("email"), d = domainOf(v), fix = betterEmail(v), mine = ++lookups;
+    if (fix && state.keepEmail !== v) {
+      state.keepEmail = v;
+      setError("email", "Did you mean " + fix + "? If yours is right, press Continue again.");
+      $("emailFix").textContent = "Use " + fix; $("emailFix").hidden = false;
+      $("emailFix").setAttribute("data-fix", fix);
+      reveal($("email")); return;
+    }
+    function verdict(no) {
+      if (!no) { go(4); return; }
+      setError("email", "“" + d + "” doesn’t seem to receive email. Check the spelling after the @.");
+      reveal($("email"));
+    }
+    if (preview || REAL.indexOf(d) >= 0) { go(4); return; }
+    if (d in seen) { verdict(seen[d]); return; }
+    state.looking = true; $("next").textContent = "Checking...";
+    takesNoEmail(d).then(function (no) {
+      if (mine !== lookups || state.step !== 3) return;
+      state.looking = false; $("next").textContent = "Continue";
+      if (val("email") === v) verdict(no);
+    });
+  }
+  $("emailFix").addEventListener("click", function () {
+    $("email").value = $("emailFix").getAttribute("data-fix");
+    setError("email", ""); emailStep();
+  });
+
   /* returns the first field with a problem, after showing every message */
   function check(step) {
     var first = null;
@@ -155,7 +222,7 @@
     if (form.getBoundingClientRect().top < 88) form.scrollIntoView({ block: "start" });
   }
   function show(step) {
-    state.step = step;
+    state.step = step; state.looking = false;
     all(".pane").forEach(function (p) { p.hidden = +p.getAttribute("data-step") !== step; });
     $("stepCount").textContent = "Step " + step + " of 5";
     $("bar").style.width = step * 20 + "%";
@@ -231,9 +298,10 @@
   }
   form.addEventListener("submit", function (e) {
     e.preventDefault();
-    if (state.sending || state.sent) return;
+    if (state.sending || state.sent || state.looking) return;
     var bad = check(state.step);
     if (bad) { reveal(bad); return; }
+    if (state.step === 3) { emailStep(); return; }
     if (state.step < 5) { go(state.step + 1); return; }
     /* every earlier answer is checked again before anything leaves the page */
     for (var s = 1; s < 5; s++) {

@@ -176,6 +176,7 @@ details p{margin:0 0 24px;max-width:600px;color:var(--text2)}
 .field input{width:100%;height:52px;border:1px solid var(--field);border-radius:10px;padding:0 16px;font-size:17px;background:#fff}
 .field input[aria-invalid="true"]{border:2px solid var(--error)}
 .err{margin-top:6px!important;font-size:16px;font-weight:600;color:var(--error)}
+.fix{margin-top:10px;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:10px;padding:11px 16px;font-size:16px;font-weight:600;max-width:100%;overflow-wrap:anywhere;text-align:left}
 .hint{margin-top:-8px!important;font-size:16px;line-height:1.45;color:var(--text2)}
 #linkBox{display:grid;gap:10px;padding:6px 0 14px}
 .choices{display:grid;gap:10px}
