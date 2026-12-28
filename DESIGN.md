@@ -34,7 +34,7 @@ Header, hero, example conversation, "What it does while you work", "Keep the num
 
 ## Signup
 Steps: business; how they take bookings; what callers get, plus email; plan; name, mobile, optional text consent.
-- Answers stay in the page. Nothing is stored or sent before "Sign up".
+- Answers stay in the page. Nothing is stored or sent before "Sign up". One exception: the part of the email after the @ may be looked up with Google Public DNS, to catch addresses that cannot receive email. The full address is never sent, and any doubt lets the customer through.
 - Errors show under the field they belong to (the bookings message sits above the four choices). The first
   problem and its field are scrolled into view below the header. Every step is checked again before sending.
 - After a failed send, focus moves to the failure message.

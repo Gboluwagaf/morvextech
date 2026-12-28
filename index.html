@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'sha256-1ZKIiXS+cAsEqwrIYp6UMiQeYwBJeeiwdA0/84Zb/30='; img-src 'self' data:; font-src 'self'; connect-src https://services.leadconnectorhq.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'sha256-1ZKIiXS+cAsEqwrIYp6UMiQeYwBJeeiwdA0/84Zb/30='; img-src 'self' data:; font-src 'self'; connect-src https://services.leadconnectorhq.com https://dns.google; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
@@ -43,9 +43,9 @@
 </script>
 <link rel="preload" as="image" type="image/webp" href="/assets/photos/electrician-trim-960.webp" imagesrcset="/assets/photos/electrician-trim-640.webp 640w, /assets/photos/electrician-trim-960.webp 960w, /assets/photos/electrician-trim-1260.webp 1260w" imagesizes="(min-width:900px) 720px, (min-width:460px) 60vw, 520px" fetchpriority="high">
 <link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/site.css?v=eba00244">
+<link rel="stylesheet" href="/css/site.css?v=91d8f79d">
 <script src="/js/config.js?v=bc9e88eb"></script>
-<script src="/js/site.js?v=6ce0b6ca" defer></script>
+<script src="/js/site.js?v=34a0c65e" defer></script>
 </head>
 <body>
 <header class="top">
@@ -297,7 +297,7 @@
           <a class="call-ai" href="tel:+14704704659">Call our AI and hear it</a>
           <p class="notice">By calling, you will speak with an automated AI receptionist. Calls may be recorded and transcribed to run the demo. If you book, you may receive confirmation and reminder messages about that booking. If you ask for a booking link, we may text it to the number you called from. Msg &amp; data rates may apply. Reply STOP to opt out. See our <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>
         </div>
-        <div class="field"><label for="email">Your email</label><input id="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="email-hint"><p class="err" id="email-err" hidden></p></div>
+        <div class="field"><label for="email">Your email</label><input id="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="email-hint"><p class="err" id="email-err" hidden></p><button type="button" class="fix" id="emailFix" hidden></button></div>
         <p class="hint" id="email-hint">We’ll send your login here.</p>
       </div>
 

@@ -13,12 +13,19 @@ const reply = (status) => route => route.fulfill({ status, headers: CORS, conten
 async function open(browser, opts = {}) {
   const width = opts.width || 1366;
   const context = await browser.newContext({ viewport: { width, height: opts.height || (width < 700 ? 700 : 800) }, javaScriptEnabled: opts.js !== false, reducedMotion: opts.reducedMotion || "no-preference" });
-  const t = { context, sent: [], outside: [], errors: [], bad: [], respond: opts.respond || reply(200) };
+  const t = { context, sent: [], outside: [], errors: [], bad: [], respond: opts.respond || reply(200), asked: [], dns: opts.dns || (() => ({ Status: 0, Answer: [{ type: 15, data: "10 mail.example." }] })) };
   await context.route("**/*", route => {
     const req = route.request(), url = new URL(req.url());
     if (req.url() === WEBHOOK) {
       if (req.method() === "POST") t.sent.push({ headers: req.headers(), body: JSON.parse(req.postData()) });
       return t.respond(route);
+    }
+    /* the email domain check: always a fake answer, and never more than the domain */
+    if (url.hostname === "dns.google") {
+      const name = url.searchParams.get("name"), type = url.searchParams.get("type"); t.asked.push(type + " " + name);
+      assert.ok(!req.url().includes("@") && !req.url().includes("%40"), "an address was sent: " + req.url());
+      const a = t.dns(name, type);
+      return a === "fail" ? route.abort() : a === "hang" ? undefined : route.fulfill({ status: 200, headers: CORS, contentType: "application/json", body: JSON.stringify(a) });
     }
     const live = url.hostname === "morvextech.com", local = url.hostname === "127.0.0.1" || url.hostname === "localhost";
     if (!live && !local) { t.outside.push(req.url()); return route.abort(); }

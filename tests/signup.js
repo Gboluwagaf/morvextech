@@ -10,6 +10,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 /* resolves once the scroll position has not changed for a dozen frames (the page scrolls smoothly) */
 const still = page => page.evaluate(() => new Promise(done => { let last = -1, n = 0; const f = () => { n = scrollY === last ? n + 1 : 0; last = scrollY; n > 12 ? done() : requestAnimationFrame(f); }; f(); }));
 const shown = (page, sel) => page.locator(sel).isVisible();
+const at = (page, n) => page.locator("#stepCount", { hasText: `Step ${n} of 5` }).waitFor({ timeout: 6000 });
 const step = page => page.locator("#stepCount").textContent();
 
 /* keyboard only: Tab forward until the element has focus, then use it */
@@ -38,7 +39,7 @@ async function fill(t, o) {
   if (o.book === 1 && o.link) await d.type("#link", "https://book.example.com/peach");
   await d.press("#next");
   await d.type("#email", "owner@example.com");
-  await d.press("#next");
+  await d.press("#next"); await at(page, 4);
   if (o.year) await d.press('.chips [data-billing="year"]', "Space");
   await d.press(`[data-plan="${o.plan}"]`, "Space");
   await d.press("#next");
@@ -171,6 +172,51 @@ run(async browser => {
     assert.strictEqual(await shown(t.page, "#done"), false); assert.strictEqual(t.sent.length, 0);
     await t.context.close();
   });
+  const toEmail = async (page, email) => {
+    await page.fill("#biz", "Peach Plumbing"); await page.fill("#line", "4705550142"); await page.click("#next");
+    await page.click('[data-book="0"]'); await page.click("#next"); await page.fill("#email", email); await page.click("#next");
+  };
+  const emailErr = page => page.locator("#email-err").textContent();
+  await test("email slips: a fix is offered, one tap uses it, or Continue again keeps it", async () => {
+    for (const [typed, fixed] of [["bolu@gmial.com", "bolu@gmail.com"], ["bolu@gmail.con", "bolu@gmail.com"], ["bolu@gmai.com", "bolu@gmail.com"], ["bolu@gmaill.com", "bolu@gmail.com"], ["bolu@yaho.com", "bolu@yahoo.com"], ["bolu@hotmial.com", "bolu@hotmail.com"], ["Bolu@Outlok.com", "Bolu@outlook.com"], ["me@peachplumbing.con", "me@peachplumbing.com"]]) {
+      const t = await open(browser, { width: 320 }), { page } = t; await toEmail(page, typed);
+      assert.strictEqual(await page.locator("#emailFix").textContent(), "Use " + fixed); assert.ok((await emailErr(page)).includes(fixed));
+      assert.strictEqual(await step(page), "Step 3 of 5"); assert.deepStrictEqual(await overflow(page), []);
+      await page.click("#emailFix"); await at(page, 4); assert.strictEqual(await page.locator("#email").inputValue(), fixed);
+      await t.context.close();
+    }
+    const t = await open(browser); await toEmail(t.page, "bolu@gmial.com"); await t.page.click("#next"); await at(t.page, 4);
+    assert.strictEqual(await t.page.locator("#email").inputValue(), "bolu@gmial.com"); await t.context.close();
+  });
+  await test("email: real providers pass at once, with no question and nothing asked", async () => {
+    for (const d of ["gmail.com", "ymail.com", "mail.com", "email.com", "me.com", "aol.com", "GMAIL.com"]) {
+      const t = await open(browser); await toEmail(t.page, "bolu@" + d); assert.strictEqual(await step(t.page), "Step 4 of 5", d);
+      assert.deepStrictEqual(t.asked, []); await t.context.close();
+    }
+  });
+  await test("email: a domain that takes no email is stopped; it can then be corrected", async () => {
+    const no = [() => ({ Status: 3 }), () => ({ Status: 0, Answer: [{ type: 15, data: "0 ." }] }), () => ({ Status: 0 })];
+    for (const dns of no) {
+      const t = await open(browser, { width: 390, dns }), { page } = t; await toEmail(page, "owner@nosuchplumber.com");
+      await page.locator("#email-err").waitFor({ state: "visible" }); assert.ok((await emailErr(page)).includes("nosuchplumber.com"));
+      assert.strictEqual(await page.locator("#next").textContent(), "Continue"); assert.strictEqual(await step(page), "Step 3 of 5");
+      assert.strictEqual(await page.evaluate(() => document.activeElement.id), "email");
+      t.dns = () => ({ Status: 0, Answer: [{ type: 15, data: "10 mx." }] });
+      await page.fill("#email", "owner@realplumber.com"); assert.strictEqual(await page.locator("#email-err").isVisible(), false);
+      await page.click("#next"); await at(page, 4); assert.strictEqual(t.sent.length, 0); await t.context.close();
+    }
+  });
+  await test("email: any doubt lets the customer through (lookup fails, errors, hangs, or only a web address exists)", async () => {
+    for (const dns of [() => "fail", () => ({ Status: 2 }), () => "hang", (n, type) => type === "MX" ? { Status: 0 } : { Status: 0, Answer: [{ type: 1, data: "192.0.2.1" }] }]) {
+      const t = await open(browser, { dns }); await toEmail(t.page, "owner@slowplumber.com"); await at(t.page, 4); await t.context.close();
+    }
+  });
+  await test("email: Back during a slow check is not undone by its late answer", async () => {
+    const t = await open(browser, { dns: () => "hang" }), { page } = t; await toEmail(page, "owner@slowplumber.com");
+    assert.strictEqual(await page.locator("#next").textContent(), "Checking..."); await page.click("#back"); await sleep(3400);
+    assert.strictEqual(await step(page), "Step 2 of 5"); assert.strictEqual(await page.locator("#next").textContent(), "Continue");
+    await page.click("#next"); assert.strictEqual(await step(page), "Step 3 of 5"); await t.context.close();
+  });
   await test("errors appear beside the field; Back keeps every answer; consent starts unticked", async () => {
     const t = await open(browser, { width: 320 }), { page } = t;
     const err = async id => (await page.locator(`#${id}-err`).isVisible()) ? page.locator(`#${id}-err`).textContent() : "";
@@ -183,7 +229,7 @@ run(async browser => {
     await page.click("#next"); assert.ok(await err("books")); await page.click('[data-book="0"]'); assert.strictEqual(await err("books"), ""); await page.click("#next");
     assert.strictEqual(await page.locator("#msgPreview").textContent(), "Hi, it’s Peach Plumbing. Sorry we missed you! Book here: [your booking page]");
     await page.fill("#email", "owner@example"); await page.click("#next"); assert.ok(await err("email"));
-    await page.fill("#email", "owner@example.com"); await page.click("#next"); await page.click("#next");
+    await page.fill("#email", "owner@example.com"); await page.click("#next"); await at(page, 4); await page.click("#next");
     assert.strictEqual(await page.locator("#sms").isChecked(), false);
     await page.click("#next"); assert.ok(await err("name") && await err("mobile")); assert.strictEqual(t.sent.length, 0);
     assert.deepStrictEqual(await overflow(page), []);
@@ -226,7 +272,7 @@ run(async browser => {
       await check(2, "books-err", '[data-book="0"]');
       await page.click('[data-book="0"]'); await page.click("#next");
       await check(3, "email-err", "#email");
-      await page.fill("#email", "owner@example.com"); await page.click("#next"); await page.click("#next");
+      await page.fill("#email", "owner@example.com"); await page.click("#next"); await at(page, 4); await page.click("#next");
       await check(5, "name-err", "#name");
       await page.fill("#name", "Sam Peach"); await check(5, "mobile-err", "#mobile");
       assert.deepStrictEqual(problems, []);
@@ -275,7 +321,7 @@ run(async browser => {
     const step_ = step;
     await page.fill("#biz", "Peach Plumbing");
     await tryAll("line"); await page.click("#next"); await page.click('[data-book="0"]'); await page.click("#next");
-    await page.fill("#email", "owner@example.com"); await page.click("#next"); await page.click("#next");
+    await page.fill("#email", "owner@example.com"); await page.click("#next"); await at(page, 4); await page.click("#next");
     await page.fill("#name", "Sam Peach");
     await tryAll("mobile");
     assert.deepStrictEqual(problems, []);
