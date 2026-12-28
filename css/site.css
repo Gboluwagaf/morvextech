@@ -177,7 +177,7 @@ details p{margin:0 0 24px;max-width:600px;color:var(--text2)}
 .field input[aria-invalid="true"]{border:2px solid var(--error)}
 .err{margin-top:6px!important;font-size:16px;font-weight:600;color:var(--error)}
 .hint{margin-top:-8px!important;font-size:16px;line-height:1.45;color:var(--text2)}
-#linkBox{display:grid;gap:18px}
+#linkBox{display:grid;gap:10px;padding:6px 0 14px}
 .choices{display:grid;gap:10px}
 .plan-choices{gap:12px}
 .choice{width:100%;border:2px solid var(--line-soft);background:#fff;border-radius:12px;padding:16px 18px;text-align:left;display:block}
