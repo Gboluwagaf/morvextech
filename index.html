@@ -42,7 +42,7 @@
 </script>
 <link rel="preload" as="image" type="image/webp" href="/assets/photos/electrician-trim-960.webp" imagesrcset="/assets/photos/electrician-trim-640.webp 640w, /assets/photos/electrician-trim-960.webp 960w, /assets/photos/electrician-trim-1260.webp 1260w" imagesizes="(min-width:900px) 720px, (min-width:460px) 60vw, 520px" fetchpriority="high">
 <link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/site.css?v=8c4b6d65">
+<link rel="stylesheet" href="/css/site.css?v=eba00244">
 <script src="/js/config.js?v=bc9e88eb"></script>
 <script src="/js/site.js?v=6ce0b6ca" defer></script>
 </head>
@@ -275,12 +275,12 @@
         <div class="choices" id="books" role="group" aria-label="Bookings">
             <button type="button" class="choice" data-book="0" aria-pressed="false"><span class="choice-name">Customers book online</span><span class="choice-about">We set up your calendar and booking page.</span></button>
             <button type="button" class="choice" data-book="1" aria-pressed="false"><span class="choice-name">I have a booking link</span><span class="choice-about">We send callers to the link you use now.</span></button>
+            <div id="linkBox" hidden>
+              <div class="field"><label for="link">Your booking link</label><input id="link" type="text" autocomplete="url" maxlength="500" inputmode="url" autocapitalize="off" aria-describedby="link-hint"><p class="err" id="link-err" hidden></p></div>
+              <p class="hint" id="link-hint">Don’t have it handy? Add it later.</p>
+            </div>
             <button type="button" class="choice" data-book="2" aria-pressed="false"><span class="choice-name">I book jobs myself</span><span class="choice-about">You add the job. We remind the customer.</span></button>
             <button type="button" class="choice" data-book="3" aria-pressed="false"><span class="choice-name">I don’t take bookings</span><span class="choice-about">We save each lead so you can call back.</span></button>
-        </div>
-        <div id="linkBox" hidden>
-          <div class="field"><label for="link">Your booking link</label><input id="link" type="text" autocomplete="url" maxlength="500" inputmode="url" autocapitalize="off" aria-describedby="link-hint"><p class="err" id="link-err" hidden></p></div>
-          <p class="hint" id="link-hint">Don’t have it handy? Add it later.</p>
         </div>
       </div>
 
