@@ -47,7 +47,7 @@ async function keyboard(page) {
 const prices = async page => (await page.locator(".plan .price").allInnerTexts()).map(s => s.replace(/\s+/g, " "));
 
 run(async browser => {
-  for (const width of WIDTHS) for (const path of ["/", "/privacy.html", "/terms.html", "/404.html"]) {
+  for (const width of WIDTHS) for (const path of ["/", "/privacy.html", "/terms.html", "/404.html", "/demo/"]) {
     await test(`${path} at ${width}: fits, scrolls freely, no errors, keyboard, contrast`, async () => {
       const t = await open(browser, { width, path }), { page } = t;
       assert.deepStrictEqual(await overflow(page), []);
@@ -94,7 +94,7 @@ run(async browser => {
     assert.deepStrictEqual(out, []);
     await t.context.close();
   });
-  for (const path of ["/", "/privacy.html", "/terms.html", "/404.html"]) {
+  for (const path of ["/", "/privacy.html", "/terms.html", "/404.html", "/demo/"]) {
     await test(`${path} header at 320: one row normally; with the text doubled nothing overlaps or runs off`, async () => {
       const t = await open(browser, { width: 320, path });
       const boxes = () => t.page.evaluate(() => [".brand", ".top .btn"].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; }).concat(innerWidth));
@@ -127,6 +127,18 @@ run(async browser => {
     await t.page.waitForURL(u => u.pathname === "/", { timeout: 5000 });
     assert.strictEqual(await t.page.locator("h1").textContent(), "We text back the calls you miss.");
     assert.deepStrictEqual(t.outside, []);
+    await t.context.close();
+  });
+  await test("/demo/ explains the practice booking first and opens the demo calendar only when asked", async () => {
+    const t = await open(browser, { width: 390, path: "/demo/" }), { page } = t;
+    await page.waitForTimeout(2000);
+    assert.ok(page.url().endsWith("/demo/"), "left the page by itself: " + page.url());
+    assert.deepStrictEqual(t.outside, []);
+    const text = await page.locator("main").innerText();
+    for (const s of ["This is a demo", "No one will call or visit", "Right away", "The day before", "One hour before"]) assert.ok(text.includes(s), "missing: " + s);
+    const button = page.locator("main .btn");
+    assert.strictEqual(await button.getAttribute("href"), "https://api.leadconnectorhq.com/widget/booking/eaYaSXNZHw8bthQUXdAy");
+    const box = await button.boundingBox(); assert.ok(box.y + box.height < 700, "button is below the first screen");
     await t.context.close();
   });
 });
