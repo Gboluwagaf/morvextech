@@ -119,6 +119,13 @@ h1{flex:1 1 560px;max-width:760px;margin:0;font-size:clamp(44px,6.6vw,80px);line
 @media (min-width:960px){.try-row{grid-template-columns:repeat(3,1fr)}.try-row .try-card{display:grid;grid-row:span 5;grid-template-rows:subgrid;row-gap:0;align-items:start;padding:28px 24px}}
 .num{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 .5em;width:100%;min-height:56px;padding:12px 16px;background:var(--amber);color:var(--ink);border-radius:10px;text-decoration:none;font-size:18px;font-weight:600}
 .num:hover{background:#ffc766}
+.try-next{margin-top:20px;border:1px solid #4a463b;border-radius:16px;padding:clamp(20px,3vw,36px)}
+.try-next h3{font-size:clamp(22px,2.2vw,26px);letter-spacing:-.02em;line-height:1.2}
+.try-next>p{margin-top:20px;color:#cfcabd}
+.next-steps{margin:20px 0 0;padding:0;list-style:none;display:grid;gap:16px}
+.next-steps strong{display:block;font-weight:600}
+.try-next .next-steps strong{color:var(--amber)}
+@media (min-width:768px){.next-steps{grid-template-columns:repeat(3,1fr);gap:24px}}
 .try .notice{margin-top:14px;font-size:14px;line-height:1.5;color:#cfcabd}
 .try .notice a{color:#fff}
 @media (max-width:359px){.try{padding:28px 18px}.try-card{padding:20px 16px}}
@@ -245,3 +252,11 @@ details p{margin:0 0 24px;max-width:600px;color:var(--text2)}
 .doc,.doc *{overflow-wrap:anywhere}
 
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* /demo/: what a practice booking is, before the calendar opens */
+.demo-page{max-width:760px;padding-top:clamp(40px,7vw,88px);padding-bottom:clamp(64px,10vw,120px)}
+.demo-page h1{font-size:clamp(36px,5.4vw,60px);line-height:1.06;letter-spacing:-.04em}
+.demo-page p{margin-top:18px;color:var(--text2)}
+.demo-page h2{margin-top:40px;font-size:24px;letter-spacing:-.02em;line-height:1.25}
+.demo-page .btn{margin-top:28px}
+.demo-page .hint{margin-top:16px!important}

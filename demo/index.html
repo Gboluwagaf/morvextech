@@ -2,39 +2,59 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- Short link used in texts: morvextech.com/demo opens the demo appointment calendar.
-     If the calendar changes, change the address in all three places below. -->
-<script>location.replace("https://api.leadconnectorhq.com/widget/booking/eaYaSXNZHw8bthQUXdAy");</script>
-<meta http-equiv="refresh" content="1;url=https://api.leadconnectorhq.com/widget/booking/eaYaSXNZHw8bthQUXdAy">
+<meta name="color-scheme" content="light">
 <title>Book a demo appointment | Morvex Tech</title>
 <meta name="description" content="Book a practice appointment and see what your customers would get. No one will call or visit.">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://morvextech.com/demo/">
-<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
-<meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Morvex Tech">
 <meta property="og:title" content="Book a demo appointment | Morvex Tech">
 <meta property="og:description" content="Book a practice appointment and see what your customers would get. No one will call or visit.">
 <meta property="og:url" content="https://morvextech.com/demo/">
 <meta property="og:image" content="https://morvextech.com/og-image.png">
-<style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fff;color:#17140d;font:17px/1.6 system-ui,-apple-system,sans-serif}
-main{padding:24px;max-width:26rem;text-align:center}
-h1{font-size:1.6rem;line-height:1.2;margin:0 0 20px}
-.btn{display:inline-block;background:#17140d;color:#fff;border-radius:10px;font-weight:600;text-decoration:none;padding:14px 24px}
-p{margin:20px 0 0}
-p a{color:inherit}
-a:focus-visible{outline:3px solid #17140d;outline-offset:3px}
-</style>
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<meta name="theme-color" content="#ffffff">
+<link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site.css?v=e8d95134">
 </head>
 <body>
-<main>
-<h1>Opening the demo calendar…</h1>
-<a class="btn" href="https://api.leadconnectorhq.com/widget/booking/eaYaSXNZHw8bthQUXdAy">Pick a time</a>
-<p>This is a demo. No one will call or visit.</p>
-<p>Calendar not opening? Email <a href="mailto:hello@morvextech.com">hello@morvextech.com</a>.</p>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="/"><svg width="38" height="27" viewBox="88 66 250 174" fill="none" aria-hidden="true"><path d="M168 84l76 76-76 76-76-76z" fill="#ffb02e"/><g fill="none" stroke="#ffb02e" stroke-width="13" stroke-linecap="round"><path d="M240.7 128.2A32 32 0 0 1 275.9 157.8"/><path d="M237.9 102.3A58 58 0 0 1 301.9 156"/><path d="M235.2 76.5A84 84 0 0 1 327.8 154.1"/></g></svg>Morvex Tech</a>
+    <nav class="nav" aria-label="Main">
+      <a href="/">Home</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/#questions">Questions</a>
+    </nav>
+    <a class="btn btn-small" href="/#book">Get started</a>
+  </div>
+</header>
+<!-- Short link used in texts and by the AI: morvextech.com/demo. If the demo calendar changes, change its address in the button. -->
+<main class="wrap demo-page">
+  <h1>Book a practice appointment</h1>
+  <p>This is a demo. You book like one of your customers would, and see what they’d get. No one will call or visit.</p>
+  <a class="btn" href="https://api.leadconnectorhq.com/widget/booking/eaYaSXNZHw8bthQUXdAy">Pick a practice time</a>
+  <p class="hint">Texts are optional. Say Yes on the form to see them, or No to get emails instead.</p>
+  <h2>What you’ll get</h2>
+  <ol class="next-steps">
+    <li><strong>Right away</strong>A text confirms your time.</li>
+    <li><strong>The day before</strong>You get a reminder text.</li>
+    <li><strong>One hour before</strong>You get one last reminder.</li>
+  </ol>
+  <p>Pick a time at least two days away to see all three.</p>
 </main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <div><strong>Morvex Tech</strong><br>600 W Peachtree St NW, Ste 1700 PMB 524<br>Atlanta, GA 30308</div>
+    <nav class="foot-links" aria-label="Footer"><a href="/#how">How it works</a><a href="/#try">Try the demos</a><a href="/#pricing">Pricing</a><a href="/#questions">Questions</a></nav>
+    <div class="foot-links"><a href="mailto:hello@morvextech.com">hello@morvextech.com</a><a href="/privacy.html">Privacy Policy</a><a href="/terms.html">Terms of Service</a></div>
+    <div>© 2026 Morvex Group LLC</div>
+  </div>
+  <p class="wrap foot-note">(470) 229-0449 is also our live demo line. If we miss your call, you may get automated texts. Msg &amp; data rates may apply. Reply STOP to opt out. See our <a href="/privacy.html">Privacy Policy</a>.</p>
+</footer>
 </body>
 </html>
