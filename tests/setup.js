@@ -44,6 +44,11 @@ run(async b => {
     await p.click('#site [data-v="have"]'); await next(p); await at(p, "website"); await p.fill("#ownSite", "peachtree.example"); await next(p); await p.waitForSelector("#done:visible");
     const g = t.got[0]; assert.equal(g.legal_name, "Peachtree Holdings LLC"); assert.equal(g.address, "123 Main St, Atlanta, GA 30308"); assert.equal(g.show_address, "No"); assert.equal(g.website_words, "peachtree.example");
   });
+  await test("a phone company that is not listed can be typed in", async () => {
+    const t = await start(b, { q: "?plan=Starter", width: 390 }), p = t.page; await business(p); await next(p); await services(p); await next(p); await calls(p); assert.ok(!await p.isVisible("#carrierName"));
+    await p.selectOption("#carrier", "Other or not sure"); await p.fill("#carrierName", "Mint Mobile"); await next(p); await p.click('#site [data-v="make"]'); await next(p); await p.waitForSelector("#done:visible");
+    assert.equal(t.got[0].phone_company, "Other: Mint Mobile");
+  });
   await test("every voice has a sample that exists", async () => {
     const t = await start(b), files = await t.page.locator("[data-sample]").evaluateAll(l => l.map(x => x.getAttribute("data-sample")));
     assert.equal(files.length, 4); files.forEach(f => assert.ok(fs.statSync(path.join(__dirname, "..", f)).size > 10000, f));

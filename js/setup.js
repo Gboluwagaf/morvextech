@@ -128,7 +128,7 @@
     });
     all("[data-q]").forEach(function (b) { var n = +b.getAttribute("data-q"); b.setAttribute("aria-pressed", String(onDays().join() === DAYS.slice(0, n).join())); });
     all("[data-ask]").forEach(function (b) { b.setAttribute("aria-pressed", String(state.asks.indexOf(b.getAttribute("data-ask")) >= 0)); });
-    $("depBox").hidden = state.deposit === "No";
+    $("depBox").hidden = state.deposit === "No"; $("carrierBox").hidden = val("carrier") !== "Other or not sure";
     $("depAmountLabel").textContent = state.deposit === "Percent" ? "What percentage?" : "How many dollars?";
     if (!state.missedEdited) $("missed").value = standardText();
     $("siteBox").hidden = state.site !== "make"; $("haveBox").hidden = state.site !== "have";
@@ -246,7 +246,7 @@
       booking_notice: val("notice"), deposit: state.deposit === "No" ? "No" : state.deposit === "Percent" ? amount + "%" : "$" + amount,
       missed_call_text: val("missed") || standardText(),
       alert_name: val("alertName"), alert_mobile: usPhone(val("alertMobile")), alert_email: val("alertEmail"),
-      phone_company: val("carrier"), phone_type: val("device"),
+      phone_company: val("carrier") === "Other or not sure" && val("carrierName") ? "Other: " + val("carrierName") : val("carrier"), phone_type: val("device"),
       website_choice: site ? "Make one: " + S.LOOKS[state.look].name : "Has a website", website_words: site ? val("headline") : val("ownSite"),
       ai_when: ai ? state.aiWhen : "", ai_prices: ai ? state.aiPrices : "", ai_ask: ai ? state.asks.concat(val("aiAsk") || []).join(", ") : "",
       emergency_meaning: ai ? val("urgent") : "", emergency_number: ai ? usPhone(val("urgentPhone")) || "" : "", ai_never: ai ? val("aiNever") : "",
