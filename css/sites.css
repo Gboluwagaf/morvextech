@@ -25,6 +25,7 @@
 .ws-foot{padding:28px 20px 36px;font-size:15px}
 .ws-foot summary{cursor:pointer;padding:12px 0;font-weight:600}
 .ws-foot details p{max-width:66ch}
+.ws-legal a{display:inline-block;padding:12px 0;margin-right:24px;color:inherit}
 @container (min-width:760px){
   .ws-top{padding:20px 48px}
   .ws-name{font-size:24px}
