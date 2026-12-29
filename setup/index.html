@@ -13,11 +13,11 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/site.css?v=e6d52ab0">
-<link rel="stylesheet" href="/css/sites.css?v=b3aaa7cc">
+<link rel="stylesheet" href="/css/sites.css?v=455ef243">
 <link rel="stylesheet" href="/css/setup.css?v=bf956ccd">
 <script src="/js/config.js?v=bc9e88eb" defer></script>
-<script src="/js/sites.js?v=0b2dbd79" defer></script>
-<script src="/js/setup.js?v=4d4ad6b0" defer></script>
+<script src="/js/sites.js?v=4dff836c" defer></script>
+<script src="/js/setup.js?v=6e151a0f" defer></script>
 </head>
 <body>
 <header class="top"><div class="wrap top-row">
@@ -38,6 +38,9 @@
       <h2 tabindex="-1">Your business</h2>
       <div class="field"><label for="email">Your email</label><input id="email" type="email" autocomplete="email" maxlength="254"><p class="su-help">Use the one you signed up with.</p></div>
       <div class="field"><label for="biz">Business name</label><input id="biz" type="text" autocomplete="organization" maxlength="120"></div>
+      <div class="field"><label for="legal">Legal business name</label><input id="legal" type="text" maxlength="160"><p class="su-help">Look at the letter the IRS sent with your business tax number (EIN). Type the name exactly as it looks there. No EIN? Type your own first and last name.</p></div>
+      <div class="field"><label for="address">Business address</label><input id="address" type="text" autocomplete="street-address" maxlength="250"><p class="su-help">Type the street, city, state and ZIP. If you work from home, use your home address. It can’t be a PO box.</p></div>
+      <div class="field"><span class="su-label" id="showAddressLabel">Can we show this address on your website?</span><div class="chips" id="showAddress" role="group" aria-labelledby="showAddressLabel"><button type="button" data-v="Yes">Yes</button><button type="button" data-v="No">No, keep it private</button></div></div>
       <div class="field" id="planBox" hidden><span class="su-label" id="planLabel">Your plan</span><div class="chips" id="plan" role="group" aria-labelledby="planLabel"><button type="button" data-v="Starter">Starter</button><button type="button" data-v="Growth">Growth</button></div></div>
       <div class="field"><span class="su-label" id="daysLabel">When are you open?</span><div class="chips su-quick" id="quick" role="group" aria-label="Quick picks"><button type="button" data-q="5">Monday to Friday</button><button type="button" data-q="6">Monday to Saturday</button><button type="button" data-q="7">Every day</button></div><div class="chips su-days" id="days" role="group" aria-labelledby="daysLabel"></div>
         <div class="su-two" id="sameBox"><div><label for="open">Opens</label><select id="open"></select></div><div><label for="close">Closes</label><select id="close"></select></div></div></div>
@@ -64,6 +67,7 @@
       <div class="field"><label for="alertMobile">Mobile number for alerts</label><input id="alertMobile" type="tel" autocomplete="tel"></div>
       <div class="field"><label for="alertEmail">Email for alerts</label><input id="alertEmail" type="email" autocomplete="email" maxlength="254"></div>
       <div class="field"><label for="carrier">Who is your phone company?</label><select id="carrier"><option value="">Choose one</option><option>AT&amp;T</option><option>T-Mobile</option><option>Verizon</option><option>Xfinity or Comcast</option><option>Spectrum</option><option>Google Voice</option><option>RingCentral</option><option>Other or not sure</option></select></div>
+      <div class="field" id="carrierBox" hidden><label for="carrierName">What’s the name of your phone company?</label><input id="carrierName" type="text" maxlength="80" placeholder="Cricket, Mint, Metro"><p class="su-help">It’s on your phone bill. Not sure? Leave it blank and we’ll help you find out.</p></div>
       <div class="field"><label for="device">What kind of phone is your business line?</label><select id="device"><option value="">Choose one</option><option>iPhone</option><option>Android</option><option>Landline</option><option>Internet phone</option></select></div>
     </section>
 
@@ -94,6 +98,7 @@
         <div class="su-looks" id="look" role="group" aria-labelledby="lookLabel"></div>
         <div class="field su-gap"><label for="headline">Your main headline</label><input id="headline" type="text" maxlength="70"><p class="su-help">The first words people read. Yours or ours.</p></div>
       </div>
+      <div class="field su-gap" id="haveBox" hidden><label for="ownSite">Your website address</label><input id="ownSite" type="text" inputmode="url" autocapitalize="none" maxlength="200" placeholder="yourbusiness.com"><p class="su-help">Phone companies look at it before they approve your texting.</p></div>
     </section>
 
     <div class="hp" aria-hidden="true"><label for="hp">Leave this empty</label><input id="hp" name="mt_leave_empty" type="text" tabindex="-1" autocomplete="off"></div>

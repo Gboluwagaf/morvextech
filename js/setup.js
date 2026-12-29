@@ -1,5 +1,5 @@
 /* The setup page: a customer's answers, a live preview of their one-page website, and one send at the end.
-   With HOOK empty the page is a preview and sends nothing, on any host. Samples stay empty until we may publish them. */
+   With HOOK empty the page is a preview and sends nothing, on any host. */
 (function () {
   "use strict";
   var HOOK = "https://services.leadconnectorhq.com/hooks/9ophtLFZ7Cc5yKrLBrbP/webhook-trigger/1e8e6a2c-1885-406b-9059-55ebe93f5f90";            /* the "Setup page answers" workflow in HighLevel */
@@ -19,8 +19,8 @@
 
   var DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   var asked = (/[?&]plan=(starter|growth)\b/i.exec(location.search) || [])[1];
-  var state = { step: 0, plan: asked ? (asked.toLowerCase() === "growth" ? "Growth" : "Starter") : "", days: DAYS.slice(0, 5), hoursMode: "same", per: {}, asks: ["Name", "Phone number", "What they need"], deposit: "No", aiWhen: "", voice: "", aiPrices: "", site: "", look: "trades", size: "phone", sending: false, sent: false, missedEdited: false, headlineEdited: false };
-  var CHOICES = ["plan", "hoursMode", "deposit", "aiWhen", "voice", "aiPrices", "site", "look", "size"];
+  var state = { step: 0, plan: asked ? (asked.toLowerCase() === "growth" ? "Growth" : "Starter") : "", days: DAYS.slice(0, 5), hoursMode: "same", per: {}, asks: ["Name", "Phone number", "What they need"], showAddress: "", deposit: "No", aiWhen: "", voice: "", aiPrices: "", site: "", look: "trades", size: "phone", sending: false, sent: false, missedEdited: false, headlineEdited: false };
+  var CHOICES = ["plan", "showAddress", "hoursMode", "deposit", "aiWhen", "voice", "aiPrices", "site", "look", "size"];
   function panes() { return ["business", "services", "calls"].concat(state.plan === "Growth" ? ["ai"] : [], ["website"]); }
 
   /* fixed lists */
@@ -128,17 +128,17 @@
     });
     all("[data-q]").forEach(function (b) { var n = +b.getAttribute("data-q"); b.setAttribute("aria-pressed", String(onDays().join() === DAYS.slice(0, n).join())); });
     all("[data-ask]").forEach(function (b) { b.setAttribute("aria-pressed", String(state.asks.indexOf(b.getAttribute("data-ask")) >= 0)); });
-    $("depBox").hidden = state.deposit === "No";
+    $("depBox").hidden = state.deposit === "No"; $("carrierBox").hidden = val("carrier") !== "Other or not sure";
     $("depAmountLabel").textContent = state.deposit === "Percent" ? "What percentage?" : "How many dollars?";
     if (!state.missedEdited) $("missed").value = standardText();
-    $("siteBox").hidden = state.site !== "make";
+    $("siteBox").hidden = state.site !== "make"; $("haveBox").hidden = state.site !== "have";
     if (!state.headlineEdited) $("headline").value = S.LOOKS[state.look].headline;
     var list = panes(), show = list[state.step] === "website" && state.site === "make" && !state.sent;
     $("preview").hidden = !show;
     if (show) drawSite();
   }
   function drawSite() {
-    var d = { name: val("biz") || "Your business", phone: "", areas: val("areas"), hours: hours(), services: services(), headline: val("headline") };
+    var d = { name: val("biz") || "Your business", phone: "", areas: val("areas"), hours: hours(), services: services(), headline: val("headline"), legal: val("legal"), address: state.showAddress === "Yes" ? val("address") : "" };
     var p = S.parts(state.look, d), page = $("page"), ws = make("div", "ws ws-" + state.look);
     ws.innerHTML = p.top + '<div class="su-cal">Your booking calendar goes here</div>' + p.bottom;   /* every answer is escaped in sites.js */
     page.replaceChildren(ws); fitSite();
@@ -205,7 +205,8 @@
   }
   function firstService() { var i = document.querySelector('.su-svc [data-f="name"]'); return i ? i.id : "addService"; }
   var CHECKS = {
-    business: function () { return [["email", email(val("email")) ? "" : "Enter your email, like name@business.com."], ["biz", val("biz") ? "" : "Add your business name."], ["plan", state.plan ? "" : "Pick your plan."],
+    business: function () { return [["email", email(val("email")) ? "" : "Enter your email, like name@business.com."], ["biz", val("biz") ? "" : "Add your business name."], ["legal", val("legal") ? "" : "Add your legal name."],
+      ["address", !val("address") ? "Add your business address." : /\bp\.?\s*o\.?\s*box\b/i.test(val("address")) ? "Use a street address, not a PO box." : /\d{5}(-\d{4})?\s*$/.test(val("address")) ? "" : "Add the city and state, and end with the ZIP."], ["showAddress", state.showAddress ? "" : "Pick one."], ["plan", state.plan ? "" : "Pick your plan."],
       ["days", state.days.length ? "" : "Pick the days you’re open."], ["close", state.hoursMode === "diff" || !backwards({ open: val("open"), close: val("close") }) ? "" : "Closing time should be later than opening time."], ["perDay", state.hoursMode === "same" ? "" : onDays().filter(function (d) { return backwards(dayHours(d)); }).map(function (d) { return d + " closes before it opens. "; }).join("").trim()], ["areas", val("areas") ? "" : "Add the areas you cover."]]; },
     services: function () { return [[firstService(), services().length ? "" : "Add at least one service."],
       ["depAmount", state.deposit === "No" ? "" : !/^\$?\d+(\.\d{1,2})?%?$/.test(val("depAmount")) || !+val("depAmount").replace(/[$%]/g, "") ? "Enter a number." : state.deposit === "Percent" && +val("depAmount").replace(/[$%]/g, "") > 100 ? "Enter 100 or less." : ""]]; },
@@ -213,7 +214,7 @@
       ["alertEmail", email(val("alertEmail")) ? "" : "Enter an email, like name@business.com."], ["carrier", val("carrier") ? "" : "Choose your phone company."], ["device", val("device") ? "" : "Choose your phone type."]]; },
     ai: function () { var none = /^(none|no|n\/a|nothing)\.?$/i.test(val("urgent")); return [["aiWhen", state.aiWhen ? "" : "Pick one."], ["voice", state.voice || state.aiWhen === "Never" ? "" : "Pick a voice."], ["aiPrices", state.aiPrices ? "" : "Pick one."], ["asks", state.asks.length || val("aiAsk") ? "" : "Pick at least one."],
       ["urgent", val("urgent") ? "" : "Tell us what counts, or write “None”."], ["urgentPhone", none && !val("urgentPhone") || usPhone(val("urgentPhone")) ? "" : "Enter a 10-digit number."]]; },
-    website: function () { return [["site", state.site ? "" : "Pick one."]]; }
+    website: function () { return [["site", state.site ? "" : "Pick one."], ["ownSite", state.site !== "have" || /^\S+\.[^\s.]{2,}$/.test(val("ownSite")) ? "" : "Add your website address, like yourbusiness.com."]]; }
   };
   function check(name) {
     var bad = null; CHECKS[name]().forEach(function (c) { wrong(c[0], c[1]); if (c[1] && !bad) bad = $(c[0]); }); return bad;
@@ -239,14 +240,14 @@
   function payload() {
     var ai = state.plan === "Growth", site = state.site === "make", amount = val("depAmount").replace(/[$%]/g, "");
     return {
-      form: "setup-1", email: val("email").toLowerCase(), business_name: val("biz"), plan: state.plan,
+      form: "setup-1", email: val("email").toLowerCase(), business_name: val("biz"), legal_name: val("legal"), address: val("address"), show_address: state.showAddress, plan: state.plan,
       hours: hours(), time_zone: val("zone"), areas: val("areas"),
       services: services().map(function (s) { return [s.name, s.price || "no price given", s.time || "time varies"].join(" | "); }).join("\n"),
       booking_notice: val("notice"), deposit: state.deposit === "No" ? "No" : state.deposit === "Percent" ? amount + "%" : "$" + amount,
       missed_call_text: val("missed") || standardText(),
       alert_name: val("alertName"), alert_mobile: usPhone(val("alertMobile")), alert_email: val("alertEmail"),
-      phone_company: val("carrier"), phone_type: val("device"),
-      website_choice: site ? "Make one: " + S.LOOKS[state.look].name : "Has a website", website_words: site ? val("headline") : "",
+      phone_company: val("carrier") === "Other or not sure" && val("carrierName") ? "Other: " + val("carrierName") : val("carrier"), phone_type: val("device"),
+      website_choice: site ? "Make one: " + S.LOOKS[state.look].name : "Has a website", website_words: site ? val("headline") : val("ownSite"),
       ai_when: ai ? state.aiWhen : "", ai_prices: ai ? state.aiPrices : "", ai_ask: ai ? state.asks.concat(val("aiAsk") || []).join(", ") : "",
       emergency_meaning: ai ? val("urgent") : "", emergency_number: ai ? usPhone(val("urgentPhone")) || "" : "", ai_never: ai ? val("aiNever") : "",
       voice: ai ? state.voice : "", review_link: ai ? val("review") : "", submitted_at: new Date().toISOString()
