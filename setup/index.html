@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src https://services.leadconnectorhq.com; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Finish your setup | Morvex Tech</title>
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site.css?v=e6d52ab0">
+<link rel="stylesheet" href="/css/sites.css?v=b3aaa7cc">
+<link rel="stylesheet" href="/css/setup.css?v=bf956ccd">
+<script src="/js/config.js?v=bc9e88eb" defer></script>
+<script src="/js/sites.js?v=0b2dbd79" defer></script>
+<script src="/js/setup.js?v=1d227585" defer></script>
+</head>
+<body>
+<header class="top"><div class="wrap top-row">
+  <a class="brand" href="/"><svg width="42" height="30" viewBox="0 0 84 60" aria-hidden="true"><path d="M28 14 50 36 28 58 6 36z" fill="#ffb02e"/><path d="M45 17a17 17 0 0 1 17 17M46 5a29 29 0 0 1 29 29" fill="none" stroke="#ffb02e" stroke-width="6" stroke-linecap="round"/></svg>Morvex Tech</a>
+  <a href="mailto:support@morvextech.com">Get help</a>
+</div></header>
+<main class="wrap su">
+  <div class="su-intro">
+    <h1>Finish your setup</h1>
+    <p>Tell us how you work, and we’ll set everything up to match. It takes about 5 minutes.</p>
+    <noscript><p class="su-gap">This page needs JavaScript. Email <a href="mailto:support@morvextech.com">support@morvextech.com</a> and we’ll take your answers there.</p></noscript>
+  </div>
+
+  <form id="setup" class="form su-form" novalidate hidden>
+    <div id="progress"><div id="stepCount" aria-live="polite"></div><div class="su-bar" aria-hidden="true" id="bar"></div></div>
+
+    <section class="su-pane" data-pane="business">
+      <h2 tabindex="-1">Your business</h2>
+      <div class="field"><label for="email">Your email</label><input id="email" type="email" autocomplete="email" maxlength="254"><p class="su-help">Use the one you signed up with.</p></div>
+      <div class="field"><label for="biz">Business name</label><input id="biz" type="text" autocomplete="organization" maxlength="120"></div>
+      <div class="field" id="planBox" hidden><span class="su-label" id="planLabel">Your plan</span><div class="chips" id="plan" role="group" aria-labelledby="planLabel"><button type="button" data-v="Starter">Starter</button><button type="button" data-v="Growth">Growth</button></div></div>
+      <div class="field"><span class="su-label" id="daysLabel">When are you open?</span><div class="chips su-quick" id="quick" role="group" aria-label="Quick picks"><button type="button" data-q="5">Monday to Friday</button><button type="button" data-q="6">Monday to Saturday</button><button type="button" data-q="7">Every day</button></div><div class="chips su-days" id="days" role="group" aria-labelledby="daysLabel"></div>
+        <div class="su-two" id="sameBox"><div><label for="open">Opens</label><select id="open"></select></div><div><label for="close">Closes</label><select id="close"></select></div></div></div>
+      <div class="field"><span class="su-label" id="sameLabel">Same hours on all those days?</span><div class="chips" id="hoursMode" role="group" aria-labelledby="sameLabel"><button type="button" data-v="same">Yes</button><button type="button" data-v="diff">No, some are different</button></div><div class="su-perday" id="perDay" hidden></div></div>
+      <div class="field"><label for="zone">Time zone</label><select id="zone"><option>Eastern</option><option>Central</option><option>Mountain</option><option>Arizona</option><option>Pacific</option><option>Alaska</option><option>Hawaii</option></select></div>
+      <div class="field"><label for="areas">What areas do you cover?</label><input id="areas" type="text" maxlength="200" placeholder="Atlanta, Decatur and Marietta"></div>
+    </section>
+
+    <section class="su-pane" data-pane="services" hidden>
+      <h2 tabindex="-1">Your services</h2>
+      <p class="lead-in">Add the ones people ask for most. You can leave a price blank.</p>
+      <div id="services" class="su-services"></div>
+      <button type="button" class="btn-line" id="addService">Add another service</button>
+      <div class="field"><label for="notice">How much notice do you need before a booking?</label><select id="notice"><option>1 hour</option><option>2 hours</option><option>4 hours</option><option selected>1 day</option><option>2 days</option><option>1 week</option></select></div>
+      <div class="field"><span class="su-label" id="depLabel">Should people pay a deposit when they book?</span><div class="chips" id="deposit" role="group" aria-labelledby="depLabel"><button type="button" data-v="No">No</button><button type="button" data-v="Dollars">A set amount</button><button type="button" data-v="Percent">A percentage</button></div>
+        <div id="depBox" class="su-gap" hidden><label for="depAmount" id="depAmountLabel">How much?</label><input id="depAmount" type="text" inputmode="decimal" maxlength="7"><p class="su-help">The money goes to your own Stripe account. We’ll show you how to connect it.</p></div>
+        <p class="su-help">This works on the booking page we make for you.</p></div>
+    </section>
+
+    <section class="su-pane" data-pane="calls" hidden>
+      <h2 tabindex="-1">Missed calls and alerts</h2>
+      <div class="field"><label for="missed">The text we send when you miss a call</label><textarea id="missed" rows="5" maxlength="320"></textarea><p class="su-help">Change it if you like. Keep the last line, because callers need a way to stop texts.</p></div>
+      <div class="field"><label for="alertName">Who gets the alerts?</label><input id="alertName" type="text" autocomplete="name" maxlength="100"><p class="su-help">Your name, or someone on your team.</p></div>
+      <div class="field"><label for="alertMobile">Mobile number for alerts</label><input id="alertMobile" type="tel" autocomplete="tel"></div>
+      <div class="field"><label for="alertEmail">Email for alerts</label><input id="alertEmail" type="email" autocomplete="email" maxlength="254"></div>
+      <div class="field"><label for="carrier">Who is your phone company?</label><select id="carrier"><option value="">Choose one</option><option>AT&amp;T</option><option>T-Mobile</option><option>Verizon</option><option>Xfinity or Comcast</option><option>Spectrum</option><option>Google Voice</option><option>RingCentral</option><option>Other or not sure</option></select></div>
+      <div class="field"><label for="device">What kind of phone is your business line?</label><select id="device"><option value="">Choose one</option><option>iPhone</option><option>Android</option><option>Landline</option><option>Internet phone</option></select></div>
+    </section>
+
+    <section class="su-pane" data-pane="ai" hidden>
+      <h2 tabindex="-1">Your AI receptionist</h2>
+      <div class="field"><span class="su-label" id="whenLabel">When should it answer?</span><div class="choices" id="aiWhen" role="group" aria-labelledby="whenLabel">
+        <button type="button" class="choice" data-v="If I can't answer"><span class="choice-name">If I can’t answer</span></button>
+        <button type="button" class="choice" data-v="Only when closed"><span class="choice-name">Only when I’m closed</span></button>
+        <button type="button" class="choice" data-v="Every call"><span class="choice-name">Every call</span></button>
+        <button type="button" class="choice" data-v="Never"><span class="choice-name">Never. Text people back instead</span></button></div></div>
+      <div class="field"><span class="su-label" id="voiceLabel">Pick a voice</span><div class="su-voices" id="voice" role="group" aria-labelledby="voiceLabel"></div><p class="su-help" id="voiceHelp"></p></div>
+      <div class="field"><span class="su-label" id="priceLabel">Can it tell callers your prices?</span><div class="chips" id="aiPrices" role="group" aria-labelledby="priceLabel"><button type="button" data-v="Yes, the prices I listed">Yes, the ones I listed</button><button type="button" data-v="No">No</button></div></div>
+      <div class="field"><span class="su-label" id="askLabel">What should it ask every caller?</span><div class="chips" id="asks" role="group" aria-labelledby="askLabel"></div><label class="su-gap su-more" for="aiAsk">Anything else to ask? (optional)</label><input id="aiAsk" type="text" maxlength="300" placeholder="How old is the water heater?"></div>
+      <div class="field"><label for="urgent">What counts as an emergency?</label><textarea id="urgent" rows="2" maxlength="400" placeholder="Burst pipe, no heat, gas smell"></textarea><p class="su-help">If nothing does, write “None”. The AI tells anyone in danger to call 911.</p></div>
+      <div class="field"><label for="urgentPhone">Number for emergency callers</label><input id="urgentPhone" type="tel" autocomplete="off"></div>
+      <div class="field"><label for="aiNever">Anything it should never say or promise? (optional)</label><textarea id="aiNever" rows="2" maxlength="600" placeholder="Never promise same-day visits"></textarea></div>
+      <div class="field"><label for="review">Your Google review link (optional)</label><input id="review" type="text" inputmode="url" autocapitalize="off" maxlength="500"></div>
+    </section>
+
+    <section class="su-pane" data-pane="website" hidden>
+      <h2 tabindex="-1">Your website</h2>
+      <div class="choices" id="site" role="group" aria-label="Do you need a website?">
+        <button type="button" class="choice" data-v="make"><span class="choice-name">Make me a one-page website</span><span class="choice-about">Included with your plan.</span></button>
+        <button type="button" class="choice" data-v="have"><span class="choice-name">I already have a website</span></button>
+      </div>
+      <div id="siteBox" hidden>
+        <span class="su-label" id="lookLabel">Pick a look</span>
+        <div class="su-looks" id="look" role="group" aria-labelledby="lookLabel"></div>
+        <div class="field su-gap"><label for="headline">Your main headline</label><input id="headline" type="text" maxlength="70"><p class="su-help">The first words people read. Yours or ours.</p></div>
+      </div>
+    </section>
+
+    <div class="hp" aria-hidden="true"><label for="hp">Leave this empty</label><input id="hp" name="mt_leave_empty" type="text" tabindex="-1" autocomplete="off"></div>
+    <div class="fail" id="fail" role="alert" tabindex="-1" hidden>Your answers may not have gone through. They’re still here. Try again, or email <a href="mailto:support@morvextech.com">support@morvextech.com</a>.</div>
+
+    <div class="done" id="done" hidden>
+      <h2 tabindex="-1">Thanks. We’ve got it.</h2>
+      <p id="doneNext"></p>
+      <a class="btn" id="upload" hidden>Add your logo and photos</a>
+    </div>
+
+    <div class="actions" id="actions"><button type="button" class="back" id="back" hidden>Back</button><button type="submit" class="btn next" id="next">Continue</button></div>
+    <p class="preview-flag" id="previewFlag" hidden>Preview. Nothing is sent or saved.</p>
+    <p class="su-help">Never send us a card number, password, Social Security number or tax ID here. See our <a href="/privacy.html">Privacy Policy</a>.</p>
+  </form>
+
+  <aside class="su-preview" id="preview" aria-label="Preview of your website" hidden>
+    <div class="su-preview-head"><h2>Your website so far</h2><div class="chips" id="size" role="group" aria-label="Preview size"><button type="button" data-v="phone">Phone</button><button type="button" data-v="desk">Computer</button></div></div>
+    <div class="su-screen" id="screen" tabindex="0" role="region" aria-label="Website preview, scrolls"><div class="su-page" id="page" inert></div></div>
+    <p class="su-help">The photo is a placeholder. Yours goes there. We finish the page and show you before it goes live.</p>
+  </aside>
+</main>
+</body>
+</html>
