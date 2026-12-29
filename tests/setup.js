@@ -6,7 +6,7 @@ const SHOTS = process.env.SHOTS;
 const shot = (p, n, full = true) => SHOTS ? p.screenshot({ path: path.join(SHOTS, n + ".png"), fullPage: full }) : null;
 async function start(b, o = {}) {
   const t = await open(b, { width: o.width, path: "/404.html" }); t.got = [];
-  await t.context.route("**/js/setup.js*", r => r.fulfill({ contentType: "text/javascript", body: fs.readFileSync(path.join(__dirname, "../js/setup.js"), "utf8").replace('var HOOK = ""', "var HOOK = " + JSON.stringify(o.live === false ? "" : HOOK)) }));
+  await t.context.route("**/js/setup.js*", r => r.fulfill({ contentType: "text/javascript", body: fs.readFileSync(path.join(__dirname, "../js/setup.js"), "utf8").replace(/var HOOK = "[^"]*"/, "var HOOK = " + JSON.stringify(o.live === false ? "" : HOOK)) }));
   await t.context.route(HOOK, r => { if (r.request().method() === "POST") t.got.push(JSON.parse(r.request().postData())); return r.fulfill({ status: o.status || 200, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type" }, body: "{}" }); });
   await t.page.goto(BASE + "/setup/" + (o.q === undefined ? "?plan=Growth" : o.q)); t.errors.length = 0; return t;
 }
