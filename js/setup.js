@@ -5,10 +5,10 @@
   var HOOK = "https://services.leadconnectorhq.com/hooks/9ophtLFZ7Cc5yKrLBrbP/webhook-trigger/1e8e6a2c-1885-406b-9059-55ebe93f5f90";            /* the "Setup page answers" workflow in HighLevel */
   var UPLOAD = "https://api.leadconnectorhq.com/widget/form/aveFoDROhpukEfYw5tR0";          /* the "Your logo and photos" form in HighLevel */
   var VOICES = [
-    { name: "Hope", about: "Woman. Warm and chatty. The voice on our demo line.", sample: "" },
-    { name: "Dakota H", about: "Woman. Southern, clear and friendly.", sample: "" },
-    { name: "Brad", about: "Man. Easygoing and kind.", sample: "" },
-    { name: "Mark", about: "Man. Casual and natural.", sample: "" }
+    { name: "Hope", about: "Woman. Warm and chatty. The voice on our demo line.", sample: "/assets/voices/hope.mp3" },
+    { name: "Dakota H", about: "Woman. Southern, clear and friendly.", sample: "/assets/voices/dakota.mp3" },
+    { name: "Brad", about: "Man. Easygoing and kind.", sample: "/assets/voices/brad.mp3" },
+    { name: "Mark", about: "Man. Casual and natural.", sample: "/assets/voices/mark.mp3" }
   ];
   var TIMEOUT_MS = 15000, KEEP = "morvex-setup-1";
   var S = window.MORVEX_SITES, form = document.getElementById("setup"), preview = !HOOK;

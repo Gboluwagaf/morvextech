@@ -8,7 +8,8 @@ let fails = 0; const ok = (n, c, extra) => { console.log((c ? "PASS " : "FAIL ")
 const real = run(repo); ok("versions are current", real.status === 0, real.stderr);
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ver-"));
 fs.mkdirSync(path.join(tmp, "demo"), { recursive: true });
-["index.html", "privacy.html", "terms.html", "404.html", "demo/index.html"].forEach(f => fs.copyFileSync(path.join(repo, f), path.join(tmp, f)));
+fs.mkdirSync(path.join(tmp, "setup"), { recursive: true });
+["index.html", "privacy.html", "terms.html", "404.html", "demo/index.html", "setup/index.html"].forEach(f => fs.copyFileSync(path.join(repo, f), path.join(tmp, f)));
 ["css", "js"].forEach(d => fs.cpSync(path.join(repo, d), path.join(tmp, d), { recursive: true }));
 ok("copy is current", run(tmp).status === 0);
 fs.appendFileSync(path.join(tmp, "css/site.css"), "\n/* changed */\n");

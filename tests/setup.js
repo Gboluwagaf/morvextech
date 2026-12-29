@@ -36,6 +36,10 @@ run(async b => {
     assert.equal(g.services, "Leak repair | $120 | 1 hour\nWater heater swap | from $900 | 4 hours\nDrain cleaning | $150 | 1 hour"); assert.equal(g.voice, "Hope"); assert.equal(g.website_choice, "Make one: Clean");
     assert.ok(Object.values(g).every(v => typeof v === "string")); assert.deepEqual(t.errors, []); assert.deepEqual(t.outside, []);
   });
+  await test("every voice has a sample that exists", async () => {
+    const t = await start(b), files = await t.page.locator("[data-sample]").evaluateAll(l => l.map(x => x.getAttribute("data-sample")));
+    assert.equal(files.length, 4); files.forEach(f => assert.ok(fs.statSync(path.join(__dirname, "..", f)).size > 10000, f));
+  });
   await test("Starter has no AI step or AI answers", async () => {
     const t = await start(b, { q: "?plan=Starter" }), p = t.page; await business(p); await next(p); await services(p); await next(p); await calls(p); await next(p); await at(p, "website");
     assert.equal(await p.textContent("#stepCount"), "Step 4 of 4"); await p.click('#site [data-v="have"]'); await next(p); await p.waitForSelector("#done:visible");
