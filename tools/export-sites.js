@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-/* Writes the three website templates, and the privacy and terms pages every customer site needs, as code for HighLevel:
+/* Writes the three website templates, and the privacy, terms and texts pages every customer site needs, as code for HighLevel:
    node tools/export-sites.js <folder>
    Each look gives two blocks. "1-top" goes above the Services booking element, "2-bottom" below it. */
 const fs = require("fs"), path = require("path"), S = require("../js/sites.js");
 const out = process.argv[2]; if (!out) { console.error("Give a folder to write to."); process.exit(1); }
 const LOOKS = Object.keys(S.LOOKS), css = fs.readFileSync(path.join(__dirname, "../css/sites.css"), "utf8").replace(/url\(\//g, "url(https://morvextech.com/");
 const d = { name: "{{location.name}}", phone: "{{custom_values.site_phone}}", dial: "{{location.phone}}", address: "{{custom_values.site_address}}", legal: "{{custom_values.legal_name}}", headline: "{{custom_values.site_headline}}",
-  areas: "{{custom_values.site_areas}}", hours: "{{custom_values.site_hours}}", photo: "{{custom_values.site_photo}}", services: [], links: { privacy: "/privacy", terms: "/terms" } };
+  areas: "{{custom_values.site_areas}}", hours: "{{custom_values.site_hours}}", photo: "{{custom_values.site_photo}}", services: [], links: { privacy: "/privacy", terms: "/terms", texts: "/texts" } };
 LOOKS.forEach(look => {
   const mine = css.split("\n").filter(l => !LOOKS.some(o => o !== look && l.trim().startsWith(".ws-" + o))).join("\n");
   const p = S.parts(look, d), dir = path.join(out, look); fs.mkdirSync(dir, { recursive: true });
@@ -42,4 +42,11 @@ fs.writeFileSync(path.join(out, "terms.html"), legal("Terms", [
   ["Your privacy", 'Read our <a href="/privacy">privacy policy</a> to see how we handle your details.'],
   ["Contact us", contact]
 ]));
-console.log("wrote " + LOOKS.length + " templates, privacy and terms to " + out);
+/* The page a phone company reviewer opens to see how people agree to texts. The HighLevel form goes straight under it. */
+fs.writeFileSync(path.join(out, "texts.html"), legal("Get texts from " + N, [
+  ["What you’ll get", "Booking confirmations, appointment reminders and replies to your questions. We may also ask how the visit went."],
+  ["What to know", "Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. You don’t have to agree to texts to book with us.",
+    'Read our <a href="/privacy">privacy policy</a> and <a href="/terms">terms</a>.'],
+  ["Say yes to texts", "Add your details and tick the box below."]
+]));
+console.log("wrote " + LOOKS.length + " templates, privacy, terms and texts to " + out);

@@ -37,7 +37,7 @@
       '<footer class="ws-foot"><p>' + esc(d.legal || d.name) + (d.address ? "<br>" + esc(d.address) : "") + "</p>" +
       "<details><summary>Privacy and text messages</summary><p>We use your details only to answer you, book your visit and remind you about it. We don’t sell them, and we don’t share mobile numbers or text consent with anyone for marketing. " +
       "If you agree to texts, message frequency varies and message and data rates may apply. Reply STOP to opt out or HELP for help.</p></details>" +
-      (d.links ? '<p class="ws-legal"><a href="' + esc(d.links.privacy) + '">Privacy policy</a><a href="' + esc(d.links.terms) + '">Terms</a></p>' : "") + "</footer>";
+      (d.links ? '<p class="ws-legal"><a href="' + esc(d.links.privacy) + '">Privacy policy</a><a href="' + esc(d.links.terms) + '">Terms</a><a href="' + esc(d.links.texts) + '">Get our texts</a></p>' : "") + "</footer>";
     return { top: top, bottom: bottom };
   }
   var api = { LOOKS: LOOKS, parts: parts, esc: esc };
