@@ -3,11 +3,12 @@
 (function () {
   "use strict";
   var HOOK = "";            /* the "Setup page answers" workflow in HighLevel */
-  var UPLOAD = "";          /* the "Your logo and photos" form in HighLevel */
+  var UPLOAD = "https://api.leadconnectorhq.com/widget/form/aveFoDROhpukEfYw5tR0";          /* the "Your logo and photos" form in HighLevel */
   var VOICES = [
-    { name: "Hope", about: "Woman, American. The voice on our demo line.", sample: "" },
-    { name: "Dakota H", about: "Woman, American", sample: "" },
-    { name: "Christopher", about: "Man, American. Friendly.", sample: "" }
+    { name: "Hope", about: "Woman. Warm and chatty. The voice on our demo line.", sample: "" },
+    { name: "Dakota H", about: "Woman. Southern, clear and friendly.", sample: "" },
+    { name: "Brad", about: "Man. Easygoing and kind.", sample: "" },
+    { name: "Mark", about: "Man. Casual and natural.", sample: "" }
   ];
   var TIMEOUT_MS = 15000, KEEP = "morvex-setup-1";
   var S = window.MORVEX_SITES, form = document.getElementById("setup"), preview = !HOOK;
