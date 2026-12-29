@@ -21,9 +21,9 @@
   /* top: everything above the booking calendar. bottom: everything below it. */
   function parts(look, d) {
     var L = LOOKS[look], base = d.base || "";
-    var call = d.phone ? '<a class="ws-btn ws-call" href="' + esc(d.raw ? "tel:" + d.phone : tel(d.phone)) + '">Call ' + esc(d.phone) + "</a>" : "";
+    var call = d.phone ? '<a class="ws-btn ws-call" href="' + esc(d.dial ? "tel:" + d.dial : tel(d.phone)) + '">Call ' + esc(d.phone) + "</a>" : "";
     var top =
-      '<header class="ws-top"><strong class="ws-name">' + esc(d.name) + "</strong>" + (d.phone ? '<a href="' + esc(d.raw ? "tel:" + d.phone : tel(d.phone)) + '">' + esc(d.phone) + "</a>" : "") + "</header>" +
+      '<header class="ws-top"><strong class="ws-name">' + esc(d.name) + "</strong>" + (d.phone ? '<a href="' + esc(d.dial ? "tel:" + d.dial : tel(d.phone)) + '">' + esc(d.phone) + "</a>" : "") + "</header>" +
       '<section class="ws-hero"><div class="ws-words"><h1>' + esc(d.headline || L.headline) + "</h1>" +
       (d.areas ? "<p>Serving " + esc(d.areas) + "</p>" : "") +
       '<div class="ws-ctas"><a class="ws-btn ws-book" href="#ws-book">' + L.book + "</a>" + call + "</div></div>" +

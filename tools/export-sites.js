@@ -4,7 +4,7 @@
 const fs = require("fs"), path = require("path"), S = require("../js/sites.js");
 const out = process.argv[2]; if (!out) { console.error("Give a folder to write to."); process.exit(1); }
 const LOOKS = Object.keys(S.LOOKS), css = fs.readFileSync(path.join(__dirname, "../css/sites.css"), "utf8").replace(/url\(\//g, "url(https://morvextech.com/");
-const d = { raw: true, name: "{{location.name}}", phone: "{{location.phone}}", address: "{{location.full_address}}", legal: "{{custom_values.legal_name}}", headline: "{{custom_values.site_headline}}",
+const d = { name: "{{location.name}}", phone: "{{custom_values.site_phone}}", dial: "{{location.phone}}", address: "{{location.full_address}}", legal: "{{custom_values.legal_name}}", headline: "{{custom_values.site_headline}}",
   areas: "{{custom_values.site_areas}}", hours: "{{custom_values.site_hours}}", photo: "{{custom_values.site_photo}}", services: [] };
 LOOKS.forEach(look => {
   const mine = css.split("\n").filter(l => !LOOKS.some(o => o !== look && l.trim().startsWith(".ws-" + o))).join("\n");
