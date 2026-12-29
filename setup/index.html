@@ -14,10 +14,10 @@
 <link rel="preload" href="/assets/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/site.css?v=e6d52ab0">
 <link rel="stylesheet" href="/css/sites.css?v=b3aaa7cc">
-<link rel="stylesheet" href="/css/setup.css?v=e8da1092">
+<link rel="stylesheet" href="/css/setup.css?v=bf956ccd">
 <script src="/js/config.js?v=bc9e88eb" defer></script>
 <script src="/js/sites.js?v=0b2dbd79" defer></script>
-<script src="/js/setup.js?v=7d2a0e3d" defer></script>
+<script src="/js/setup.js?v=f483b4aa" defer></script>
 </head>
 <body>
 <header class="top"><div class="wrap top-row">
@@ -39,9 +39,9 @@
       <div class="field"><label for="email">Your email</label><input id="email" type="email" autocomplete="email" maxlength="254"><p class="su-help">Use the one you signed up with.</p></div>
       <div class="field"><label for="biz">Business name</label><input id="biz" type="text" autocomplete="organization" maxlength="120"></div>
       <div class="field" id="planBox" hidden><span class="su-label" id="planLabel">Your plan</span><div class="chips" id="plan" role="group" aria-labelledby="planLabel"><button type="button" data-v="Starter">Starter</button><button type="button" data-v="Growth">Growth</button></div></div>
-      <div class="field"><span class="su-label" id="daysLabel">When are you open?</span><div class="chips su-days" id="days" role="group" aria-labelledby="daysLabel"></div>
-        <div class="su-two"><div><label for="open">Opens</label><select id="open"></select></div><div><label for="close">Closes</label><select id="close"></select></div></div></div>
-      <div class="field"><label for="otherHours">Different hours on some days? (optional)</label><input id="otherHours" type="text" maxlength="200" placeholder="Sat, 9 AM to 1 PM"></div>
+      <div class="field"><span class="su-label" id="daysLabel">When are you open?</span><div class="chips su-quick" id="quick" role="group" aria-label="Quick picks"><button type="button" data-q="5">Monday to Friday</button><button type="button" data-q="6">Monday to Saturday</button><button type="button" data-q="7">Every day</button></div><div class="chips su-days" id="days" role="group" aria-labelledby="daysLabel"></div>
+        <div class="su-two" id="sameBox"><div><label for="open">Opens</label><select id="open"></select></div><div><label for="close">Closes</label><select id="close"></select></div></div></div>
+      <div class="field"><span class="su-label" id="sameLabel">Same hours on all those days?</span><div class="chips" id="hoursMode" role="group" aria-labelledby="sameLabel"><button type="button" data-v="same">Yes</button><button type="button" data-v="diff">No, some are different</button></div><div class="su-perday" id="perDay" hidden></div></div>
       <div class="field"><label for="zone">Time zone</label><select id="zone"><option>Eastern</option><option>Central</option><option>Mountain</option><option>Arizona</option><option>Pacific</option><option>Alaska</option><option>Hawaii</option></select></div>
       <div class="field"><label for="areas">What areas do you cover?</label><input id="areas" type="text" maxlength="200" placeholder="Atlanta, Decatur and Marietta"></div>
     </section>
@@ -60,9 +60,9 @@
     <section class="su-pane" data-pane="calls" hidden>
       <h2 tabindex="-1">Missed calls and alerts</h2>
       <div class="field"><label for="missed">The text we send when you miss a call</label><textarea id="missed" rows="5" maxlength="320"></textarea><p class="su-help">Change it if you like. Keep the last line, because callers need a way to stop texts.</p></div>
-      <div class="field"><label for="alertName">Who should we alert about new leads?</label><input id="alertName" type="text" autocomplete="name" maxlength="100"></div>
-      <div class="field"><label for="alertMobile">Their mobile</label><input id="alertMobile" type="tel" autocomplete="tel"></div>
-      <div class="field"><label for="alertEmail">Their email</label><input id="alertEmail" type="email" autocomplete="email" maxlength="254"></div>
+      <div class="field"><label for="alertName">Who gets the alerts?</label><input id="alertName" type="text" autocomplete="name" maxlength="100"><p class="su-help">Your name, or someone on your team.</p></div>
+      <div class="field"><label for="alertMobile">Mobile number for alerts</label><input id="alertMobile" type="tel" autocomplete="tel"></div>
+      <div class="field"><label for="alertEmail">Email for alerts</label><input id="alertEmail" type="email" autocomplete="email" maxlength="254"></div>
       <div class="field"><label for="carrier">Who is your phone company?</label><select id="carrier"><option value="">Choose one</option><option>AT&amp;T</option><option>T-Mobile</option><option>Verizon</option><option>Xfinity or Comcast</option><option>Spectrum</option><option>Google Voice</option><option>RingCentral</option><option>Other or not sure</option></select></div>
       <div class="field"><label for="device">What kind of phone is your business line?</label><select id="device"><option value="">Choose one</option><option>iPhone</option><option>Android</option><option>Landline</option><option>Internet phone</option></select></div>
     </section>
@@ -76,7 +76,7 @@
         <button type="button" class="choice" data-v="Never"><span class="choice-name">Never. Text people back instead</span></button></div></div>
       <div class="field"><span class="su-label" id="voiceLabel">Pick a voice</span><div class="su-voices" id="voice" role="group" aria-labelledby="voiceLabel"></div><p class="su-help" id="voiceHelp"></p></div>
       <div class="field"><span class="su-label" id="priceLabel">Can it tell callers your prices?</span><div class="chips" id="aiPrices" role="group" aria-labelledby="priceLabel"><button type="button" data-v="Yes, the prices I listed">Yes, the ones I listed</button><button type="button" data-v="No">No</button></div></div>
-      <div class="field"><label for="aiAsk">What should it ask every caller?</label><textarea id="aiAsk" rows="3" maxlength="600">Name, address and what they need help with</textarea></div>
+      <div class="field"><span class="su-label" id="askLabel">What should it ask every caller?</span><div class="chips" id="asks" role="group" aria-labelledby="askLabel"></div><label class="su-gap su-more" for="aiAsk">Anything else to ask? (optional)</label><input id="aiAsk" type="text" maxlength="300" placeholder="How old is the water heater?"></div>
       <div class="field"><label for="urgent">What counts as an emergency?</label><textarea id="urgent" rows="2" maxlength="400" placeholder="Burst pipe, no heat, gas smell"></textarea><p class="su-help">If nothing does, write “None”. The AI tells anyone in danger to call 911.</p></div>
       <div class="field"><label for="urgentPhone">Number for emergency callers</label><input id="urgentPhone" type="tel" autocomplete="off"></div>
       <div class="field"><label for="aiNever">Anything it should never say or promise? (optional)</label><textarea id="aiNever" rows="2" maxlength="600" placeholder="Never promise same-day visits"></textarea></div>

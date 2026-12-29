@@ -52,3 +52,10 @@
 .su-cal{margin:8px 20px 12px;border:2px dashed currentColor;border-radius:12px;padding:30px 18px;text-align:center;font-size:16px;font-family:Figtree,"Segoe UI",sans-serif}
 @media (max-width:560px){.su-looks{grid-template-columns:1fr}.su-looks button{display:grid;grid-template-columns:92px 1fr;column-gap:14px;align-items:center;padding:8px}.su-looks .swatch{grid-row:1/3}.su-looks strong{margin:0;align-self:end}.su-looks span.about{align-self:start}}
 .su-pane .su-preview{position:static;margin-top:32px}
+.su-quick{margin-bottom:10px}
+.su-quick button{flex:1 1 auto}
+.su-perday{display:grid;gap:10px;margin-top:14px}
+.su-day{display:grid;grid-template-columns:44px 1fr 1fr;gap:10px;align-items:center;margin:0;padding:0;border:0}
+.su-day strong{font-weight:600}
+.su-day select{padding:12px 10px}
+.su-more{display:block}

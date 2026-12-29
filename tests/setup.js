@@ -15,7 +15,7 @@ const at = async (p, name) => assert.ok(await p.isVisible(`[data-pane="${name}"]
 async function business(p) { await p.fill("#email", "Owner@Example.com"); await p.fill("#biz", "Peachtree <b>Plumbing</b> & Sons"); await p.fill("#areas", "Atlanta and Decatur"); }
 async function services(p) { const add = async (i, n, m, t) => { const r = p.locator(".su-svc").nth(i); await r.locator('[data-f="name"]').fill(n); await r.locator('[data-f="price"]').fill(m); await r.locator('[data-f="time"]').selectOption(t); }; await add(0, "Leak repair", "120", "1 hour"); await p.click("#addService"); await add(1, "Water heater swap", "from $900", "4 hours"); await p.click("#addService"); await add(2, "Drain cleaning", "$150", "1 hour"); }
 async function calls(p) { await p.fill("#alertName", "Sam Lee"); await p.fill("#alertMobile", "(404) 555-0123"); await p.fill("#alertEmail", "sam@example.com"); await p.selectOption("#carrier", "Verizon"); await p.selectOption("#device", "iPhone"); }
-async function ai(p) { await p.click('#aiWhen [data-v="Only when closed"]'); await p.click('#voice [data-v="Hope"]'); await p.click('#aiPrices [data-v="No"]'); await p.fill("#urgent", "Burst pipe"); await p.fill("#urgentPhone", "404-555-0144"); }
+async function ai(p) { await p.click('#aiWhen [data-v="Only when closed"]'); await p.click('#voice [data-v="Hope"]'); await p.click('#aiPrices [data-v="No"]'); await p.click('[data-ask="Address"]'); await p.fill("#urgent", "Burst pipe"); await p.fill("#urgentPhone", "404-555-0144"); }
 
 run(async b => {
   for (const width of [390, 1366]) await test("Growth, start to finish at " + width, async () => {
@@ -32,7 +32,7 @@ run(async b => {
     await p.click('#size [data-v="desk"]'); await shot(p, s + "5-desk"); await p.fill("#headline", "Leaks fixed today."); assert.equal(await p.textContent("#page h1"), "Leaks fixed today.");
     await next(p); await p.waitForSelector("#done:visible"); await shot(p, s + "6");
     assert.equal(t.got.length, 1); const g = t.got[0];
-    assert.equal(g.email, "owner@example.com"); assert.equal(g.hours, "Mon to Fri, 8 AM to 6 PM"); assert.equal(g.deposit, "20%"); assert.equal(g.alert_mobile, "+14045550123");
+    assert.equal(g.email, "owner@example.com"); assert.equal(g.hours, "Mon to Fri, 8 AM to 6 PM"); assert.equal(g.deposit, "20%"); assert.equal(g.ai_ask, "Name, Phone number, What they need, Address"); assert.equal(g.alert_mobile, "+14045550123");
     assert.equal(g.services, "Leak repair | $120 | 1 hour\nWater heater swap | from $900 | 4 hours\nDrain cleaning | $150 | 1 hour"); assert.equal(g.voice, "Hope"); assert.equal(g.website_choice, "Make one: Clean");
     assert.ok(Object.values(g).every(v => typeof v === "string")); assert.deepEqual(t.errors, []); assert.deepEqual(t.outside, []);
   });
@@ -40,6 +40,16 @@ run(async b => {
     const t = await start(b, { q: "?plan=Starter" }), p = t.page; await business(p); await next(p); await services(p); await next(p); await calls(p); await next(p); await at(p, "website");
     assert.equal(await p.textContent("#stepCount"), "Step 4 of 4"); await p.click('#site [data-v="have"]'); await next(p); await p.waitForSelector("#done:visible");
     const g = t.got[0]; assert.equal(g.plan, "Starter"); assert.equal(g.voice + g.ai_when + g.emergency_number, "");
+  });
+  await test("hours: quick picks, and different hours on some days", async () => {
+    const t = await start(b, { q: "?plan=Starter", width: 390 }), p = t.page; await business(p);
+    await p.click('[data-q="6"]'); assert.equal(await p.locator('#days [aria-pressed="true"]').count(), 6);
+    await p.click('#hoursMode [data-v="diff"]'); assert.equal(await p.locator(".su-day:visible").count(), 6);
+    await p.selectOption('[data-per="Sat"][data-k="open"]', "9:00 AM"); await p.selectOption('[data-per="Sat"][data-k="close"]', "8:00 AM"); await next(p); await at(p, "business");
+    assert.match(await p.textContent("#perDay-err"), /^Sat closes/); await p.selectOption('[data-per="Sat"][data-k="close"]', "1:00 PM");
+    await p.selectOption('[data-per="Wed"][data-k="open"]', "Open 24 hours"); assert.deepEqual(await overflow(p), []); await shot(p, "hours"); await p.reload();
+    await next(p); await services(p); await next(p); assert.equal(await p.inputValue("#alertEmail"), "Owner@Example.com"); await calls(p); await next(p); await p.click('#site [data-v="have"]'); await next(p); await p.waitForSelector("#done:visible");
+    assert.equal(t.got[0].hours, "Mon to Tue, Thu to Fri, 8 AM to 6 PM. Wed, 24 hours. Sat, 9 AM to 1 PM");
   });
   await test("empty steps stop, show why, and send nothing", async () => {
     const t = await start(b, { q: "" }), p = t.page; await next(p); await at(p, "business"); assert.equal(await p.locator(".err:visible").count(), 4);

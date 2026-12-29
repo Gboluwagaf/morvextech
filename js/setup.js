@@ -19,18 +19,26 @@
 
   var DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   var asked = (/[?&]plan=(starter|growth)\b/i.exec(location.search) || [])[1];
-  var state = { step: 0, plan: asked ? (asked.toLowerCase() === "growth" ? "Growth" : "Starter") : "", days: DAYS.slice(0, 5), deposit: "No", aiWhen: "", voice: "", aiPrices: "", site: "", look: "trades", size: "phone", sending: false, sent: false, missedEdited: false, headlineEdited: false };
-  var CHOICES = ["plan", "deposit", "aiWhen", "voice", "aiPrices", "site", "look", "size"];
+  var state = { step: 0, plan: asked ? (asked.toLowerCase() === "growth" ? "Growth" : "Starter") : "", days: DAYS.slice(0, 5), hoursMode: "same", per: {}, asks: ["Name", "Phone number", "What they need"], deposit: "No", aiWhen: "", voice: "", aiPrices: "", site: "", look: "trades", size: "phone", sending: false, sent: false, missedEdited: false, headlineEdited: false };
+  var CHOICES = ["plan", "hoursMode", "deposit", "aiWhen", "voice", "aiPrices", "site", "look", "size"];
   function panes() { return ["business", "services", "calls"].concat(state.plan === "Growth" ? ["ai"] : [], ["website"]); }
 
   /* fixed lists */
   DAYS.forEach(function (d) { var b = make("button", "", d); b.type = "button"; b.setAttribute("data-day", d); $("days").appendChild(b); });
   function clock(h) { var hour = Math.floor(h), half = h % 1 ? ":30" : ":00"; return (hour % 12 || 12) + half + (hour < 12 ? " AM" : " PM"); }
-  ["open", "close"].forEach(function (id) {
-    for (var h = 5; h <= 23.5; h += 0.5) $(id).appendChild(make("option", "", clock(h)));
-    if (id === "open") $(id).insertBefore(make("option", "", "Open 24 hours"), $(id).firstChild);
-    $(id).value = id === "open" ? "8:00 AM" : "6:00 PM";
+  var ALLDAY = "Open 24 hours", TIMES = []; for (var h = 5; h <= 23.5; h += 0.5) TIMES.push(clock(h));
+  function times(sel, open, value) { (open ? [ALLDAY] : []).concat(TIMES).forEach(function (t) { sel.appendChild(make("option", "", t)); }); sel.value = value; }
+  times($("open"), true, "8:00 AM"); times($("close"), false, "6:00 PM");
+  /* one row per day, for people whose Saturday is not their Monday */
+  DAYS.forEach(function (d) {
+    var row = make("div", "su-day"); row.id = "day" + d; row.setAttribute("role", "group"); row.setAttribute("aria-label", d); row.appendChild(make("strong", "", d));
+    ["open", "close"].forEach(function (k) {
+      var sel = make("select"); sel.setAttribute("data-per", d); sel.setAttribute("data-k", k); sel.setAttribute("aria-label", d + (k === "open" ? " opens" : " closes")); times(sel, k === "open", "8:00 AM");
+      sel.addEventListener("input", function () { state.per[d][k] = sel.value; wrong("perDay", ""); });   /* the form listener then repaints and keeps it */ row.appendChild(sel);
+    });
+    $("perDay").appendChild(row);
   });
+  ["Name", "Phone number", "Address", "What they need", "How soon they need it", "New or returning customer"].forEach(function (a) { var b = make("button", "", a); b.type = "button"; b.setAttribute("data-ask", a); $("asks").appendChild(b); });
   (function () {
     var z = ""; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { /* keeps Eastern */ }
     var map = { "America/Chicago": "Central", "America/Denver": "Mountain", "America/Phoenix": "Arizona", "America/Los_Angeles": "Pacific", "America/Anchorage": "Alaska", "Pacific/Honolulu": "Hawaii" };
@@ -87,13 +95,23 @@
   $("addService").addEventListener("click", function () { addService(null, true); changed(); });
 
   /* words made from answers */
-  function hours() {
-    var on = DAYS.filter(function (d) { return state.days.indexOf(d) >= 0; }), groups = [], other = val("otherHours");
-    on.forEach(function (d) { var g = groups[groups.length - 1], i = DAYS.indexOf(d); if (g && g[1] === i - 1) g[1] = i; else groups.push([i, i]); });
-    var days = groups.map(function (g) { return g[0] === g[1] ? DAYS[g[0]] : DAYS[g[0]] + " to " + DAYS[g[1]]; }).join(", ");
-    var time = val("open") === "Open 24 hours" ? "24 hours" : (val("open") + " to " + val("close")).replace(/:00/g, "");
-    return (days ? days + ", " + time : "") + (other ? (days ? ". " : "") + other : "");
+  function onDays() { return DAYS.filter(function (d) { return state.days.indexOf(d) >= 0; }); }
+  function dayHours(d) { return state.hoursMode === "diff" && state.per[d] || { open: val("open"), close: val("close") }; }
+  function span(h) { return h.open === ALLDAY ? "24 hours" : (h.open + " to " + h.close).replace(/:00/g, ""); }
+  function hours() {   /* "Mon to Fri, 8 AM to 6 PM. Sat, 9 AM to 1 PM" */
+    var runs = [];
+    onDays().forEach(function (d) {
+      var i = DAYS.indexOf(d), t = span(dayHours(d)), last = runs[runs.length - 1];
+      if (last && last.t === t && last.to === i - 1) last.to = i; else runs.push({ from: i, to: i, t: t });
+    });
+    var lines = [];
+    runs.forEach(function (r) {
+      var name = r.from === r.to ? DAYS[r.from] : DAYS[r.from] + " to " + DAYS[r.to], same = lines.filter(function (l) { return l.t === r.t; })[0];
+      if (same) same.days.push(name); else lines.push({ t: r.t, days: [name] });
+    });
+    return lines.map(function (l) { return l.days.join(", ") + ", " + l.t; }).join(". ");
   }
+  function backwards(h) { return h.open !== ALLDAY && TIMES.indexOf(h.open) >= TIMES.indexOf(h.close); }
   function standardText() { return "Hi, this is " + (val("biz") || "[your business]") + ". Sorry we missed your call. How can we help? Reply here and we’ll get right back to you. Reply STOP to opt out."; }
 
   /* what the page shows */
@@ -101,7 +119,15 @@
     CHOICES.forEach(function (id) { all("[data-v]", $(id)).forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-v") === state[id])); }); });
     all("[data-day]").forEach(function (b) { b.setAttribute("aria-pressed", String(state.days.indexOf(b.getAttribute("data-day")) >= 0)); });
     $("planBox").hidden = !!asked;
-    $("close").disabled = val("open") === "Open 24 hours";
+    var diff = state.hoursMode === "diff";
+    $("sameBox").hidden = diff; $("perDay").hidden = !diff; $("close").disabled = val("open") === ALLDAY;
+    if (diff) onDays().forEach(function (d) { if (!state.per[d]) state.per[d] = { open: val("open"), close: val("close") }; });
+    DAYS.forEach(function (d) {
+      var row = $("day" + d), per = state.per[d]; row.hidden = state.days.indexOf(d) < 0;
+      if (per) all("select", row).forEach(function (x) { var k = x.getAttribute("data-k"); x.value = per[k]; if (k === "close") x.disabled = per.open === ALLDAY; });
+    });
+    all("[data-q]").forEach(function (b) { var n = +b.getAttribute("data-q"); b.setAttribute("aria-pressed", String(onDays().join() === DAYS.slice(0, n).join())); });
+    all("[data-ask]").forEach(function (b) { b.setAttribute("aria-pressed", String(state.asks.indexOf(b.getAttribute("data-ask")) >= 0)); });
     $("depBox").hidden = state.deposit === "No";
     $("depAmountLabel").textContent = state.deposit === "Percent" ? "What percentage?" : "How many dollars?";
     if (!state.missedEdited) $("missed").value = standardText();
@@ -139,7 +165,7 @@
     var k = null; try { k = JSON.parse(sessionStorage.getItem(KEEP)); } catch (e) { /* nothing kept */ }
     if (!k || !k.f || !k.s) return;
     Object.keys(k.f).forEach(function (id) { if ($(id)) $(id).value = k.f[id]; });
-    CHOICES.concat(["days", "missedEdited", "headlineEdited"]).forEach(function (n) { if (k.s[n] !== undefined && !(n === "plan" && asked)) state[n] = k.s[n]; });
+    CHOICES.concat(["days", "per", "asks", "missedEdited", "headlineEdited"]).forEach(function (n) { if (k.s[n] !== undefined && !(n === "plan" && asked)) state[n] = k.s[n]; });
     (k.v || []).forEach(function (s) { addService(s); });
   }
   function changed() { paint(); keep(); }
@@ -149,6 +175,11 @@
   $("days").addEventListener("click", function (e) {
     var b = e.target.closest("[data-day]"); if (!b) return; var d = b.getAttribute("data-day"), i = state.days.indexOf(d);
     if (i < 0) state.days.push(d); else state.days.splice(i, 1); wrong("days", ""); changed();
+  });
+  $("quick").addEventListener("click", function (e) { var b = e.target.closest("[data-q]"); if (!b) return; state.days = DAYS.slice(0, +b.getAttribute("data-q")); wrong("days", ""); changed(); });
+  $("asks").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-ask]"); if (!b) return; var a = b.getAttribute("data-ask"), i = state.asks.indexOf(a);
+    if (i < 0) state.asks.push(a); else state.asks.splice(i, 1); wrong("asks", ""); changed();
   });
   form.addEventListener("input", function (e) {
     if (e.target.id === "missed") state.missedEdited = !!val("missed") && val("missed") !== standardText();
@@ -175,12 +206,12 @@
   function firstService() { var i = document.querySelector('.su-svc [data-f="name"]'); return i ? i.id : "addService"; }
   var CHECKS = {
     business: function () { return [["email", email(val("email")) ? "" : "Enter your email, like name@business.com."], ["biz", val("biz") ? "" : "Add your business name."], ["plan", state.plan ? "" : "Pick your plan."],
-      ["days", state.days.length || val("otherHours") ? "" : "Pick the days you’re open."], ["close", $("close").disabled || $("open").selectedIndex - 1 < $("close").selectedIndex ? "" : "Closing time should be later than opening time."], ["areas", val("areas") ? "" : "Add the areas you cover."]]; },
+      ["days", state.days.length ? "" : "Pick the days you’re open."], ["close", state.hoursMode === "diff" || !backwards({ open: val("open"), close: val("close") }) ? "" : "Closing time should be later than opening time."], ["perDay", state.hoursMode === "same" ? "" : onDays().filter(function (d) { return backwards(dayHours(d)); }).map(function (d) { return d + " closes before it opens. "; }).join("").trim()], ["areas", val("areas") ? "" : "Add the areas you cover."]]; },
     services: function () { return [[firstService(), services().length ? "" : "Add at least one service."],
       ["depAmount", state.deposit === "No" ? "" : !/^\$?\d+(\.\d{1,2})?%?$/.test(val("depAmount")) || !+val("depAmount").replace(/[$%]/g, "") ? "Enter a number." : state.deposit === "Percent" && +val("depAmount").replace(/[$%]/g, "") > 100 ? "Enter 100 or less." : ""]]; },
     calls: function () { return [["missed", /\bstop\b/i.test(val("missed")) || !val("missed") ? "" : "Add “Reply STOP to opt out.” at the end."], ["alertName", val("alertName") ? "" : "Add a name."], ["alertMobile", usPhone(val("alertMobile")) ? "" : "Enter a 10-digit mobile number."],
       ["alertEmail", email(val("alertEmail")) ? "" : "Enter an email, like name@business.com."], ["carrier", val("carrier") ? "" : "Choose your phone company."], ["device", val("device") ? "" : "Choose your phone type."]]; },
-    ai: function () { var none = /^(none|no|n\/a|nothing)\.?$/i.test(val("urgent")); return [["aiWhen", state.aiWhen ? "" : "Pick one."], ["voice", state.voice || state.aiWhen === "Never" ? "" : "Pick a voice."], ["aiPrices", state.aiPrices ? "" : "Pick one."],
+    ai: function () { var none = /^(none|no|n\/a|nothing)\.?$/i.test(val("urgent")); return [["aiWhen", state.aiWhen ? "" : "Pick one."], ["voice", state.voice || state.aiWhen === "Never" ? "" : "Pick a voice."], ["aiPrices", state.aiPrices ? "" : "Pick one."], ["asks", state.asks.length || val("aiAsk") ? "" : "Pick at least one."],
       ["urgent", val("urgent") ? "" : "Tell us what counts, or write “None”."], ["urgentPhone", none && !val("urgentPhone") || usPhone(val("urgentPhone")) ? "" : "Enter a 10-digit number."]]; },
     website: function () { return [["site", state.site ? "" : "Pick one."]]; }
   };
@@ -198,6 +229,7 @@
     state.step = i; var list = panes(), name = list[i];
     all(".su-pane").forEach(function (p) { p.hidden = p.getAttribute("data-pane") !== name; });
     $("back").hidden = i === 0; $("next").textContent = i === list.length - 1 ? "Send my answers" : "Continue"; $("fail").hidden = true;
+    if (name === "calls" && !val("alertEmail")) $("alertEmail").value = val("email");
     steps(); paint();
     if (focus) { form.querySelector('[data-pane="' + name + '"] h2').focus({ preventScroll: true }); form.scrollIntoView({ block: "start" }); }
   }
@@ -215,7 +247,7 @@
       alert_name: val("alertName"), alert_mobile: usPhone(val("alertMobile")), alert_email: val("alertEmail"),
       phone_company: val("carrier"), phone_type: val("device"),
       website_choice: site ? "Make one: " + S.LOOKS[state.look].name : "Has a website", website_words: site ? val("headline") : "",
-      ai_when: ai ? state.aiWhen : "", ai_prices: ai ? state.aiPrices : "", ai_ask: ai ? val("aiAsk") : "",
+      ai_when: ai ? state.aiWhen : "", ai_prices: ai ? state.aiPrices : "", ai_ask: ai ? state.asks.concat(val("aiAsk") || []).join(", ") : "",
       emergency_meaning: ai ? val("urgent") : "", emergency_number: ai ? usPhone(val("urgentPhone")) || "" : "", ai_never: ai ? val("aiNever") : "",
       voice: ai ? state.voice : "", review_link: ai ? val("review") : "", submitted_at: new Date().toISOString()
     };
