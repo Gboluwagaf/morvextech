@@ -376,7 +376,7 @@ run(async browser => {
     const t = await open(browser, { width: 320 });
     await fill(t, o); await submit(t); await done(t.page);
     assert.strictEqual((await t.page.locator("#done").innerText()).replace(/\n+/g, "|"),
-      "You’re signed up.|Within one business day: your login and a secure card link arrive by email.|Next: phone companies approve your texting. We email you as soon as they do.|Then you go live: forward your calls, make one test call, and billing starts.");
+      "You’re signed up.|Within one business day: your login and a secure card link arrive by email.|Next: phone companies approve your texting. It could be the same day, or it could take a few business days.|Then you go live: forward your calls, make one test call, and billing starts.");
     assert.strictEqual(await shown(t.page, "#actions"), false);
     assert.deepStrictEqual(await overflow(t.page), []);
     await t.context.close();
