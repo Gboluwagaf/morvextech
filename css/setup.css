@@ -1,0 +1,54 @@
+/* The setup page for new customers, /setup/. Shares site.css for fields, choices and buttons. */
+.su{display:flex;flex-wrap:wrap;align-items:flex-start;gap:28px 56px;padding-top:clamp(32px,5vw,64px);padding-bottom:96px}
+.su-intro{flex:1 1 100%}
+.su-intro h1{font-size:clamp(38px,5vw,60px);line-height:1.02;max-width:none}
+.su-intro p{margin-top:14px;max-width:560px;font-size:19px;color:var(--text2)}
+.su-form{flex:1 1 440px;max-width:640px;border:0;padding:0}
+.su-form h2,.su-preview h2{font-size:28px;letter-spacing:-.025em;line-height:1.12}
+.su-form h2:focus:not(:focus-visible){outline:0}
+.su-pane{display:grid;gap:24px}
+.su-pane[hidden]{display:none}
+.su-bar{display:flex;gap:6px;margin-top:10px}
+.su-bar i{flex:1;height:6px;border-radius:6px;background:var(--line-soft)}
+.su-bar i.on{background:var(--ink)}
+.su-label{display:block;font-size:16px;font-weight:600;margin-bottom:8px}
+.su-help{margin-top:8px;font-size:15px;line-height:1.45;color:var(--text2)}
+.su-gap{margin-top:16px}
+.field select,.field textarea{width:100%;min-height:52px;border:1px solid var(--field);border-radius:10px;padding:12px 16px;font:inherit;font-size:17px;background:#fff;color:inherit}
+.field textarea{display:block;resize:vertical;line-height:1.45}
+.field [aria-invalid="true"]{border:2px solid var(--error)}
+.field input::placeholder,.field textarea::placeholder{color:var(--text3);opacity:1}
+.su-days{display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr))}
+.su-days button{padding:10px 6px}
+.su-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.su-services{display:grid;gap:14px}
+.su-svc{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:var(--soft);border-radius:12px;padding:16px;border:0;margin:0}
+.su-svc .wide{grid-column:1/-1}
+.su-svc legend{float:left;font-weight:600;padding:0;grid-column:1/-1}
+.su-drop{border:0;background:none;padding:10px 0;min-height:44px;justify-self:start;font-size:16px;font-weight:600;text-decoration:underline;grid-column:1/-1}
+#addService{background:#fff;justify-self:start;min-height:48px}
+.su-voices{display:grid;gap:10px}
+.su-voice{display:flex;gap:10px}
+.su-voice .choice{flex:1}
+.su-voice .play{flex:none;border:0;border-radius:12px;background:var(--chip);padding:0 18px;font-size:16px;font-weight:600}
+.su-looks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.su-looks button{border:2px solid var(--line-soft);border-radius:12px;background:#fff;padding:8px 8px 12px;display:flex;flex-direction:column;text-align:left;font-size:15px;line-height:1.35}
+.su-looks button[aria-pressed="true"]{border-color:var(--ink)}
+.su-looks strong{display:block;font-size:17px;margin-top:8px}
+.su-looks span.about{color:var(--text2);display:block}
+.swatch{flex:none;display:grid;grid-template-rows:3fr 2fr;height:84px;border-radius:7px;overflow:hidden}
+.swatch b{display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1;font-weight:400}
+.sw-trades{background:#d8f22e}.sw-trades b{background:#10231b;color:#fff;font-family:"WS Archivo";font-weight:800;font-stretch:78%}
+.sw-salon{background:#fff}.sw-salon b{background:#fbeef0;color:#421329;font-family:"WS Marcellus"}
+.sw-salon{border:1px solid #ecd3d9}
+.sw-general{background:#eef1fc}.sw-general b{background:#1c3fd0;color:#fff;font-weight:600}
+.su-form .done h2{font-size:34px}
+.su-preview{flex:1 1 400px;position:sticky;top:92px}
+.su-preview-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin-bottom:16px}
+.su-screen{border:1px solid var(--outline);border-radius:16px;height:min(680px,calc(100vh - 240px));min-height:460px;overflow:auto;background:#fff;max-width:390px;margin:0 auto}
+.su-screen.desk{max-width:none}
+.su-page{transform-origin:0 0}
+.su-page .ws{font-size:17px}
+.su-cal{margin:8px 20px 12px;border:2px dashed currentColor;border-radius:12px;padding:30px 18px;text-align:center;font-size:16px;font-family:Figtree,"Segoe UI",sans-serif}
+@media (max-width:560px){.su-looks{grid-template-columns:1fr}.su-looks button{display:grid;grid-template-columns:92px 1fr;column-gap:14px;align-items:center;padding:8px}.su-looks .swatch{grid-row:1/3}.su-looks strong{margin:0;align-self:end}.su-looks span.about{align-self:start}}
+.su-pane .su-preview{position:static;margin-top:32px}

@@ -1,0 +1,60 @@
+/* The setup page, with the HighLevel address faked. Nothing leaves this computer. SHOTS=dir also saves pictures. */
+const fs = require("fs"), path = require("path"), assert = require("assert");
+const { open, overflow, test, run, BASE } = require("./helpers");
+const HOOK = "https://services.leadconnectorhq.com/hooks/test/webhook-trigger/setup";
+const SHOTS = process.env.SHOTS;
+const shot = (p, n, full = true) => SHOTS ? p.screenshot({ path: path.join(SHOTS, n + ".png"), fullPage: full }) : null;
+async function start(b, o = {}) {
+  const t = await open(b, { width: o.width, path: "/404.html" }); t.got = [];
+  await t.context.route("**/js/setup.js*", r => r.fulfill({ contentType: "text/javascript", body: fs.readFileSync(path.join(__dirname, "../js/setup.js"), "utf8").replace('var HOOK = ""', "var HOOK = " + JSON.stringify(o.live === false ? "" : HOOK)) }));
+  await t.context.route(HOOK, r => { if (r.request().method() === "POST") t.got.push(JSON.parse(r.request().postData())); return r.fulfill({ status: o.status || 200, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type" }, body: "{}" }); });
+  await t.page.goto(BASE + "/setup/" + (o.q === undefined ? "?plan=Growth" : o.q)); t.errors.length = 0; return t;
+}
+const next = p => p.click("#next");
+const at = async (p, name) => assert.ok(await p.isVisible(`[data-pane="${name}"]`), "not on " + name + ": " + (await p.locator(".err:visible").allTextContents()).join(" / "));
+async function business(p) { await p.fill("#email", "Owner@Example.com"); await p.fill("#biz", "Peachtree <b>Plumbing</b> & Sons"); await p.fill("#areas", "Atlanta and Decatur"); }
+async function services(p) { const add = async (i, n, m, t) => { const r = p.locator(".su-svc").nth(i); await r.locator('[data-f="name"]').fill(n); await r.locator('[data-f="price"]').fill(m); await r.locator('[data-f="time"]').selectOption(t); }; await add(0, "Leak repair", "120", "1 hour"); await p.click("#addService"); await add(1, "Water heater swap", "from $900", "4 hours"); await p.click("#addService"); await add(2, "Drain cleaning", "$150", "1 hour"); }
+async function calls(p) { await p.fill("#alertName", "Sam Lee"); await p.fill("#alertMobile", "(404) 555-0123"); await p.fill("#alertEmail", "sam@example.com"); await p.selectOption("#carrier", "Verizon"); await p.selectOption("#device", "iPhone"); }
+async function ai(p) { await p.click('#aiWhen [data-v="Only when closed"]'); await p.click('#voice [data-v="Hope"]'); await p.click('#aiPrices [data-v="No"]'); await p.fill("#urgent", "Burst pipe"); await p.fill("#urgentPhone", "404-555-0144"); }
+
+run(async b => {
+  for (const width of [390, 1366]) await test("Growth, start to finish at " + width, async () => {
+    const t = await start(b, { width }), p = t.page, s = width + "-";
+    await shot(p, s + "1"); await business(p); await next(p); await at(p, "services");
+    await services(p); await p.click('#deposit [data-v="Percent"]'); await p.fill("#depAmount", "20"); await shot(p, s + "2"); await next(p); await at(p, "calls");
+    assert.match(await p.inputValue("#missed"), /Peachtree <b>Plumbing<\/b> & Sons\. Sorry/);
+    await calls(p); await shot(p, s + "3"); await next(p); await at(p, "ai"); await ai(p); await shot(p, s + "4"); await next(p); await at(p, "website");
+    await p.click('#site [data-v="make"]');
+    for (const look of ["trades", "salon", "general"]) {
+      await p.click(`#look [data-v="${look}"]`); await p.click('#size [data-v="phone"]'); await p.waitForTimeout(150); await shot(p, s + "5-" + look);
+      assert.equal(await p.locator("#page b").count(), 0, "an answer became markup"); assert.deepEqual(await overflow(p), []);
+    }
+    await p.click('#size [data-v="desk"]'); await shot(p, s + "5-desk"); await p.fill("#headline", "Leaks fixed today."); assert.equal(await p.textContent("#page h1"), "Leaks fixed today.");
+    await next(p); await p.waitForSelector("#done:visible"); await shot(p, s + "6");
+    assert.equal(t.got.length, 1); const g = t.got[0];
+    assert.equal(g.email, "owner@example.com"); assert.equal(g.hours, "Mon to Fri, 8 AM to 6 PM"); assert.equal(g.deposit, "20%"); assert.equal(g.alert_mobile, "+14045550123");
+    assert.equal(g.services, "Leak repair | $120 | 1 hour\nWater heater swap | from $900 | 4 hours\nDrain cleaning | $150 | 1 hour"); assert.equal(g.voice, "Hope"); assert.equal(g.website_choice, "Make one: Clean");
+    assert.ok(Object.values(g).every(v => typeof v === "string")); assert.deepEqual(t.errors, []); assert.deepEqual(t.outside, []);
+  });
+  await test("Starter has no AI step or AI answers", async () => {
+    const t = await start(b, { q: "?plan=Starter" }), p = t.page; await business(p); await next(p); await services(p); await next(p); await calls(p); await next(p); await at(p, "website");
+    assert.equal(await p.textContent("#stepCount"), "Step 4 of 4"); await p.click('#site [data-v="have"]'); await next(p); await p.waitForSelector("#done:visible");
+    const g = t.got[0]; assert.equal(g.plan, "Starter"); assert.equal(g.voice + g.ai_when + g.emergency_number, "");
+  });
+  await test("empty steps stop, show why, and send nothing", async () => {
+    const t = await start(b, { q: "" }), p = t.page; await next(p); await at(p, "business"); assert.equal(await p.locator(".err:visible").count(), 4);
+    await business(p); await p.click('#plan [data-v="Growth"]'); await next(p); await next(p); await at(p, "services"); await services(p); await next(p); await next(p); await at(p, "calls"); await calls(p);
+    await p.fill("#missed", "Hello"); await next(p); await at(p, "calls"); await p.fill("#missed", "Hello. Reply STOP to opt out."); await next(p); await next(p); await at(p, "ai"); assert.equal(t.got.length, 0);
+  });
+  await test("a refresh keeps the answers", async () => {
+    const t = await start(b), p = t.page; await business(p); await next(p); await services(p); await p.reload(); assert.equal(await p.inputValue("#areas"), "Atlanta and Decatur"); assert.equal(await p.locator(".su-svc").count(), 3);
+  });
+  await test("a failed send keeps the answers and never says thanks", async () => {
+    const t = await start(b, { q: "?plan=Starter", status: 500 }), p = t.page; await business(p); await next(p); await services(p); await next(p); await calls(p); await next(p); await p.click('#site [data-v="have"]'); await next(p);
+    await p.waitForSelector("#fail:visible"); assert.ok(!await p.isVisible("#done")); assert.equal(await p.inputValue("#alertName"), "Sam Lee");
+  });
+  await test("with no address set it is a preview and sends nothing", async () => {
+    const t = await start(b, { live: false }), p = t.page; assert.ok(await p.isVisible("#previewFlag"));
+  });
+  for (const width of [320, 768]) await test("fits at " + width, async () => { const t = await start(b, { width }); assert.deepEqual(await overflow(t.page), []); });
+});
