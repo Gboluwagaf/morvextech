@@ -44,9 +44,10 @@ fs.writeFileSync(path.join(out, "terms.html"), legal("Terms", [
 ]));
 /* The page a phone company reviewer opens to see how people agree to texts. The HighLevel form goes straight under it. */
 fs.writeFileSync(path.join(out, "texts.html"), legal("Get texts from " + N, [
-  ["What you’ll get", "Booking confirmations, appointment reminders and replies to your questions. We may also ask how the visit went."],
+  ["What you’ll get", "Replies when we miss your call, answers to your questions, booking confirmations, appointment reminders, and a review request after a finished job."],
   ["What to know", "Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. You don’t have to agree to texts to book with us.",
     'Read our <a href="/privacy">privacy policy</a> and <a href="/terms">terms</a>.'],
-  ["Say yes to texts", "Add your details and tick the box below."]
+  ["By phone", "You can also call " + T + ". Our greeting says that if we miss your call, we may text you back at the number you called from. Reply STOP to opt out."],
+  ["By form", "Add your details and tick the box below."]
 ]));
 console.log("wrote " + LOOKS.length + " templates, privacy, terms and texts to " + out);
