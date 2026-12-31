@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="/css/setup.css?v=bf956ccd">
 <script src="/js/config.js?v=bc9e88eb" defer></script>
 <script src="/js/sites.js?v=4dff836c" defer></script>
-<script src="/js/setup.js?v=6e151a0f" defer></script>
+<script src="/js/setup.js?v=b400232a" defer></script>
 </head>
 <body>
 <header class="top"><div class="wrap top-row">
@@ -97,6 +97,14 @@
         <span class="su-label" id="lookLabel">Pick a look</span>
         <div class="su-looks" id="look" role="group" aria-labelledby="lookLabel"></div>
         <div class="field su-gap"><label for="headline">Your main headline</label><input id="headline" type="text" maxlength="70"><p class="su-help">The first words people read. Yours or ours.</p></div>
+        <div class="su-gap"><span class="su-label" id="webAddrLabel">What web address do you want?</span><p class="su-help">It’s what people type to find your website.</p>
+        <div class="choices su-gap" id="webAddr" role="group" aria-labelledby="webAddrLabel">
+          <button type="button" class="choice" data-v="buy"><span class="choice-name">Get me my own</span><span class="choice-about">Like yourbusiness.com. We buy it in your name and do the setup. Usually $15 to $25 a year, added to your bill. We ask you before we buy.</span></button>
+          <button type="button" class="choice" data-v="free"><span class="choice-name">Give me a free one</span><span class="choice-about">Like yourbusiness.morvextech.com. If the phone companies want you to have your own, we’ll help you get one.</span></button>
+          <button type="button" class="choice" data-v="own"><span class="choice-name">I already have one</span><span class="choice-about">We’ll help you connect it.</span></button>
+        </div></div>
+        <div class="field su-gap" id="wantDomainBox" hidden><label for="wantDomain">What name would you like?</label><input id="wantDomain" type="text" inputmode="url" autocapitalize="none" maxlength="200" placeholder="yourbusiness.com"><p class="su-help">Not sure? Leave it blank and we’ll suggest some.</p></div>
+        <div class="field su-gap" id="ownDomainBox" hidden><label for="ownDomain">Your web address</label><input id="ownDomain" type="text" inputmode="url" autocapitalize="none" maxlength="200" placeholder="yourbusiness.com"></div>
       </div>
       <div class="field su-gap" id="haveBox" hidden><label for="ownSite">Your website address</label><input id="ownSite" type="text" inputmode="url" autocapitalize="none" maxlength="200" placeholder="yourbusiness.com"><p class="su-help">Phone companies look at it before they approve your texting.</p></div>
     </section>

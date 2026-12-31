@@ -20,7 +20,7 @@
   var DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   var asked = (/[?&]plan=(starter|growth)\b/i.exec(location.search) || [])[1];
   var state = { step: 0, plan: asked ? (asked.toLowerCase() === "growth" ? "Growth" : "Starter") : "", days: DAYS.slice(0, 5), hoursMode: "same", per: {}, asks: ["Name", "Phone number", "What they need"], showAddress: "", deposit: "No", aiWhen: "", voice: "", aiPrices: "", site: "", look: "trades", size: "phone", sending: false, sent: false, missedEdited: false, headlineEdited: false };
-  var CHOICES = ["plan", "showAddress", "hoursMode", "deposit", "aiWhen", "voice", "aiPrices", "site", "look", "size"];
+  var CHOICES = ["plan", "showAddress", "hoursMode", "deposit", "aiWhen", "voice", "aiPrices", "site", "look", "webAddr", "size"];
   function panes() { return ["business", "services", "calls"].concat(state.plan === "Growth" ? ["ai"] : [], ["website"]); }
 
   /* fixed lists */
@@ -131,7 +131,7 @@
     $("depBox").hidden = state.deposit === "No"; $("carrierBox").hidden = val("carrier") !== "Other or not sure";
     $("depAmountLabel").textContent = state.deposit === "Percent" ? "What percentage?" : "How many dollars?";
     if (!state.missedEdited) $("missed").value = standardText();
-    $("siteBox").hidden = state.site !== "make"; $("haveBox").hidden = state.site !== "have";
+    $("siteBox").hidden = state.site !== "make"; $("haveBox").hidden = state.site !== "have"; $("ownDomainBox").hidden = state.webAddr !== "own"; $("wantDomainBox").hidden = state.webAddr !== "buy";
     if (!state.headlineEdited) $("headline").value = S.LOOKS[state.look].headline;
     var list = panes(), show = list[state.step] === "website" && state.site === "make" && !state.sent;
     $("preview").hidden = !show;
@@ -214,7 +214,8 @@
       ["alertEmail", email(val("alertEmail")) ? "" : "Enter an email, like name@business.com."], ["carrier", val("carrier") ? "" : "Choose your phone company."], ["device", val("device") ? "" : "Choose your phone type."]]; },
     ai: function () { var none = /^(none|no|n\/a|nothing)\.?$/i.test(val("urgent")); return [["aiWhen", state.aiWhen ? "" : "Pick one."], ["voice", state.voice || state.aiWhen === "Never" ? "" : "Pick a voice."], ["aiPrices", state.aiPrices ? "" : "Pick one."], ["asks", state.asks.length || val("aiAsk") ? "" : "Pick at least one."],
       ["urgent", val("urgent") ? "" : "Tell us what counts, or write “None”."], ["urgentPhone", none && !val("urgentPhone") || usPhone(val("urgentPhone")) ? "" : "Enter a 10-digit number."]]; },
-    website: function () { return [["site", state.site ? "" : "Pick one."], ["ownSite", state.site !== "have" || /^\S+\.[^\s.]{2,}$/.test(val("ownSite")) ? "" : "Add your website address, like yourbusiness.com."]]; }
+    website: function () { return [["site", state.site ? "" : "Pick one."], ["ownSite", state.site !== "have" || /^\S+\.[^\s.]{2,}$/.test(val("ownSite")) ? "" : "Add your website address, like yourbusiness.com."],
+      ["webAddr", state.site !== "make" || state.webAddr ? "" : "Pick one. Not sure? Pick the free one."], ["ownDomain", state.site !== "make" || state.webAddr !== "own" || /^\S+\.[^\s.]{2,}$/.test(val("ownDomain")) ? "" : "Add your web address, like yourbusiness.com."]]; }
   };
   function check(name) {
     var bad = null; CHECKS[name]().forEach(function (c) { wrong(c[0], c[1]); if (c[1] && !bad) bad = $(c[0]); }); return bad;
@@ -247,7 +248,7 @@
       missed_call_text: val("missed") || standardText(),
       alert_name: val("alertName"), alert_mobile: usPhone(val("alertMobile")), alert_email: val("alertEmail"),
       phone_company: val("carrier") === "Other or not sure" && val("carrierName") ? "Other: " + val("carrierName") : val("carrier"), phone_type: val("device"),
-      website_choice: site ? "Make one: " + S.LOOKS[state.look].name : "Has a website", website_words: site ? val("headline") : val("ownSite"),
+      website_choice: site ? "Make one: " + S.LOOKS[state.look].name + " | Web address: " + (state.webAddr === "own" ? "Has " + val("ownDomain") : state.webAddr === "buy" ? "Buy one for them: " + (val("wantDomain") || "suggest names") : "Free one") : "Has a website", website_words: site ? val("headline") : val("ownSite"),
       ai_when: ai ? state.aiWhen : "", ai_prices: ai ? state.aiPrices : "", ai_ask: ai ? state.asks.concat(val("aiAsk") || []).join(", ") : "",
       emergency_meaning: ai ? val("urgent") : "", emergency_number: ai ? usPhone(val("urgentPhone")) || "" : "", ai_never: ai ? val("aiNever") : "",
       voice: ai ? state.voice : "", review_link: ai ? val("review") : "", submitted_at: new Date().toISOString()
