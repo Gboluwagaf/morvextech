@@ -41,9 +41,6 @@
       });
     });
   });
-  all("[data-mode]").forEach(function (b) {
-    b.addEventListener("click", function () { press(all("[data-mode]"), function (x) { return x === b; }); });
-  });
 
   /* plan and billing: the pricing cards and step 4 share one choice */
   /* while a signup is on its way, the screen must keep matching what was sent */

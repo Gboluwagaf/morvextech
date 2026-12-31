@@ -33,7 +33,7 @@ const contrast = page => page.evaluate(() => {
 });
 /* Tab through the page: every control on screen is reached, in page order, with a visible focus ring */
 async function keyboard(page) {
-  const want = await page.evaluate(() => [...document.querySelectorAll("a[href],button,input,summary")].filter(e => e.getClientRects().length && !(e.tagName !== "SUMMARY" && e.closest("details:not([open])")) && !e.disabled && e.tabIndex >= 0 && getComputedStyle(e).visibility !== "hidden").map((e, i) => (e.dataset.t = i, String(i))));
+  const want = await page.evaluate(() => [...document.querySelectorAll('a[href],button,input,summary,[tabindex="0"]')].filter(e => e.getClientRects().length && !(e.tagName !== "SUMMARY" && e.closest("details:not([open])")) && !e.disabled && e.tabIndex >= 0 && getComputedStyle(e).visibility !== "hidden").map((e, i) => (e.dataset.t = i, String(i))));
   const got = [];
   for (let i = 0; i < want.length; i++) {
     await page.keyboard.press("Tab");
