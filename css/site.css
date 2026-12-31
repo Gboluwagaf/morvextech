@@ -69,6 +69,18 @@ h1{flex:1 1 560px;max-width:760px;margin:0;font-size:clamp(44px,6.6vw,80px);line
 /* sections */
 .block{padding-top:clamp(72px,9vw,128px)}
 .h2-narrow{max-width:760px}
+.offers{margin-top:clamp(32px,4vw,56px);display:flex;flex-wrap:wrap;gap:20px}
+.offer-card{flex:1 1 340px;border:1px solid var(--line);border-radius:16px;padding:clamp(26px,3.4vw,44px)}
+@media (max-width:379px){.offer-card{flex-basis:100%}}
+.offer-card.more{background:var(--soft);border-color:var(--soft)}
+.offer-plan{display:inline-block;background:var(--chip);border-radius:8px;padding:6px 12px;font-size:16px;font-weight:600}
+.more .offer-plan{background:var(--amber)}
+.offer-card ul{margin:10px 0 0;padding:0;list-style:none}
+.offer-card li{padding:20px 0;border-top:1px solid var(--line)}
+.offer-card li:first-child{border-top:0}
+.offer-card li:last-child{padding-bottom:0}
+.offer-card h3{font-size:22px}
+.offer-card li p{margin-top:4px;color:var(--text2)}
 .does{margin-top:clamp(32px,4vw,56px);display:flex;flex-wrap:wrap;gap:20px}
 .card{border-radius:16px}
 .soft{background:var(--soft)}
