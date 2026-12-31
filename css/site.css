@@ -81,6 +81,15 @@ h1{flex:1 1 560px;max-width:760px;margin:0;font-size:clamp(44px,6.6vw,80px);line
 .offer-card li:last-child{padding-bottom:0}
 .offer-card h3{font-size:22px}
 .offer-card li p{margin-top:4px;color:var(--text2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.who{margin-top:clamp(32px,4vw,56px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.who-card{border:1px solid var(--line);border-radius:16px;padding:28px;display:flex;flex-direction:column}
+.who-card>p{margin-top:8px;color:var(--text2)}
+.who-chat{margin-top:auto;padding-top:28px;display:flex;flex-direction:column;gap:10px;font-size:16px;line-height:1.4}
+.who-chat p{border-radius:12px;padding:10px 14px;max-width:88%}
+.who-chat .in{background:var(--chip);align-self:flex-start}
+.who-chat .out{background:var(--ink);color:#fff;align-self:flex-end}
+.who-chat .ok{background:var(--amber);font-weight:600;align-self:flex-start}
 .does{margin-top:clamp(32px,4vw,56px);display:flex;flex-wrap:wrap;gap:20px}
 .card{border-radius:16px}
 .soft{background:var(--soft)}
