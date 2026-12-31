@@ -46,7 +46,7 @@ h1{flex:1 1 560px;max-width:760px;margin:0;font-size:clamp(44px,6.6vw,80px);line
 .demo-card{border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-wrap:wrap}
 .demo-photo{flex:5 1 340px;min-height:340px;position:relative}
 .demo-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.demo-photo img{object-position:30% center}
+.demo-photo img{object-position:76% center}
 .demo-talk{flex:7 1 420px;display:flex;flex-direction:column}
 @media (max-width:459px){.demo-photo,.demo-talk{flex-basis:100%}}
 .tabs{display:flex;border-bottom:1px solid var(--line-soft);padding:0 clamp(8px,2vw,20px)}
