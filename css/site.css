@@ -82,6 +82,7 @@ h1{flex:1 1 560px;max-width:760px;margin:0;font-size:clamp(44px,6.6vw,80px);line
 .offer-card h3{font-size:22px}
 .offer-card li p{margin-top:4px;color:var(--text2)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.who-lead{margin-top:16px;max-width:640px;font-size:19px;line-height:1.45;color:var(--text2)}
 .who{margin-top:clamp(32px,4vw,56px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
 @media (max-width:760px){.who{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin-left:-20px;margin-right:-20px;padding:0 20px 8px;scroll-padding:0 20px}.who-card{flex:0 0 82%;scroll-snap-align:start}}
 .who-card{border:1px solid var(--line);border-radius:16px;padding:28px;display:flex;flex-direction:column}
@@ -94,7 +95,7 @@ h1{flex:1 1 560px;max-width:760px;margin:0;font-size:clamp(44px,6.6vw,80px);line
 .card{border-radius:16px}
 .soft{background:var(--soft)}
 
-.wide-photo{display:block;width:100%;height:clamp(260px,40vw,500px);margin-top:clamp(28px,4vw,48px);border-radius:16px;object-fit:cover;object-position:78% 46%}
+.wide-photo{display:block;width:100%;height:clamp(260px,40vw,500px);margin-top:clamp(28px,4vw,48px);border-radius:16px;object-fit:cover;object-position:52% 36%}
 .steps{margin:clamp(32px,4vw,48px) 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:32px 40px}
 .steps li{flex:1 1 260px;border-top:1px solid var(--ink);padding-top:18px}
 .steps h3{font-size:20px;letter-spacing:-.015em;line-height:1.25}
