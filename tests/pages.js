@@ -125,7 +125,7 @@ run(async browser => {
   await test("/book/ sends old links to the homepage", async () => {
     const t = await open(browser, { path: "/book/" });
     await t.page.waitForURL(u => u.pathname === "/", { timeout: 5000 });
-    assert.strictEqual(await t.page.locator("h1").textContent(), "Your calls, texts and bookings, handled.");
+    assert.strictEqual(await t.page.locator("h1").textContent(), "We text back the calls you miss.");
     assert.deepStrictEqual(t.outside, []);
     await t.context.close();
   });
