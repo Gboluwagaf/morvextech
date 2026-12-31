@@ -29,11 +29,11 @@ run(async b => {
       await p.click(`#look [data-v="${look}"]`); await p.click('#size [data-v="phone"]'); await p.waitForTimeout(150); await shot(p, s + "5-" + look);
       assert.equal(await p.locator("#page b").count(), 0, "an answer became markup"); assert.deepEqual(await overflow(p), []);
     }
-    await p.click('#size [data-v="desk"]'); await shot(p, s + "5-desk"); await p.fill("#headline", "Leaks fixed today."); assert.equal(await p.textContent("#page h1"), "Leaks fixed today.");
+    await p.click('#size [data-v="desk"]'); await shot(p, s + "5-desk"); await next(p); await at(p, "website"); assert.match(await p.textContent("#webAddr-err"), /free one/); await p.click('#webAddr [data-v="own"]'); await next(p); await at(p, "website"); await p.fill("#ownDomain", "peachtree.example"); await p.click("#webAddr [data-v=\"buy\"]"); await p.fill("#wantDomain", "leaksfixed.example"); await shot(p, s + "5-address"); assert.deepEqual(await overflow(p), []); await p.fill("#headline", "Leaks fixed today."); assert.equal(await p.textContent("#page h1"), "Leaks fixed today.");
     await next(p); await p.waitForSelector("#done:visible"); await shot(p, s + "6");
     assert.equal(t.got.length, 1); const g = t.got[0];
     assert.equal(g.email, "owner@example.com"); assert.equal(g.hours, "Mon to Fri, 8 AM to 6 PM"); assert.equal(g.deposit, "20%"); assert.equal(g.ai_ask, "Name, Phone number, What they need, Address"); assert.equal(g.alert_mobile, "+14045550123");
-    assert.equal(g.services, "Leak repair | $120 | 1 hour\nWater heater swap | from $900 | 4 hours\nDrain cleaning | $150 | 1 hour"); assert.equal(g.voice, "Hope"); assert.equal(g.website_choice, "Make one: Clean");
+    assert.equal(g.services, "Leak repair | $120 | 1 hour\nWater heater swap | from $900 | 4 hours\nDrain cleaning | $150 | 1 hour"); assert.equal(g.voice, "Hope"); assert.equal(g.website_choice, "Make one: Clean | Web address: Buy one for them: leaksfixed.example");
     assert.ok(Object.values(g).every(v => typeof v === "string")); assert.deepEqual(t.errors, []); assert.deepEqual(t.outside, []);
   });
   await test("legal name and address: checked, sent, and private unless they say yes", async () => {
@@ -46,7 +46,7 @@ run(async b => {
   });
   await test("a phone company that is not listed can be typed in", async () => {
     const t = await start(b, { q: "?plan=Starter", width: 390 }), p = t.page; await business(p); await next(p); await services(p); await next(p); await calls(p); assert.ok(!await p.isVisible("#carrierName"));
-    await p.selectOption("#carrier", "Other or not sure"); await p.fill("#carrierName", "Mint Mobile"); await next(p); await p.click('#site [data-v="make"]'); await next(p); await p.waitForSelector("#done:visible");
+    await p.selectOption("#carrier", "Other or not sure"); await p.fill("#carrierName", "Mint Mobile"); await next(p); await p.click('#site [data-v="make"]'); await p.click('#webAddr [data-v="own"]'); await p.fill("#ownDomain", "mint.example"); await next(p); await p.waitForSelector("#done:visible"); assert.match(t.got[0].website_choice, /\| Web address: Has mint\.example$/);
     assert.equal(t.got[0].phone_company, "Other: Mint Mobile");
   });
   await test("every voice has a sample that exists", async () => {
