@@ -44,10 +44,11 @@ async function open(browser, opts = {}) {
   return t;
 }
 /* anything sticking out past either edge of the window */
+/* cards inside .who sit in a swipe row on phones, so they may start off screen; the page itself may not slide */
 const overflow = page => page.evaluate(() => {
   const w = document.documentElement.clientWidth, out = [];
   if (document.documentElement.scrollWidth > w) out.push("page is " + document.documentElement.scrollWidth + " wide");
-  document.querySelectorAll("body *").forEach(e => { const r = e.getBoundingClientRect(); if (r.width > 1 && (r.right > w + 0.5 || r.left < -0.5) && !e.closest(".hp")) out.push(e.tagName + "." + e.className); });
+  document.querySelectorAll("body *").forEach(e => { const r = e.getBoundingClientRect(); if (r.width > 1 && (r.right > w + 0.5 || r.left < -0.5) && !e.closest(".hp") && !(e.closest(".who") && !e.matches(".who"))) out.push(e.tagName + "." + e.className); });
   return out.slice(0, 5);
 });
 let fails = 0, passes = 0;

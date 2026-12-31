@@ -8,7 +8,7 @@
       headline: "Fixed right, by people who turn up.", book: "Book a visit", list: "What we do", when: "Pick a time that suits you" },
     salon: { name: "Soft", about: "For hair, beauty and wellness", photo: "stylist-1288.webp", alt: "A hair stylist laughing with a client in the chair", w: 1288, h: 860,
       headline: "Sit back. You’re in good hands.", book: "Book an appointment", list: "Services and prices", when: "Choose your time" },
-    general: { name: "Clean", about: "For any other business", photo: "carpenter-clean-1288.webp", alt: "A carpenter drilling into a wooden wall", w: 1288, h: 860,
+    general: { name: "Clean", about: "For real estate and any other business", photo: "carpenter-clean-1288.webp", alt: "A carpenter drilling into a wooden wall", w: 1288, h: 860,
       headline: "Good work, booked in a minute.", book: "Book now", list: "Services", when: "Find a time" }
   };
   function tel(v) { return "tel:" + String(v).replace(/[^\d+]/g, ""); }
