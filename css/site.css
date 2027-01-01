@@ -216,6 +216,9 @@ details p{margin:0 0 24px;max-width:600px;color:var(--text2)}
 .fail{border:2px solid var(--error);border-radius:12px;padding:16px;font-size:16px;font-weight:600;color:var(--error)}
 .fail a{color:var(--error)}
 .done{display:grid;gap:22px}
+.sent-to{display:grid;gap:12px;background:var(--soft);border-radius:12px;padding:20px;font-size:16px;line-height:1.45;color:var(--text2)}
+.sent-to strong{display:block;color:var(--ink);font-size:18px;overflow-wrap:anywhere}
+.sent-to a{color:var(--ink)}
 .done ul{margin:0;padding:0;list-style:none}
 .done li{border-top:1px solid var(--line);padding:14px 0;font-size:16px;line-height:1.45;color:var(--text2)}
 .actions{display:flex;gap:10px}

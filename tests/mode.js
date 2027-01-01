@@ -35,8 +35,8 @@ const box = (index.match(/<input id="sms"[^>]*>/) || [""])[0];
 ok("consent box is unchecked and not required", box && !/\bchecked\b|\brequired\b/.test(box));
 
 ["$29", "$39", "$59", "$79", "$390", "$790", "March 31, 2027", "200 minutes a month", "300 replies a month", "300 texts a month", "1,000 texts a month", "No setup fee",
-  "We’ll send your login here.", "We’ll email you a secure Stripe link to save your card.", "You won’t be charged until your texting is live.", "You’re signed up.",
-  "Within one business day: your login and a secure card link arrive by email.", "Next: phone companies approve your texting. It could be the same day, or it could take a few business days.",
+  "We’ll send your login here.", "We’ll email you a secure Stripe link to save your card.", "You won’t be charged until your texting is live.", "You’re signed up. Now confirm your email.",
+  "Within one business day of confirming: your login and a secure card link arrive by email.", "Next: phone companies approve your texting. It could be the same day, or it could take a few business days.",
   "Then you go live: forward your calls, make one test call, and billing starts.", "How do I cancel?", "Example business and conversation. AI answers, AI replies and review requests are on the Growth plan.",
   "Texts come from your dedicated number, and replies go there too.", "By signing up you agree to our Terms and acknowledge our Privacy Policy."]
   .forEach(s => ok("homepage says: " + s, text.includes(s)));
