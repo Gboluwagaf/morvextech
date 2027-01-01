@@ -9,7 +9,8 @@ const real = run(repo); ok("versions are current", real.status === 0, real.stder
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ver-"));
 fs.mkdirSync(path.join(tmp, "demo"), { recursive: true });
 fs.mkdirSync(path.join(tmp, "setup"), { recursive: true });
-["index.html", "privacy.html", "terms.html", "404.html", "demo/index.html", "setup/index.html"].forEach(f => fs.copyFileSync(path.join(repo, f), path.join(tmp, f)));
+fs.mkdirSync(path.join(tmp, "confirmed"), { recursive: true });
+["index.html", "privacy.html", "terms.html", "404.html", "demo/index.html", "setup/index.html", "confirmed/index.html"].forEach(f => fs.copyFileSync(path.join(repo, f), path.join(tmp, f)));
 ["css", "js"].forEach(d => fs.cpSync(path.join(repo, d), path.join(tmp, d), { recursive: true }));
 ok("copy is current", run(tmp).status === 0);
 fs.appendFileSync(path.join(tmp, "css/site.css"), "\n/* changed */\n");

@@ -47,7 +47,7 @@ async function keyboard(page) {
 const prices = async page => (await page.locator(".plan .price").allInnerTexts()).map(s => s.replace(/\s+/g, " "));
 
 run(async browser => {
-  for (const width of WIDTHS) for (const path of ["/", "/privacy.html", "/terms.html", "/404.html", "/demo/"]) {
+  for (const width of WIDTHS) for (const path of ["/", "/privacy.html", "/terms.html", "/404.html", "/demo/", "/confirmed/"]) {
     await test(`${path} at ${width}: fits, scrolls freely, no errors, keyboard, contrast`, async () => {
       const t = await open(browser, { width, path }), { page } = t;
       assert.deepStrictEqual(await overflow(page), []);
@@ -94,10 +94,10 @@ run(async browser => {
     assert.deepStrictEqual(out, []);
     await t.context.close();
   });
-  for (const path of ["/", "/privacy.html", "/terms.html", "/404.html", "/demo/"]) {
+  for (const path of ["/", "/privacy.html", "/terms.html", "/404.html", "/demo/", "/confirmed/"]) {
     await test(`${path} header at 320: one row normally; with the text doubled nothing overlaps or runs off`, async () => {
       const t = await open(browser, { width: 320, path });
-      const boxes = () => t.page.evaluate(() => [".brand", ".top .btn"].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; }).concat(innerWidth));
+      const boxes = () => t.page.evaluate(() => [".brand", ".top-row > a:last-child"].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; }).concat(innerWidth));
       let [a, b] = await boxes();
       assert.ok(a.r <= b.l && a.t < b.b && b.t < a.b, "not one row");
       await t.page.evaluate(() => { const els = [...document.querySelectorAll(".top, .top *")], sizes = els.map(e => parseFloat(getComputedStyle(e).fontSize)); els.forEach((e, i) => { e.style.fontSize = sizes[i] * 2 + "px"; }); });

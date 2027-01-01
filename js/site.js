@@ -227,6 +227,7 @@
     $("next").textContent = step === 5 ? "Sign up" : "Continue";
     $("fail").hidden = true;
     if (step === 3) previews();
+    if (step === 5) $("mailTo").textContent = val("email");
     paint();
   }
   function go(step) {
@@ -234,6 +235,7 @@
     form.querySelector('.pane[data-step="' + step + '"] h3').focus({ preventScroll: true });
     intoView();
   }
+  $("mailChange").addEventListener("click", function () { if (!locked()) { go(3); $("email").focus(); } });
   $("back").addEventListener("click", function () { if (!state.sending && state.step > 1) go(state.step - 1); });
 
   /* sending */
