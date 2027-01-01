@@ -284,6 +284,7 @@
     state.sent = true;
     all(".pane").forEach(function (p) { p.hidden = true; });
     $("progress").hidden = true; $("actions").hidden = true; $("fail").hidden = true;
+    $("sentTo").textContent = val("email");
     $("done").hidden = false;
     $("done").querySelector("h3").focus({ preventScroll: true });
     intoView();
