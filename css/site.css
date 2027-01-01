@@ -203,6 +203,10 @@ details p{margin:0 0 24px;max-width:600px;color:var(--text2)}
 .consent{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.45;color:var(--text2)}
 .consent input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--ink)}
 .agree{font-size:14px;color:var(--text2)}
+.mail-check{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;border:1px solid var(--line);border-radius:12px;padding:16px 18px;font-size:16px;line-height:1.45;color:var(--text2)}
+.mail-check p{flex:1 1 200px;min-width:0}
+.mail-check strong{display:block;color:var(--ink);font-size:18px;overflow-wrap:anywhere}
+.mail-change{min-height:44px;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:10px;padding:9px 14px;font-family:inherit;font-size:16px;font-weight:600;cursor:pointer}
 .due{background:var(--soft);border-radius:12px;padding:22px}
 .due-line{display:flex;justify-content:space-between;gap:12px;font-size:20px;font-weight:700}
 .due p{margin-top:8px;font-size:16px;line-height:1.45;color:var(--text2)}
@@ -255,3 +259,6 @@ details p{margin:0 0 24px;max-width:600px;color:var(--text2)}
 .demo-page h2{margin-top:40px;font-size:24px;letter-spacing:-.02em;line-height:1.25}
 .demo-page .btn{margin-top:28px}
 .demo-page .hint{margin-top:16px!important}
+.confirmed{max-width:640px;padding-top:clamp(56px,9vw,110px);padding-bottom:80px;display:grid;gap:20px;justify-items:start}
+.confirmed h1{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.035em;font-weight:600}
+.confirmed p{font-size:19px;line-height:1.5;color:var(--text2)}
