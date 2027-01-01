@@ -31,7 +31,7 @@ Also: `product-designer` after any visible change; `customer-tester` after `qa-e
 
 ## Offer (new website; changes only when the owner says so)
 - **Starter:** $29 a month for the first 3 months, then $39. Yearly $390. Automatic text-back, booking calendar with reminders, one inbox, 300 texts a month.
-- **Growth:** $59 a month for the first 3 months, then $79. Yearly $790. Everything in Starter, plus AI answers calls (200 minutes a month), AI replies to texts and books jobs (300 replies a month), follow-ups, Google review requests, invoices and card payments, 1,000 texts a month.
+- **Growth:** $59 a month for the first 3 months, then $79. Yearly $790. Everything in Starter, plus AI answers calls (200 minutes a month), AI replies to texts and can book jobs (300 replies a month), follow-ups, Google review requests, invoices and card payments, 1,000 texts a month.
 - Launch price for signups through March 31, 2027 (Eastern time).
 - No setup fee. **No free trial.** No minimum term. $0 today; the card is saved through a secure Stripe link and the first charge is on the day texting goes live.
 - Cancel anytime by the end of the paid period. Extra texts and AI minutes are charged at the rates in the agreement.
