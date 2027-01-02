@@ -73,7 +73,7 @@
   function addService(s, focus) {
     if (all(".su-svc").length >= 12) return;
     var n = ++count, box = make("fieldset", "su-svc"); box.appendChild(make("legend"));
-    [["name", "Service", "wide", "Haircut"], ["price", "Price", "", "$50"], ["time", "How long", "", ""]].forEach(function (f) {
+    [["name", "Service", "wide", "Example: haircut"], ["price", "Price", "", "Example: $50"], ["time", "How long", "", ""]].forEach(function (f) {
       var d = make("div", "field " + f[2]), l = make("label", "", f[1]), i = make(f[0] === "time" ? "select" : "input");
       i.id = "svc" + n + f[0]; l.htmlFor = i.id; i.setAttribute("data-f", f[0]);
       if (f[0] === "time") ["", "15 min", "30 min", "45 min", "1 hour", "1.5 hours", "2 hours", "3 hours", "4 hours", "All day"].forEach(function (t) { var o = make("option", "", t || "It varies"); o.value = t; i.appendChild(o); });
@@ -205,13 +205,17 @@
     if (text) { el.setAttribute("aria-describedby", err.id); if (/INPUT|SELECT|TEXTAREA/.test(el.tagName)) el.setAttribute("aria-invalid", "true"); }
     else { el.removeAttribute("aria-invalid"); el.removeAttribute("aria-describedby"); }
   }
-  function firstService() { var i = document.querySelector('.su-svc [data-f="name"]'); return i ? i.id : "addService"; }
+  /* A service with no name can't be sent, so we ask. Our example words look like an answer to some people. */
+  function serviceNames() {
+    var names = all('.su-svc [data-f="name"]');
+    return names.length ? names.map(function (i) { return [i.id, i.value.trim() ? "" : names.length > 1 ? "Type this service’s name, or press Remove." : "Type the name of your service."]; }) : [["addService", "Add at least one service."]];
+  }
   var CHECKS = {
     business: function () { return [["email", email(val("email")) ? "" : "Enter your email, like name@business.com."], ["biz", val("biz") ? "" : "Add your business name."], ["legal", val("legal") ? "" : "Add your legal name."],
       ["address", !val("address") ? "Add your business address." : /\bp\.?\s*o\.?\s*box\b/i.test(val("address")) ? "Use a street address, not a PO box." : /\d{5}(-\d{4})?\s*$/.test(val("address")) ? "" : "Add the city and state, and end with the ZIP."], ["showAddress", state.showAddress ? "" : "Pick one."], ["plan", state.plan ? "" : "Pick your plan."],
       ["days", state.days.length ? "" : "Pick the days you’re open."], ["close", state.hoursMode === "diff" || !backwards({ open: val("open"), close: val("close") }) ? "" : "Closing time should be later than opening time."], ["perDay", state.hoursMode === "same" ? "" : onDays().filter(function (d) { return backwards(dayHours(d)); }).map(function (d) { return d + " closes before it opens. "; }).join("").trim()], ["areas", val("areas") ? "" : "Add the areas you cover."]]; },
-    services: function () { return [[firstService(), services().length ? "" : "Add at least one service."],
-      ["depAmount", state.deposit === "No" ? "" : !/^\$?\d+(\.\d{1,2})?%?$/.test(val("depAmount")) || !+val("depAmount").replace(/[$%]/g, "") ? "Enter a number." : state.deposit === "Percent" && +val("depAmount").replace(/[$%]/g, "") > 100 ? "Enter 100 or less." : ""]]; },
+    services: function () { return serviceNames().concat([
+      ["depAmount", state.deposit === "No" ? "" : !/^\$?\d+(\.\d{1,2})?%?$/.test(val("depAmount")) || !+val("depAmount").replace(/[$%]/g, "") ? "Enter a number." : state.deposit === "Percent" && +val("depAmount").replace(/[$%]/g, "") > 100 ? "Enter 100 or less." : ""]]); },
     calls: function () { return [["missed", /\bstop\b/i.test(val("missed")) || !val("missed") ? "" : "Add “Reply STOP to opt out.” at the end."], ["alertName", val("alertName") ? "" : "Add a name."], ["alertMobile", usPhone(val("alertMobile")) ? "" : "Enter a 10-digit mobile number."],
       ["alertEmail", email(val("alertEmail")) ? "" : "Enter an email, like name@business.com."], ["carrier", val("carrier") ? "" : "Choose your phone company."], ["device", val("device") ? "" : "Choose your phone type."]]; },
     ai: function () { var none = /^(none|no|n\/a|nothing)\.?$/i.test(val("urgent")); return [["aiWhen", state.aiWhen ? "" : "Pick one."], ["voice", state.voice || state.aiWhen === "Never" ? "" : "Pick a voice."], ["aiPrices", state.aiPrices ? "" : "Pick one."], ["asks", state.asks.length || val("aiAsk") ? "" : "Pick at least one."],

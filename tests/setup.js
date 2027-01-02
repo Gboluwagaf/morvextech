@@ -23,6 +23,15 @@ run(async b => {
     for (const q of ["?plan=Starter", "?plan=Starter&code=abc", "?code=" + CODE + "0"]) { const t = await start(b, { q, noCode: true, need: true, width: 390 }); assert.ok(await t.page.isVisible("#noCode")); assert.ok(!await t.page.isVisible("#setup")); assert.deepEqual(t.errors, []); assert.deepEqual(await overflow(t.page), []); await shot(t.page, "no-code"); }
     if (/var NEED_CODE = false/.test(js)) { const t = await start(b, { q: "?plan=Starter", noCode: true }); assert.ok(await t.page.isVisible("#setup"), "old links stopped working"); }
   });
+  await test("a service left blank is never dropped quietly", async () => {
+    const t = await start(b, { width: 390 }), p = t.page, err = () => p.locator(".su-svc .err:visible").allTextContents(); await business(p); await next(p); await next(p); await at(p, "services"); assert.match((await err())[0], /Type the name/);
+    await p.click("#addService"); await p.locator('.su-svc [data-f="name"]').nth(1).fill("Beard trim"); await next(p); await at(p, "services"); const e = await err(); assert.equal(e.length, 1); assert.match(e[0], /or press Remove/); await shot(p, "blank-service"); assert.deepEqual(await overflow(p), []);
+    await p.locator(".su-svc .su-drop").first().click(); await next(p); await at(p, "calls"); assert.deepEqual(t.errors, []);
+  });
+  await test("every Book now button can be seen", async () => {
+    const t = await start(b, { width: 390 }), p = t.page; await business(p); await next(p); await services(p); await next(p); await calls(p); await next(p); await ai(p); await next(p); await p.click('#site [data-v="make"]');
+    for (const look of ["trades", "salon", "general"]) { await p.click(`#look [data-v="${look}"]`); const c = await p.$$eval("#page .ws-book", x => x.map(y => { let n = y.parentElement, bg; while (n && /^(rgba\(0, 0, 0, 0\)|transparent)$/.test(bg = getComputedStyle(n).backgroundColor)) n = n.parentElement; return [getComputedStyle(y).backgroundColor, bg]; })); assert.ok(c.length, look); for (const [own, behind] of c) assert.notEqual(own, behind, look); }
+  });
   for (const width of [390, 1366]) await test("Growth, start to finish at " + width, async () => {
     const t = await start(b, { width }), p = t.page, s = width + "-";
     await shot(p, s + "1"); await business(p); await next(p); await at(p, "services");
