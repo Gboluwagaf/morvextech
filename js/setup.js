@@ -19,6 +19,7 @@
 
   var DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   var asked = (/[?&]plan=(starter|growth)\b/i.exec(location.search) || [])[1];
+  var NEED_CODE = false;   /* true once every welcome email carries the private link. Until then old links still work */
   var code = (/[?&]code=([0-9a-f]{32})(?:&|$)/.exec(location.search) || [])[1] || "";   /* the private code in the welcome email link. Without it the answers are refused */
   var state = { step: 0, plan: asked ? (asked.toLowerCase() === "growth" ? "Growth" : "Starter") : "", days: DAYS.slice(0, 5), hoursMode: "same", per: {}, asks: ["Name", "Phone number", "What they need"], showAddress: "", deposit: "No", aiWhen: "", voice: "", aiPrices: "", site: "", look: "trades", size: "phone", sending: false, sent: false, missedEdited: false, headlineEdited: false };
   var CHOICES = ["plan", "showAddress", "hoursMode", "deposit", "aiWhen", "voice", "aiPrices", "site", "look", "webAddr", "size"];
@@ -284,6 +285,6 @@
   $("next").addEventListener("click", function (e) { if (e.detail > 1) e.preventDefault(); });
 
   placePreview(); restore(); if (!all(".su-svc").length) addService();
-  if (!preview && !code) { $("noCode").hidden = false; return; }
+  if (NEED_CODE && !code) { $("noCode").hidden = false; return; }
   $("previewFlag").hidden = !preview; form.hidden = false; show(0);
 })();

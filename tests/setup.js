@@ -19,7 +19,9 @@ async function ai(p) { await p.click('#aiWhen [data-v="Only when closed"]'); awa
 
 run(async b => {
   await test("without the private code there is no form, only where to find the link", async () => {
-    for (const q of ["?plan=Starter", "?plan=Starter&code=abc", "?code=" + CODE + "0"]) { const t = await start(b, { q, noCode: true, width: 390 }); assert.ok(await t.page.isVisible("#noCode")); assert.ok(!await t.page.isVisible("#setup")); assert.deepEqual(t.errors, []); assert.deepEqual(await overflow(t.page), []); await shot(t.page, "no-code"); }
+    const js = fs.readFileSync(path.join(__dirname, "../js/setup.js"), "utf8");
+    for (const q of ["?plan=Starter", "?plan=Starter&code=abc", "?code=" + CODE + "0"]) { const t = await start(b, { q, noCode: true, need: true, width: 390 }); assert.ok(await t.page.isVisible("#noCode")); assert.ok(!await t.page.isVisible("#setup")); assert.deepEqual(t.errors, []); assert.deepEqual(await overflow(t.page), []); await shot(t.page, "no-code"); }
+    if (/var NEED_CODE = false/.test(js)) { const t = await start(b, { q: "?plan=Starter", noCode: true }); assert.ok(await t.page.isVisible("#setup"), "old links stopped working"); }
   });
   for (const width of [390, 1366]) await test("Growth, start to finish at " + width, async () => {
     const t = await start(b, { width }), p = t.page, s = width + "-";
