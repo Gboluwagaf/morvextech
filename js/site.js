@@ -27,7 +27,7 @@
     ["Adds AI that answers, texts and books for you.", "Adds AI that answers, texts and sends your link.", "Adds AI that answers, texts and takes messages.", "Adds AI that answers, texts and takes messages."]
   ];
 
-  var state = { step: 1, booking: -1, plan: 1, year: false, sending: false, sent: false };
+  var state = { step: 1, booking: -1, plan: 0, year: false, sending: false, sent: false };
   var form = $("signup");
 
   function press(buttons, isOn) { buttons.forEach(function (b) { b.setAttribute("aria-pressed", isOn(b) ? "true" : "false"); }); }

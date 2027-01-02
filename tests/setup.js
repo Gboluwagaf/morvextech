@@ -2,13 +2,13 @@
 const fs = require("fs"), path = require("path"), assert = require("assert");
 const { open, overflow, test, run, BASE } = require("./helpers");
 const HOOK = "https://services.leadconnectorhq.com/hooks/test/webhook-trigger/setup";
-const SHOTS = process.env.SHOTS;
+const SHOTS = process.env.SHOTS, CODE = "0123456789abcdef0123456789abcdef";
 const shot = (p, n, full = true) => SHOTS ? p.screenshot({ path: path.join(SHOTS, n + ".png"), fullPage: full }) : null;
 async function start(b, o = {}) {
   const t = await open(b, { width: o.width, path: "/404.html" }); t.got = [];
   await t.context.route("**/js/setup.js*", r => r.fulfill({ contentType: "text/javascript", body: fs.readFileSync(path.join(__dirname, "../js/setup.js"), "utf8").replace(/var HOOK = "[^"]*"/, "var HOOK = " + JSON.stringify(o.live === false ? "" : HOOK)) }));
   await t.context.route(HOOK, r => { if (r.request().method() === "POST") t.got.push(JSON.parse(r.request().postData())); return r.fulfill({ status: o.status || 200, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type" }, body: "{}" }); });
-  await t.page.goto(BASE + "/setup/" + (o.q === undefined ? "?plan=Growth" : o.q)); t.errors.length = 0; return t;
+  const q = o.q === undefined ? "?plan=Growth" : o.q; await t.page.goto(BASE + "/setup/" + (o.noCode ? q : q + (q ? "&" : "?") + "code=" + CODE)); t.errors.length = 0; return t;
 }
 const next = p => p.click("#next");
 const at = async (p, name) => assert.ok(await p.isVisible(`[data-pane="${name}"]`), "not on " + name + ": " + (await p.locator(".err:visible").allTextContents()).join(" / "));
@@ -18,6 +18,9 @@ async function calls(p) { await p.fill("#alertName", "Sam Lee"); await p.fill("#
 async function ai(p) { await p.click('#aiWhen [data-v="Only when closed"]'); await p.click('#voice [data-v="Hope"]'); await p.click('#aiPrices [data-v="No"]'); await p.click('[data-ask="Address"]'); await p.fill("#urgent", "Burst pipe"); await p.fill("#urgentPhone", "404-555-0144"); }
 
 run(async b => {
+  await test("without the private code there is no form, only where to find the link", async () => {
+    for (const q of ["?plan=Starter", "?plan=Starter&code=abc", "?code=" + CODE + "0"]) { const t = await start(b, { q, noCode: true, width: 390 }); assert.ok(await t.page.isVisible("#noCode")); assert.ok(!await t.page.isVisible("#setup")); assert.deepEqual(t.errors, []); assert.deepEqual(await overflow(t.page), []); await shot(t.page, "no-code"); }
+  });
   for (const width of [390, 1366]) await test("Growth, start to finish at " + width, async () => {
     const t = await start(b, { width }), p = t.page, s = width + "-";
     await shot(p, s + "1"); await business(p); await next(p); await at(p, "services");
@@ -32,7 +35,7 @@ run(async b => {
     await p.click('#size [data-v="desk"]'); await shot(p, s + "5-desk"); await next(p); await at(p, "website"); assert.match(await p.textContent("#webAddr-err"), /free one/); await p.click('#webAddr [data-v="own"]'); await next(p); await at(p, "website"); await p.fill("#ownDomain", "peachtree.example"); await p.click("#webAddr [data-v=\"buy\"]"); await p.fill("#wantDomain", "leaksfixed.example"); await shot(p, s + "5-address"); assert.deepEqual(await overflow(p), []); await p.fill("#headline", "Leaks fixed today."); assert.equal(await p.textContent("#page h1"), "Leaks fixed today.");
     await next(p); await p.waitForSelector("#done:visible"); await shot(p, s + "6");
     assert.equal(t.got.length, 1); const g = t.got[0];
-    assert.equal(g.email, "owner@example.com"); assert.equal(g.hours, "Mon to Fri, 8 AM to 6 PM"); assert.equal(g.deposit, "20%"); assert.equal(g.ai_ask, "Name, Phone number, What they need, Address"); assert.equal(g.alert_mobile, "+14045550123");
+    assert.equal(g.email, "owner@example.com"); assert.equal(g.setup_code, CODE); assert.equal(g.hours, "Mon to Fri, 8 AM to 6 PM"); assert.equal(g.deposit, "20%"); assert.equal(g.ai_ask, "Name, Phone number, What they need, Address"); assert.equal(g.alert_mobile, "+14045550123");
     assert.equal(g.services, "Leak repair | $120 | 1 hour\nWater heater swap | from $900 | 4 hours\nDrain cleaning | $150 | 1 hour"); assert.equal(g.voice, "Hope"); assert.equal(g.website_choice, "Make one: Clean | Web address: Buy one for them: leaksfixed.example");
     assert.ok(Object.values(g).every(v => typeof v === "string")); assert.deepEqual(t.errors, []); assert.deepEqual(t.outside, []);
   });

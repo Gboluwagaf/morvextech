@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="/css/setup.css?v=bf956ccd">
 <script src="/js/config.js?v=bc9e88eb" defer></script>
 <script src="/js/sites.js?v=354f6dd7" defer></script>
-<script src="/js/setup.js?v=b400232a" defer></script>
+<script src="/js/setup.js?v=e849c261" defer></script>
 </head>
 <body>
 <header class="top"><div class="wrap top-row">
@@ -30,6 +30,8 @@
     <p>Tell us how you work, and we’ll set everything up to match. It takes about 5 minutes.</p>
     <noscript><p class="su-gap">This page needs JavaScript. Email <a href="mailto:support@morvextech.com">support@morvextech.com</a> and we’ll take your answers there.</p></noscript>
   </div>
+
+  <div class="done" id="noCode" hidden><h2>Open this page from your email</h2><p>Your welcome email has a button called “Finish your setup”. It has your own private link, so only you can send your answers. Can’t find it? Email <a href="mailto:support@morvextech.com">support@morvextech.com</a>.</p></div>
 
   <form id="setup" class="form su-form" novalidate hidden>
     <div id="progress"><div id="stepCount" aria-live="polite"></div><div class="su-bar" aria-hidden="true" id="bar"></div></div>
@@ -100,7 +102,7 @@
         <div class="su-gap"><span class="su-label" id="webAddrLabel">What web address do you want?</span><p class="su-help">It’s what people type to find your website.</p>
         <div class="choices su-gap" id="webAddr" role="group" aria-labelledby="webAddrLabel">
           <button type="button" class="choice" data-v="buy"><span class="choice-name">Get me my own</span><span class="choice-about">Like yourbusiness.com. We buy it in your name and do the setup. Usually $15 to $25 a year, added to your bill. We ask you before we buy.</span></button>
-          <button type="button" class="choice" data-v="free"><span class="choice-name">Give me a free one</span><span class="choice-about">Like yourbusiness.morvextech.com. If the phone companies want you to have your own, we’ll help you get one.</span></button>
+          <button type="button" class="choice" data-v="free"><span class="choice-name">Give me a free one</span><span class="choice-about">Like yourbusiness.callorbookus.com. If the phone companies want you to have your own, we’ll help you get one.</span></button>
           <button type="button" class="choice" data-v="own"><span class="choice-name">I already have one</span><span class="choice-about">We’ll help you connect it.</span></button>
         </div></div>
         <div class="field su-gap" id="wantDomainBox" hidden><label for="wantDomain">What name would you like?</label><input id="wantDomain" type="text" inputmode="url" autocapitalize="none" maxlength="200" placeholder="yourbusiness.com"><p class="su-help">Not sure? Leave it blank and we’ll suggest some.</p></div>
